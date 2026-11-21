@@ -34,7 +34,8 @@
 | Manifest, signature, snapshot and wrong-key negatives | Disposable synthetic copies | PASS (local) |
 | Full-fidelity restricted view and AES-256-GCM in-memory recovery | 41 synthetic rows; 2/2 negative tests | PASS (local prototype only) |
 | Isolated forensic database restoration | 41/41 rows match source; unauthorized restore denied | PASS (local prototype) |
-| Production authenticated export service, authorized case scope and independent infrastructure restore | Not implemented | OPEN |
+| Dual-approval tenant/case/range release policy | 14/14 PHP policy tests | PASS (isolated logic only) |
+| Production authenticated export service, enforced case scope and independent infrastructure restore | Not implemented | OPEN |
 | External WORM/object-lock retention and delete denial | No independent service provisioned | OPEN |
 | Independent key custody and public-key trust distribution | Local prototype only | OPEN |
 | Production access policy, retention/legal/privacy signoff | Not approved | OPEN |
