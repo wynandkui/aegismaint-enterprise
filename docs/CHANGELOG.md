@@ -53,3 +53,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Defined fail-closed, database-triggered audit architecture, independent immutable export requirements and production privilege boundaries.
 - Drafted PostgreSQL audit migration for four foundation tables; NOT production-ready and not yet executed.
 - Required audit bypass/negative tests from Phase 2, and consolidated automated test gates to avoid repeated microtesting.
+
+## 2026-11-21 — Isolated PostgreSQL audit integration gate 01
+- Pulled PostgreSQL 17 Alpine and ran disposable network-isolated integration container.
+- Applied foundation and audit migrations successfully; tested fail-closed missing context, four audit events, transactional rollback, tenant FK rejection and synthetic runtime privilege inspection.
+- Evidence: `docs/test-evidence/2026-11-21-audit-gate-01.md`. Production-grade actor trust, immutability, redaction and bypass resistance remain unverified.
