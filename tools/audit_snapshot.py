@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated A11 audit snapshot/verification. No production immutable storage implied."""
+"""Isolated A11 redacted-metadata snapshot. No production immutable storage implied."""
 import argparse
 import hashlib
 import json
@@ -8,8 +8,8 @@ import pathlib
 import subprocess
 import sys
 
-FIELDS = 'id,tenant_id,entity_table,entity_id,operation,actor_ref,request_id,occurred_at,before_data,after_data'
-SQL = "SELECT row_to_json(r)::text FROM (SELECT " + FIELDS + " FROM public.audit_events ORDER BY id) r"
+FIELDS = 'id,tenant_id,entity_table,entity_id,operation,occurred_at'
+SQL = "SELECT row_to_json(r)::text FROM (SELECT " + FIELDS + " FROM public.a11_audit_export_redacted ORDER BY id) r"
 
 
 def canonical(value):
@@ -59,13 +59,15 @@ def main():
         with snapshot.open('x', encoding='utf-8') as stream:
             for entry in chained:
                 stream.write(canonical(entry).decode('utf-8') + '\n')
-        manifest.write_text(json.dumps({'schema': 1, 'records': len(chained), 'last_id': records[-1]['id'], 'root_sha256': root}, indent=2) + '\n')
+        manifest.write_text(json.dumps({'schema': 'a11-redacted-metadata-v1', 'records': len(chained), 'last_id': records[-1]['id'], 'root_sha256': root}, indent=2) + '\n')
         snapshot.chmod(0o600)
         manifest.chmod(0o600)
         print(f'PASS: Exported {len(chained)} audit records; root SHA256 {root}')
         print('WARNING: Copy manifest/root to an independent append-only trust store; local files alone are not tamper-proof')
         return
     info = json.loads(manifest.read_text())
+    if info.get('schema') != 'a11-redacted-metadata-v1':
+        raise ValueError('Unsupported or legacy unredacted snapshot schema')
     entries = [json.loads(line) for line in snapshot.read_text().splitlines()]
     if not entries or info['records'] != len(entries):
         raise ValueError('Snapshot count mismatch')
