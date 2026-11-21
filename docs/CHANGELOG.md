@@ -162,3 +162,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Approved explicit employee property assignment and tenant-wide tenant_admin scope.
 - Added `0013_property_authorization.sql` and 10 passing isolated PostgreSQL checks; 25 tables.
 - API integration, revocation races and production runtime permissions remain open.
+
+## 2026-11-21 — Domain Gate A08 PHP property authorization
+- Added property-aware signed transaction wrapper and fail-closed PHP authorizer.
+- Passed seven PHP property access assertions and one concurrent revocation race test.
+- Production HTTP and restricted-role acceptance remain open.
