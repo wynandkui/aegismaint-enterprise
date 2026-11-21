@@ -93,3 +93,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added HTTPS-flag-gated login/session/logout endpoints with Secure/HttpOnly/SameSite=Strict cookie, same-origin check and CSRF-protected logout.
 - Loopback-only HTTP integration with simulated HTTPS passed seven access, cookie, CSRF and revocation checks. No real TLS or browser penetration test performed.
 - Production host allowlist, restricted DB auth role, MFA, rotation and complete HTTP middleware remain pending.
+
+## 2026-11-21 — Gate 9 authentication boundary hardening
+- Added exact Host allowlist, restricted auth runtime group and append-only security events for login/session/CSRF activity.
+- Isolated HTTP integration passed eight endpoint checks, seven recorded event occurrences and two restricted-role privilege denials.
+- Production TLS, browser tests, independent immutable export and MFA remain pending.

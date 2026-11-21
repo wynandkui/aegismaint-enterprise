@@ -17,27 +17,30 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
 if (in_array($path, ['/auth/login', '/auth/session', '/auth/logout'], true)) {
     // HTTPS is determined by the trusted web server; never trust client proxy headers.
-    foreach (['VerifiedIdentity', 'EmployeeAuthenticator', 'EmployeeSessionManager', 'LoginThrottle', 'EmployeeLoginService'] as $class) {
+    foreach (['VerifiedIdentity', 'EmployeeAuthenticator', 'EmployeeSessionManager', 'LoginThrottle', 'EmployeeLoginService', 'AuthSecurityEvents'] as $class) {
         require_once __DIR__ . '/../src/Security/' . $class . '.php';
     }
     require_once __DIR__ . '/../src/Http/AuthController.php';
     $dsn = getenv('AEGISMAINT_AUTH_DSN');
     $user = getenv('AEGISMAINT_AUTH_DB_USER');
     $password = getenv('AEGISMAINT_AUTH_DB_PASSWORD');
-    if (!$dsn || !$user || !$password) {
+    $allowedHosts = array_values(array_filter(array_map('trim', explode(',', strtolower(getenv('AEGISMAINT_ALLOWED_HOSTS') ?: '')))));
+    if (!$dsn || !$user || !$password || $allowedHosts === []) {
         http_response_code(503);
         echo json_encode(['error' => 'Authentication service unavailable'], JSON_THROW_ON_ERROR);
         exit;
     }
     try {
         $pdo = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $events = new \AegisMaint\Security\AuthSecurityEvents($pdo);
         $sessions = new \AegisMaint\Security\EmployeeSessionManager($pdo);
         $login = new \AegisMaint\Security\EmployeeLoginService(
             new \AegisMaint\Security\EmployeeAuthenticator($pdo),
             new \AegisMaint\Security\LoginThrottle($pdo),
-            $sessions
+            $sessions,
+            $events
         );
-        (new \AegisMaint\Http\AuthController($login, $sessions))->dispatch(
+        (new \AegisMaint\Http\AuthController($login, $sessions, $events, $allowedHosts))->dispatch(
             (string) $path, $_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER, $_COOKIE,
             file_get_contents('php://input') ?: ''
         );

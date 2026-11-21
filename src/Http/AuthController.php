@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AegisMaint\Http;
 
 use AegisMaint\Security\EmployeeLoginService;
+use AegisMaint\Security\AuthSecurityEvents;
 use AegisMaint\Security\EmployeeSessionManager;
 use RuntimeException;
 
@@ -13,7 +14,9 @@ final class AuthController
 {
     public function __construct(
         private readonly EmployeeLoginService $login,
-        private readonly EmployeeSessionManager $sessions
+        private readonly EmployeeSessionManager $sessions,
+        private readonly AuthSecurityEvents $events,
+        private readonly array $allowedHosts
     ) {
     }
 
@@ -24,12 +27,18 @@ final class AuthController
         header('Cache-Control: no-store');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: no-referrer');
+        $host = strtolower((string) ($server['HTTP_HOST'] ?? ''));
+        if (!in_array($host, $this->allowedHosts, true)) {
+            $this->respond(421, ['error' => 'Unrecognized host']);
+            return;
+        }
         if (($server['HTTPS'] ?? '') !== 'on') {
             $this->respond(403, ['error' => 'HTTPS required']);
             return;
         }
         if ($path === '/auth/login' && $method === 'POST') {
             if (!$this->validOrigin($server) || !$this->isJson($server)) {
+                $this->events->record('origin_denied');
                 $this->respond(403, ['error' => 'Request denied']);
                 return;
             }
@@ -53,6 +62,7 @@ final class AuthController
                 $identity = $this->sessions->verify($cookies['__Host-aegismaint'] ?? '');
                 $this->respond(200, ['authenticated' => true, 'employee_id' => $identity->employeeId]);
             } catch (RuntimeException) {
+                $this->events->record('session_denied');
                 $this->respond(401, ['error' => 'Unauthorized']);
             }
             return;
@@ -67,7 +77,9 @@ final class AuthController
                 $token = $cookies['__Host-aegismaint'] ?? '';
                 $this->sessions->verify($token, is_string($csrf) ? $csrf : '');
                 $this->sessions->revoke($token);
+                $this->events->record('logout');
             } catch (RuntimeException) {
+                $this->events->record('csrf_denied');
                 $this->respond(403, ['error' => 'Request denied']);
                 return;
             }

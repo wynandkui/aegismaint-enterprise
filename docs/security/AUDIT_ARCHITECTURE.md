@@ -33,6 +33,9 @@ Opaque hashed session tokens, fixed expiration, revocation, CSRF token verificat
 ## Gate 8 HTTP authentication boundary
 HTTPS-flag-gated login/session/logout routes passed loopback HTTP integration using simulated HTTPS. This is not a real TLS or browser test. See `docs/security/HTTP_AUTH_BOUNDARY.md` and `docs/test-evidence/2026-11-21-audit-gate-08.md`.
 
+## Gate 9 authentication hardening
+Exact Host allowlisting, restricted auth DB role and append-only security events passed isolated HTTP integration. See `docs/security/AUTH_BOUNDARY_HARDENING.md` and `docs/test-evidence/2026-11-21-audit-gate-09.md`.
+
 ## Production design before deployment
 - Use distinct migration owner, application runtime, audit reader and independent audit exporter roles; explicitly revoke PUBLIC rights, control `search_path`, default privileges and DDL ownership.
 - Create approved audit capture profiles per entity: allowlisted field names, redaction, correlation and retention classification. Never blindly apply raw JSON snapshots to HR, authentication or sensitive documents.
