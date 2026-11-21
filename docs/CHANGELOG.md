@@ -16,3 +16,9 @@
 - Added the official Apache License 2.0 text and a project copyright NOTICE.
 - Documented copyright ownership, commercial licensing options, third-party license obligations and trademark distinction.
 - Added licensing links to README; no existing Apache 2.0 grants can be retroactively revoked.
+
+## 2026-11-21 — Phase 1 architecture step
+- Added conceptual domain model and ERD with tenant, PM, inventory, procurement, HR and DMS transaction boundaries.
+- Added ADR-0002 proposing tenant isolation, outbox events and transactional invariants.
+- Added Phase 1 evidence ledger separating verified work from pending decisions and unrun tests.
+- Recorded Docker Buildx blocker; no elevated host changes or application runtime claims.
