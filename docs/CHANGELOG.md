@@ -116,3 +116,7 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — Proposed CMMS data dictionary
 - Added field-level draft for proposed maintenance-domain tables, with relationships, constraints, security and unresolved decisions.
 - No SQL migrations or database changes; Gate 11 remains paused for schema review.
+
+## 2026-11-21 — AegisMaint name and trademark preparation
+- Documented proposed brand etymology, product identity, trademark clearance checklist and registration record in `docs/brand/AEGISMAINT_NAME_AND_TRADEMARK_BRIEF.md`.
+- Updated living abbreviations list with CIPC, SaaS and WIPO. No trademark availability search or registration performed.

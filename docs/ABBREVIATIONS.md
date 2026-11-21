@@ -11,6 +11,7 @@
 | Audit | Audit trail | History of who changed what and when |
 | CI | Continuous Integration | Automated code checks on changes |
 | CI/CD | Continuous Integration / Continuous Delivery | Automated testing and delivery workflow |
+| CIPC | Companies and Intellectual Property Commission | South African authority handling company and intellectual property registration |
 | CMMS | Computerized Maintenance Management System | Software for managing maintenance operations |
 | CoC | Certificate of Compliance | Formal compliance certificate, context dependent |
 | CRUD | Create, Read, Update, Delete | Four basic operations on a record |
@@ -41,11 +42,13 @@
 | QR | Quick Response | Machine-readable square code |
 | RBAC | Role-Based Access Control | Permissions based on a person's assigned role |
 | RLS | Row-Level Security | Database restriction on which rows can be accessed |
+| SaaS | Software as a Service | Software accessed as an online hosted service |
 | SLA | Service Level Agreement | Agreed service target or response requirement |
 | SQL | Structured Query Language | Language for working with relational databases |
 | TLS | Transport Layer Security | Encryption and authentication for network connections |
 | UAT | User Acceptance Testing | Testing that confirms the system meets users' needs |
 | UI | User Interface | Screens and controls used by people |
+| WIPO | World Intellectual Property Organization | International organization providing IP resources and trademark databases |
 | WORM | Write Once, Read Many | Storage that resists alteration after records are written |
 | WO | Work Order | Job record for maintenance work |
 | XLSX | Excel Workbook Format | Spreadsheet file format |
