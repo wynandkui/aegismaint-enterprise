@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /** Isolated A11 forensic archive prototype; requires separately approved custody in production. */
-if (PHP_SAPI !== 'cli' || $argc !== 3 || !in_array($argv[1], ['encrypt', 'verify'], true)) {
-    fwrite(STDERR, "Usage: php tools/forensic_archive.php encrypt|verify /absolute/output.json\n");
+if (PHP_SAPI !== 'cli' || $argc !== 3 || !in_array($argv[1], ['encrypt', 'verify', 'restore-jsonl'], true)) {
+    fwrite(STDERR, "Usage: php tools/forensic_archive.php encrypt|verify|restore-jsonl /absolute/output.json\n");
     exit(2);
 }
 
@@ -85,7 +85,22 @@ try {
         if (($last['id'] ?? null) != $envelope['last_id']) {
             throw new RuntimeException('Archive last ID mismatch');
         }
-        echo 'PASS: Authenticated encrypted archive restored in memory (' . count($lines) . " records)\n";
+        if ($argv[1] === 'restore-jsonl') {
+            if (getenv('AEGISMAINT_FORENSIC_ALLOW_RESTORE') !== 'isolated-a11-restore-only') {
+                throw new RuntimeException('Restore requires explicit isolated test authorization');
+            }
+            foreach ($lines as $line) {
+                $record = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+                foreach (['id', 'tenant_id', 'entity_table', 'entity_id', 'operation', 'actor_ref', 'request_id', 'occurred_at', 'before_data', 'after_data'] as $field) {
+                    if (!array_key_exists($field, $record)) {
+                        throw new RuntimeException('Incomplete restored forensic row');
+                    }
+                }
+            }
+            fwrite(STDOUT, $plaintext);
+        } else {
+            echo 'PASS: Authenticated encrypted archive restored in memory (' . count($lines) . " records)\n";
+        }
     }
 } catch (Throwable $error) {
     fwrite(STDERR, 'FAIL: ' . $error->getMessage() . "\n");
