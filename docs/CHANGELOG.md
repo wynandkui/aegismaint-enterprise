@@ -102,3 +102,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — Gate 10 session lifecycle
 - Added atomic session and CSRF rotation, 15-minute idle timeout, and session epoch invalidation on account password/status and tenant membership changes.
 - Seven isolated PostgreSQL security checks passed; real browser and concurrency testing remain pending.
+
+## 2026-11-21 — Domain design review and living glossary
+- Paused Gate 11 at user request to review the complete CMMS logical database design.
+- Added `docs/architecture/MASTER_DATABASE_BLUEPRINT.md` as a proposed business schema; no database migrations executed.
+- Added `docs/ABBREVIATIONS.md` as a living glossary to update alongside future changes.
