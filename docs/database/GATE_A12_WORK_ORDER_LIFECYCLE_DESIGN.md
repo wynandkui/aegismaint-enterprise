@@ -1,0 +1,38 @@
+# Domain Gate A12 — Work-order lifecycle and assignment design
+
+**Status: DESIGN PREPARATION ONLY — NOT TESTED OR ACCEPTED.** A11 remains open. No database migration or production privilege change is authorized by this document.
+
+## Existing baseline
+
+`0001_foundation.sql` already defines `work_orders` with tenant/property scope, unique tenant-local number, optional same-tenant clone origin and status constraint: `draft`, `submitted`, `approved`, `assigned`, `in_progress`, `on_hold`, `completed`, `verified`, `closed`, `rejected`, `cancelled`, `reopened`. It also defines `work_order_clone_requests` with tenant-local idempotency. Do not recreate either table.
+
+## Proposed next increment (requires business sign-off)
+
+1. Define one transition matrix for the existing 12 states, including reopen/hold/cancel paths and terminal-state behavior. Reject arbitrary status updates at the database boundary.
+2. Add immutable `work_order_status_history` with tenant/property/work-order composite references, old/new status, actor identity, request id, timestamp and reason. Every transition must be signed and auditable.
+3. Add `work_order_assignments` with assigned employee, assignment/revocation timestamps and actor, scoped to same tenant and property. Prevent duplicate concurrent active assignments and validate technician membership/property assignment.
+4. Add `work_order_tasks` with order, title, completion state and responsible employee; preserve tenant/property/work-order integrity.
+5. Authorize by property and explicit permission (`work_order.read`, `work_order.create`, `work_order.assign`, `work_order.transition`) before operations, with row locks held until commit. Do not reuse asset permissions as work-order permissions.
+6. Integrate with restricted runtime-role design from A11 before security acceptance. No signing keys or privileged audit-table access in business runtime.
+
+## Required acceptance tests
+
+- Valid transition and complete history committed atomically; invalid transition rejected without mutation.
+- Two concurrent status transitions cannot both succeed from the same stale state.
+- Cross-tenant and cross-property work-order/task/assignment references rejected by constraints.
+- Technician cannot assign or view another property's work order without explicit authorization; tenant admin scope follows approved policy.
+- Revocation racing assignment or transition blocks unauthorized completion.
+- Duplicate active technician assignment blocked; idempotent retry does not duplicate history.
+- Audit signature and request identity validated; forged actor, unsigned updates and direct history edits denied.
+- Restricted LOGIN role positive and negative tests pass; no dependency on superuser or unrestricted schema ownership.
+
+## Open decisions
+
+- Which roles may submit, approve, assign, verify, close, cancel and reopen?
+- May the creator approve or verify their own work? What separation-of-duties rules apply?
+- Can emergency jobs skip approval, and who must retrospectively approve them?
+- Can technicians hold multiple active assignments on the same job? How are handovers handled?
+- Is `reopened` a durable state or an event that returns to `assigned` / `in_progress`?
+- What evidence, permit and closeout fields are mandatory by job type?
+
+**Exit criteria:** Decisions approved, additive migration reviewed, isolated tests and security regression passed, A11 dependencies resolved, evidence committed. Until then A12 is preparation, not a passed gate.
