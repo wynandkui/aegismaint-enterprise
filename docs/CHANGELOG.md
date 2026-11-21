@@ -149,3 +149,7 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added `0012_transfer_identity_binding.sql`: signed employee ID binding, account/membership locks and disabled-account authorization guard.
 - Extended `TenantAuthorizer` with `asset.transfer` for supervisor/manager/tenant_admin.
 - Added 5 focused passing identity tests; 15 A03 regression assertions passed. Production acceptance remains open.
+
+## 2026-11-21 — Domain Gate A05 concurrency
+- Added simultaneous two-connection PostgreSQL regression tests for meter monotonicity and location cycle prevention (2/2 PASS).
+- Recorded advisory-lock serialization evidence; high-load and restricted-role testing remain open.
