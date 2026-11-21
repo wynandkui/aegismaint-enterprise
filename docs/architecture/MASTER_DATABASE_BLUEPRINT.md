@@ -2,6 +2,8 @@
 
 **Status: DRAFT FOR USER REVIEW — design only.** This document defines the intended business schema, not a claim that the tables have been migrated or tested. Gate 11 is paused while the domain model is reviewed. PostgreSQL 17 is the current primary-database recommendation; final approval and production migration planning are pending.
 
+**Approved design direction:** AegisMaint Enterprise is an independent, multi-tenant, multi-property product. All examples must be fictional and employer-independent; see `PROJECT_INDEPENDENCE_AND_DEMO_DATA.md`.
+
 ## 1. What already exists (implemented)
 
 The nine SQL migrations `0001`–`0009` currently define eleven tables:
@@ -70,7 +72,7 @@ Example: **Property → Electrical plant room → Generator 1 → Work order →
 
 ## 5. Decisions requiring business input
 
-- **Properties and tenants:** Is AegisMaint intended for one resort initially, or several resorts under one organization? Proposed model supports both.
+- **Properties and tenants — DECIDED:** Support multiple hotels, resorts and other facilities from the beginning; no employer-specific default branding or schema. Use the fictional Meridian Hospitality Group demonstration tenant.
 - **Asset numbering:** Define site codes, asset categories, QR labels and existing asset registers before migration.
 - **Work order process:** Who may request, approve, assign, verify and close a job? Decide emergency and contractor exceptions.
 - **PM scheduling:** Calendar, runtime meter or both? Decide overdue, reschedule and missed-occurrence handling.
@@ -98,5 +100,6 @@ Example: **Property → Electrical plant room → Generator 1 → Work order →
 - `docs/adr/0003-primary-database.md` — PostgreSQL recommendation and tradeoffs.
 - `database/migrations/0001_foundation.sql` through `0009_session_lifecycle.sql` — actually implemented database changes.
 - `docs/ABBREVIATIONS.md` — living glossary of technical and maintenance terminology.
+- `docs/architecture/PROJECT_INDEPENDENCE_AND_DEMO_DATA.md` — owner-approved independent product and fictional demonstration data policy.
 
 **Important:** This is a design baseline, not an executed SQL migration. No operational tables beyond the existing foundation were created by this document.

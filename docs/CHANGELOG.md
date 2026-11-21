@@ -107,3 +107,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Paused Gate 11 at user request to review the complete CMMS logical database design.
 - Added `docs/architecture/MASTER_DATABASE_BLUEPRINT.md` as a proposed business schema; no database migrations executed.
 - Added `docs/ABBREVIATIONS.md` as a living glossary to update alongside future changes.
+
+## 2026-11-21 — Product independence and multi-property design decision
+- Confirmed AegisMaint Enterprise is an independent product, not affiliated with the project owner's employer.
+- Approved multi-tenant/multi-property architecture and fictional Meridian Hospitality Group demonstration examples.
+- Added employer-independent demo data and branding policy; no database changes.
