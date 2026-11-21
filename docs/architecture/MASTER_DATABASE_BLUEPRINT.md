@@ -6,14 +6,14 @@
 
 ## 1. What already exists (implemented)
 
-The nine SQL migrations `0001`–`0009` currently define eleven tables:
+The first nine SQL migrations `0001`–`0009` define eleven foundation tables:
 
 - Core: `tenants`, `properties`, `work_orders`, `work_order_clone_requests`.
 - Audit: `audit_events`, `audit_signing_keys`.
 - Identity: `employee_accounts`, `employee_tenant_memberships`.
 - Authentication: `employee_sessions`, `login_throttles`, `auth_security_events`.
 
-These are the **foundation**, not the complete maintenance domain. Security gates 1–10 tested specific isolated behaviors, not a complete production release. Existing `work_orders` is deliberately minimal and will need a controlled additive expansion.
+Migration `0010_facilities_and_assets.sql` adds twelve facilities/asset tables (23 total) and has passed an initial isolated integration test; see `docs/test-evidence/2026-11-21-domain-gate-a02.md`. This is **not production acceptance**. The original eleven tables are the **foundation**, not the complete maintenance domain. Security gates 1–10 tested specific isolated behaviors, not a complete production release. Existing `work_orders` is deliberately minimal and will need a controlled additive expansion.
 
 ## 2. Proposed functional modules and tables (NOT IMPLEMENTED)
 
@@ -33,7 +33,7 @@ These are the **foundation**, not the complete maintenance domain. Security gate
 | Documents | `documents`, `document_versions`, `document_links`, `document_retention_rules` | Manuals, certificates, photos and controlled versions |
 | Reporting and platform | `report_definitions`, `report_schedules`, `report_deliveries`, `notifications`, `outbox_events`, `background_jobs`, `integration_events` | Reports, alerts, integration and reliable background work |
 
-**Names and boundaries are proposals.** Existing source architecture uses some alternate labels (`requests`, `assignments`, `labor`, `requisitions`, `receipts`). Resolve these before migration; do not create duplicates or rename existing tables casually.
+**The first 12 facilities/asset tables are now implemented in migration `0010`, but their operational workflows and security acceptance remain incomplete. Other names and boundaries are proposals.** Existing source architecture uses some alternate labels (`requests`, `assignments`, `labor`, `requisitions`, `receipts`). Resolve these before migration; do not create duplicates or rename existing tables casually.
 
 ## 3. Relationships — beginner's view
 
@@ -103,4 +103,4 @@ Example: **Property → Electrical plant room → Generator 1 → Work order →
 - `docs/architecture/PROJECT_INDEPENDENCE_AND_DEMO_DATA.md` — owner-approved independent product and fictional demonstration data policy.
 - `docs/database/PROPOSED_DATA_DICTIONARY.md` — field-level proposed tables and unresolved physical design decisions.
 
-**Important:** This is a design baseline, not an executed SQL migration. No operational tables beyond the existing foundation were created by this document.
+**Important:** This is a design baseline; the separately committed `0010` migration creates twelve initial operational tables in an isolated PostgreSQL test database. Do not assume the full proposed schema exists or is production-ready.

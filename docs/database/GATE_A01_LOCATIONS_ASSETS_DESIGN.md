@@ -105,6 +105,6 @@ The proposed `organizations` table does not replace the already implemented `ten
 
 ## G. Gate result and next step
 
-**Design gate A01 output:** reviewed draft, ERD, table responsibilities, data rules and future test cases. **Not yet approved, migrated or tested.** Next: resolve decisions above, create a detailed physical migration design with named constraints and a separate audit/security review; then implement and test the first operational schema batch. Security Gate 11 remains paused by prior agreement.
+**Design gate A01 output:** reviewed draft, ERD, table responsibilities, data rules and future test cases. **Initial migration and isolated tests completed in Gate A02; business sign-off and production acceptance remain open.** Next: resolve decisions above, create a detailed physical migration design with named constraints and a separate audit/security review; then implement and test the first operational schema batch. Security Gate 11 remains paused by prior agreement.
 
 Related: `docs/database/PROPOSED_DATA_DICTIONARY.md`, `docs/architecture/MASTER_DATABASE_BLUEPRINT.md`, `docs/ABBREVIATIONS.md`, `docs/architecture/PROJECT_INDEPENDENCE_AND_DEMO_DATA.md`.

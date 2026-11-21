@@ -25,14 +25,14 @@ for path in files:
         kind, name = match.group(1).upper(), match.group(2)
         if not identifier.fullmatch(name) or len(name.encode()) > 63 or not name.startswith(expected[kind]):
             errors.append(f'{path.name}: invalid {kind} name {name}')
-        if kind == 'TABLE' and not name.endswith('s'):
+        if kind == 'TABLE' and not (name.endswith('s') or name.endswith('_history')):
             errors.append(f'{path.name}: table name should be plural: {name}')
     for match in re.finditer(r'\bCONSTRAINT\s+(\S+)\s+(PRIMARY\s+KEY|FOREIGN\s+KEY|UNIQUE|CHECK)\b', sql, re.I):
         name, kind = match.group(1), ' '.join(match.group(2).upper().split())
         if not identifier.fullmatch(name) or len(name.encode()) > 63 or not name.startswith(constraint_prefix[kind]):
             errors.append(f'{path.name}: invalid {kind} constraint name {name}')
     for kind in ('PRIMARY KEY', 'FOREIGN KEY', 'UNIQUE', 'CHECK'):
-        all_occurrences = len(re.findall(r'\b' + kind.replace(' ', r'\s+') + r'\b', sql, re.I))
+        all_occurrences = len(re.findall(r'\b' + kind.replace(' ', r'\s+') + r'\b', re.sub(r'\bCREATE\s+UNIQUE\s+INDEX\b', 'CREATE INDEX', sql, flags=re.I), re.I))
         named = len(re.findall(r'\bCONSTRAINT\s+\w+\s+' + kind.replace(' ', r'\s+') + r'\b', sql, re.I))
         if all_occurrences != named:
             errors.append(f'{path.name}: {kind} must have an explicit named constraint ({named}/{all_occurrences})')

@@ -133,3 +133,9 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Prepared location hierarchy and asset register design with ERD, 12 proposed tables, integrity rules, and future integration test criteria.
 - Documented open decisions before any schema migration. Security Gate 11 remains paused.
 - Added HVAC to living abbreviations list. No database changes.
+
+## 2026-11-21 — Domain Gate A02 initial migration and isolated tests
+- Added migration `0010_facilities_and_assets.sql` (12 tables, named tenant-safe constraints, audit triggers and indexes).
+- Added consolidated SQL integration suite and test evidence with 8 passing checks in disposable PostgreSQL 17.
+- Updated naming checker for collective history table names and unique-index syntax.
+- Production approval remains blocked on hierarchy cycles, transfer history, meter rules, restricted runtime permissions and API acceptance.

@@ -1,6 +1,6 @@
 # AegisMaint Enterprise — Proposed physical data dictionary (review draft)
 
-**Status: PROPOSED, NOT MIGRATED.** Version 0.1, 2026-11-21. This is a field-level design aid, not approved executable SQL. Existing tables remain governed by migrations `0001`–`0009`. No operational schema changes were made.
+**Status: MIXED — 12 facilities/asset tables implemented by migration `0010` in isolated testing; other proposed tables remain NOT MIGRATED.** Version 0.1, 2026-11-21. This is a field-level design aid, not approved executable SQL. Existing tables remain governed by migrations `0001`–`0009`. The `0010` facilities/asset migration is now available; business approval and production acceptance remain open.
 
 ## How to read this document
 
