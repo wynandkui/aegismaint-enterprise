@@ -144,3 +144,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added `0011_asset_integrity_controls.sql` with asset transfer history, hierarchy cycle guards, and append-only meter checks.
 - Added isolated PostgreSQL A03 suite: 15 passing checks; 24 tables.
 - Security caveat: transfer actor ID is not yet cryptographically bound to signed audit identity; runtime privilege and concurrency acceptance remain open.
+
+## 2026-11-21 — Domain Gate A04 transfer identity binding
+- Added `0012_transfer_identity_binding.sql`: signed employee ID binding, account/membership locks and disabled-account authorization guard.
+- Extended `TenantAuthorizer` with `asset.transfer` for supervisor/manager/tenant_admin.
+- Added 5 focused passing identity tests; 15 A03 regression assertions passed. Production acceptance remains open.

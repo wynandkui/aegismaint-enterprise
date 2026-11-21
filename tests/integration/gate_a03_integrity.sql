@@ -2,7 +2,7 @@
 \set ON_ERROR_STOP on
 INSERT INTO audit_signing_keys(key_name,secret) VALUES('a03-test',convert_to('synthetic-only-key-for-a03','UTF8'));
 CREATE FUNCTION pg_temp.a03_sign(p_tenant text) RETURNS void LANGUAGE plpgsql AS $$
-DECLARE a text:='a03-synthetic-actor'; r text:='a03-test'; x text; p text;
+DECLARE a text:='employee:1'; r text:='a03-test'; x text; p text;
 BEGIN
  x:=txid_current()::text;
  PERFORM set_config('aegismaint.actor_ref',a,true);

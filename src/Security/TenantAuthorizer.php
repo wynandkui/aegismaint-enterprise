@@ -13,9 +13,9 @@ final class TenantAuthorizer
     private const PERMISSIONS = [
         'viewer' => ['work_order.read'],
         'technician' => ['work_order.read', 'work_order.update_assigned'],
-        'supervisor' => ['work_order.read', 'work_order.update_assigned', 'work_order.create'],
-        'manager' => ['work_order.read', 'work_order.update_assigned', 'work_order.create', 'work_order.approve'],
-        'tenant_admin' => ['work_order.read', 'work_order.update_assigned', 'work_order.create', 'work_order.approve'],
+        'supervisor' => ['work_order.read', 'work_order.update_assigned', 'work_order.create', 'asset.transfer'],
+        'manager' => ['work_order.read', 'work_order.update_assigned', 'work_order.create', 'work_order.approve', 'asset.transfer'],
+        'tenant_admin' => ['work_order.read', 'work_order.update_assigned', 'work_order.create', 'work_order.approve', 'asset.transfer'],
     ];
 
     public function __construct(private readonly PDO $database)
