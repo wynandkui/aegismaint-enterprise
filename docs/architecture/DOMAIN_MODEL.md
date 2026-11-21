@@ -11,7 +11,7 @@
 | Identity | users, roles, role_assignments, policies, delegations | Tenant/role/scope evaluation |
 | Property | tenants, organizations, properties, departments, locations | Hierarchy and tenant ownership |
 | Asset | assets, asset_history, meters, asset_documents | Asset ownership, lifecycle |
-| Work | requests, work_orders, assignments, labor, work_events | State transitions and scope |
+| Work | requests, work_orders, assignments, labor, work_events, clone_provenance | State transitions, authorized clone provenance and scope |
 | PM | pm_schedules, pm_occurrences, work_orders | Unique `(schedule_id, due_at)` occurrence; unique linked WO |
 | HR | employees, qualifications, training, card_issuances | Separate HR classification and access |
 | DMS | documents, versions, links, retention | Metadata and content hash consistency |
@@ -31,6 +31,7 @@
 6. Report recipients are reauthorized immediately before sensitive delivery.
 7. Business changes and outbox events commit in the same transaction; delivery may retry without duplicating effects.
 8. Audit records use append-only application semantics; retention and tamper-evidence policy require separate design.
+9. Explicit work-order cloning creates a fresh Draft with a new ID and source provenance, never copies approvals/actuals/PM occurrence IDs, and is idempotent per user request.
 
 ## Conceptual ERD (not physical DDL)
 

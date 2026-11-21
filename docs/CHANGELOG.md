@@ -1,24 +1,33 @@
-# Change log
+# Phase 1 acceptance and evidence ledger
 
-## 2026-11-21 — Project initialization
-- Created independent private AegisMaint Enterprise repository.
-- Committed consolidated Master Prompt V4, Phase 1 roadmap and security baseline.
-- Added Apache 2.4, PHP-FPM and PostgreSQL Docker Compose foundation, PHP health endpoint and GitHub Actions checks.
-- Verified local PHP syntax and Compose configuration; **container build/runtime unverified** due to missing/broken Buildx.
+**Gate:** Architecture baseline approved. This is a planning ledger, not a claim of completion.
 
-## 2026-11-21 — Traceability and reuse policy
-- Added dependency register with official documentation links.
-- Recorded inspected earlier CMMS test inventory and engineering lessons.
-- Established source-code provenance, decision log and code reuse controls.
-- No legacy code or data imported; no new business module tests claimed.
+| Requirement | Evidence required | Status |
+|---|---|---|
+| New independent repository | Repository and Git commit history | Verified |
+| Master Prompt V4 requirements | Versioned master prompt | Documented |
+| Apache 2.4 mandatory | Compose/Apache config, successful container config test | Config committed; runtime unverified |
+| PHP 8.2+ | PHP image and syntax test | Config committed; local PHP lint passed |
+| One primary ACID database | PostgreSQL/MariaDB decision ADR and tests | Provisional PostgreSQL; not approved |
+| Centralized RBAC/ABAC/PBAC | Threat model, policy matrix, negative tests | Requirements only |
+| Intentional work-order cloning | Clone specification, new-ID and field-whitelist acceptance tests | Requirements documented; implementation pending Phase 4 |
+| Enterprise domain map | Domain aggregates and conceptual ERD | Draft |
+| IFS/Pragma/openMAINT comparison | Cited product-source matrix and gap assessment | Pending research |
+| Data protection/POPIA | Data classification, retention and access design | Requirements only |
+| Dependencies and provenance | Version/license/source register | Initial baseline documented |
+| GitHub CI | Successful workflow run and test artifact | Workflow committed, not verified |
+| Container foundation | Built images, Apache syntax and HTTP smoke test | Blocked: host Buildx missing |
+| Backup strategy | Recovery documentation and tested restore | Initial local copy exists; scheduled backups not configured |
+| Architecture approval | Explicit signoff on DB, framework, security and deployment | Pending |
 
-## 2026-11-21 — Open-source licensing
-- Added the official Apache License 2.0 text and a project copyright NOTICE.
-- Documented copyright ownership, commercial licensing options, third-party license obligations and trademark distinction.
-- Added licensing links to README; no existing Apache 2.0 grants can be retroactively revoked.
+## Known blocker
+Local Docker 29.1.3 and Compose 2.40.3 are present. `docker buildx` is unavailable. Ubuntu package manager advertises `docker-buildx` version 0.30.1, but installation has **not** been performed. No elevated host changes were made.
 
-## 2026-11-21 — Phase 1 architecture step
-- Added conceptual domain model and ERD with tenant, PM, inventory, procurement, HR and DMS transaction boundaries.
-- Added ADR-0002 proposing tenant isolation, outbox events and transactional invariants.
-- Added Phase 1 evidence ledger separating verified work from pending decisions and unrun tests.
-- Recorded Docker Buildx blocker; no elevated host changes or application runtime claims.
+## Gate policy
+Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresolved evidence is completed and approved. Avoid repetitive micro-checking; use one reproducible CI run per material change plus targeted regression tests.
+
+## 2026-11-21 — Work-order cloning requirement
+- Added mandatory **Duplicate / Clone Work Order** function to Master Prompt V4 and Phase 4 roadmap.
+- Distinguished authorized intentional cloning from accidental duplicate PM generation.
+- Specified fresh draft/ID, provenance, field whitelist, approvals/actuals reset, scope enforcement and idempotency acceptance tests.
+- No feature code implemented yet.

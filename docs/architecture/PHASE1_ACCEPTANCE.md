@@ -10,6 +10,7 @@
 | PHP 8.2+ | PHP image and syntax test | Config committed; local PHP lint passed |
 | One primary ACID database | PostgreSQL/MariaDB decision ADR and tests | Provisional PostgreSQL; not approved |
 | Centralized RBAC/ABAC/PBAC | Threat model, policy matrix, negative tests | Requirements only |
+| Intentional work-order cloning | Clone specification, new-ID and field-whitelist acceptance tests | Requirements documented; implementation pending Phase 4 |
 | Enterprise domain map | Domain aggregates and conceptual ERD | Draft |
 | IFS/Pragma/openMAINT comparison | Cited product-source matrix and gap assessment | Pending research |
 | Data protection/POPIA | Data classification, retention and access design | Requirements only |
