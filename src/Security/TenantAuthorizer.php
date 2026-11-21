@@ -22,14 +22,21 @@ final class TenantAuthorizer
     {
     }
 
-    public function requirePermission(VerifiedIdentity $identity, int $tenantId, string $permission): void
+    public function requirePermission(VerifiedIdentity $identity, int $tenantId, string $permission, bool $lock = false): void
     {
         if ($tenantId < 1 || $permission === '') {
             throw new RuntimeException('Permission denied');
         }
-        $statement = $this->database->prepare(
-            'SELECT role_name FROM employee_tenant_memberships WHERE employee_id = :employee AND tenant_id = :tenant AND enabled = true'
-        );
+        if ($lock && !$this->database->inTransaction()) {
+            throw new RuntimeException('Authorization lock requires an active transaction');
+        }
+        if ($lock) {
+            $statement = $this->database->prepare('SELECT public.fn_get_locked_membership_role(:employee, :tenant)');
+        } else {
+            $statement = $this->database->prepare(
+                'SELECT role_name FROM employee_tenant_memberships WHERE employee_id = :employee AND tenant_id = :tenant AND enabled = true'
+            );
+        }
         $statement->execute(['employee' => $identity->employeeId, 'tenant' => $tenantId]);
         $role = $statement->fetchColumn();
         if (!is_string($role) || !in_array($permission, self::PERMISSIONS[$role] ?? [], true)) {

@@ -22,7 +22,16 @@ final class AuthorizedAuditedTransaction
         string $requestId,
         callable $work
     ): mixed {
-        $this->authorizer->requirePermission($identity, $tenantId, $permission);
-        return $this->transaction->execute('employee:' . $identity->employeeId, $tenantId, $requestId, $work);
+        return $this->transaction->execute(
+            'employee:' . $identity->employeeId,
+            $tenantId,
+            $requestId,
+            function (PDO $database) use ($identity, $tenantId, $permission, $work): mixed {
+                // FOR SHARE holds the membership row against concurrent revocation
+                // until the business transaction commits or rolls back.
+                $this->authorizer->requirePermission($identity, $tenantId, $permission, true);
+                return $work($database);
+            }
+        );
     }
 }

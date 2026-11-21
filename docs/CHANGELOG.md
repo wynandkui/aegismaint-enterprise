@@ -77,3 +77,9 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added employee identity and tenant membership schema and PHP password verification, permission matrix and authorized audited transaction entry point.
 - Isolated PostgreSQL integration passed wrong-password denial, cross-tenant denial, authorized employee attribution under restricted DB role, unauthorized-operation denial and audit mutation denial.
 - Login/session, identity-admin audit triggers, production secrets, ABAC and immutable export remain release blockers.
+
+## 2026-11-21 — Gate 6 identity administration audit
+- Added signed audit triggers for employee and tenant membership changes, excluding password hashes.
+- Moved membership permission check inside audited transaction with SECURITY DEFINER row-lock lookup; runtime has no membership UPDATE privilege.
+- Isolated PostgreSQL integration passed signed identity audit, unsigned role-escalation rejection, restricted authorized employee operation and direct role-escalation denial.
+- Session security, production admin boundary, concurrency and immutable export remain pending.

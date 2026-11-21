@@ -24,6 +24,9 @@ Internal PHP signing and transaction components, plus canonical signature verifi
 ## Gate 5 employee identity foundation
 Synthetic employee password verification and tenant role authorization now pass isolated integration using a restricted DB role. There is **no production login/session gateway**, and identity/membership administration writes are not yet audit-trigger protected. See `docs/security/EMPLOYEE_IDENTITY_FOUNDATION.md` and `docs/test-evidence/2026-11-21-audit-gate-05.md`.
 
+## Gate 6 identity administration auditing
+Signed audit triggers now protect identity and membership changes, and permission lookup occurs within the business transaction using a locked membership row. See `docs/security/IDENTITY_ADMINISTRATION_AUDIT.md` and `docs/test-evidence/2026-11-21-audit-gate-06.md`. Production session security and immutable export are still pending.
+
 ## Production design before deployment
 - Use distinct migration owner, application runtime, audit reader and independent audit exporter roles; explicitly revoke PUBLIC rights, control `search_path`, default privileges and DDL ownership.
 - Create approved audit capture profiles per entity: allowlisted field names, redaction, correlation and retention classification. Never blindly apply raw JSON snapshots to HR, authentication or sensitive documents.
