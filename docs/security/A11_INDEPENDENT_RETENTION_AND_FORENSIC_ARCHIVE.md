@@ -36,6 +36,7 @@
 | Isolated forensic database restoration | 41/41 rows match source; unauthorized restore denied | PASS (local prototype) |
 | Dual-approval tenant/case/range release policy | 14/14 PHP policy tests | PASS (isolated logic only) |
 | Fail-closed forensic export and isolated approval-store schema | Disabled LOGIN; revoked view SELECT; private request/approval tables | PASS (isolated) |
+| Employee/tenant forensic duty verifier and private grants | 6/6 rollback-only scope tests | PASS (isolated SQL predicates) |
 | Production authenticated export service, enforced case scope and independent infrastructure restore | Not implemented | OPEN |
 | External WORM/object-lock retention and delete denial | No independent service provisioned | OPEN |
 | Independent key custody and public-key trust distribution | Local prototype only | OPEN |
