@@ -1,0 +1,47 @@
+# AegisMaint Enterprise — development and acceptance checklist
+
+**Updated:** 2026-11-21 | **Branch:** `main` | **Source of truth:** repository migrations, test evidence, and approved architecture decisions.
+
+**Legend:** `[x]` implemented with limited development evidence; `[~]` partial/design only; `[ ]` not accepted. A checked implementation does **not** mean production approval.
+
+## Foundation and architecture
+
+- [x] Git repository, traceable commits, architecture notes, 13-phase roadmap and development evidence directory
+- [x] PostgreSQL 17 disposable isolated test database; migrations 0001–0016 and audit foundation exercised
+- [~] Primary transactional database decision: PostgreSQL implementation in current repository; original MariaDB-primary/PostgreSQL-analytics requirement requires explicit architecture reconciliation
+- [~] PHP 8.2+ domain/security components and test harnesses; full web application, CI/CD, OpenAPI and deployment acceptance not established
+- [ ] Signed architecture baseline and formal Gate A11 runtime-role/key-custody decisions
+
+## Security and audit foundation
+
+- [x] Development identity, sessions, tenant membership, property authorization and RBAC/record-scope tests (limited synthetic evidence)
+- [x] Redacted 41-row audit checkpoint, canonical hash verification and local Ed25519 signature/negative tests
+- [x] Local restricted forensic view, AES-256-GCM archive prototype and 41/41-row separate database restore
+- [x] 14/14 pure PHP dual-approval policy tests
+- [x] Fail-closed forensic export role and disabled legacy synthetic forensic login
+- [x] Isolated private request, approval and forensic-duty grant tables; no enabled approvers by default
+- [x] Live employee/tenant/forensic-duty predicates and rollback-only SQL tests
+- [x] Single-use `a11_claim_forensic_release` transaction prototype; 1 successful claim, 4 expected denials in isolated SQL
+- [x] Session-bound PHP claim orchestration; 3/3 mock-PDO tests
+- [ ] Live restricted-login PHP/PDO end-to-end claim test without exposing database ports
+- [ ] Database-authenticated executor identity (no caller-supplied actor spoofing), verified approval writes and append-only decision audit
+- [ ] Scoped, authorized, single-use export operation and rollback/retry semantics; production export stays disabled
+- [ ] Independent WORM retention, key custody, forensic privacy/legal review, independent infrastructure recovery
+- [ ] Domain Gate A11 and Security Gate 11 acceptance — **OPEN**
+
+## Domain delivery and pilot
+
+- [x] A01–A10 domain development gates have limited synthetic acceptance evidence (not production signoff)
+- [~] A12 work-order migrations/guards prepared; business workflow approval outstanding
+- [ ] Phases 3–12 full operational functionality and acceptance against approved requirements
+- [ ] Production security assessment, backup/restore, UAT, hospitality pilot, training and handover
+
+## Immediate execution order
+
+1. Re-run one consolidated, resource-light A11 regression (PHP policy, session-binding mock, SQL claim, fail-closed permissions); record evidence once.
+2. Build and test a true restricted-role PDO path through a private connection/namespace; do not publish the isolated database port or broaden privileges.
+3. Replace caller-supplied executor with a database-verifiable session identity; authenticate approval creation and record immutable release decisions.
+4. Implement tenant/range-scoped forensic export with transactional consumption and negative security tests.
+5. Obtain external custody/privacy/retention and architecture approvals; only then reconsider A11 acceptance and pilot readiness.
+
+**Operational rule:** avoid repetitive microchecks; keep synthetic fixtures rollback-only; record test scope and limitations accurately; commit/push changes and evidence to GitHub after each coherent checkpoint.
