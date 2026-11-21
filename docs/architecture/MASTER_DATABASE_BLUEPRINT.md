@@ -84,7 +84,7 @@ Example: **Property → Electrical plant room → Generator 1 → Work order →
 
 **Step A — Review and sign off this logical blueprint.** Confirm modules, names, mandatory data and workflows with the maintenance team.
 
-**Step B — Produce a physical entity-relationship diagram (ERD) and data dictionary.** For each approved table, specify every field, data type, primary/foreign key, constraint, index, security classification and retention rule.
+**Step B — Review and refine the proposed data dictionary and physical entity-relationship diagram (ERD).** Initial field-level draft: `docs/database/PROPOSED_DATA_DICTIONARY.md`. Field types, constraints, security classification and retention require approval before migrations.
 
 **Step C — Implement core operational migrations in small, related batches.** Begin with sites/locations/assets, then work orders/assignments, then preventive maintenance. Use one consolidated integration test per batch.
 
@@ -101,5 +101,6 @@ Example: **Property → Electrical plant room → Generator 1 → Work order →
 - `database/migrations/0001_foundation.sql` through `0009_session_lifecycle.sql` — actually implemented database changes.
 - `docs/ABBREVIATIONS.md` — living glossary of technical and maintenance terminology.
 - `docs/architecture/PROJECT_INDEPENDENCE_AND_DEMO_DATA.md` — owner-approved independent product and fictional demonstration data policy.
+- `docs/database/PROPOSED_DATA_DICTIONARY.md` — field-level proposed tables and unresolved physical design decisions.
 
 **Important:** This is a design baseline, not an executed SQL migration. No operational tables beyond the existing foundation were created by this document.

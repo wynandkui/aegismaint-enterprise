@@ -112,3 +112,7 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Confirmed AegisMaint Enterprise is an independent product, not affiliated with the project owner's employer.
 - Approved multi-tenant/multi-property architecture and fictional Meridian Hospitality Group demonstration examples.
 - Added employer-independent demo data and branding policy; no database changes.
+
+## 2026-11-21 — Proposed CMMS data dictionary
+- Added field-level draft for proposed maintenance-domain tables, with relationships, constraints, security and unresolved decisions.
+- No SQL migrations or database changes; Gate 11 remains paused for schema review.
