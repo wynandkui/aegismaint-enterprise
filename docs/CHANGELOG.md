@@ -88,3 +88,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added server-side opaque hashed sessions, fixed expiry, revocation, optional CSRF verification and per-login failed-attempt throttling.
 - Isolated PostgreSQL integration passed throttle, successful login, token hash storage, CSRF mismatch, expiration and revocation.
 - Production HTTPS routes, cookie/CSRF middleware, MFA, security event logging and restricted runtime integration remain pending.
+
+## 2026-11-21 — Gate 8 isolated HTTP authentication boundary
+- Added HTTPS-flag-gated login/session/logout endpoints with Secure/HttpOnly/SameSite=Strict cookie, same-origin check and CSRF-protected logout.
+- Loopback-only HTTP integration with simulated HTTPS passed seven access, cookie, CSRF and revocation checks. No real TLS or browser penetration test performed.
+- Production host allowlist, restricted DB auth role, MFA, rotation and complete HTTP middleware remain pending.
