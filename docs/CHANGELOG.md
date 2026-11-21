@@ -58,3 +58,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Pulled PostgreSQL 17 Alpine and ran disposable network-isolated integration container.
 - Applied foundation and audit migrations successfully; tested fail-closed missing context, four audit events, transactional rollback, tenant FK rejection and synthetic runtime privilege inspection.
 - Evidence: `docs/test-evidence/2026-11-21-audit-gate-01.md`. Production-grade actor trust, immutability, redaction and bypass resistance remain unverified.
+
+## 2026-11-21 — Audit bypass negative test gate 02
+- Tested actual restricted-role attempts to update/delete/insert audit events and disable an audit trigger in a fresh isolated PostgreSQL 17 container: all denied.
+- Added test runner guard against non-gate container names and recorded evidence in `docs/test-evidence/2026-11-21-audit-gate-02.md`.
+- Actor spoofing, sensitive-field redaction, privileged-operator tampering and immutable export remain release blockers.

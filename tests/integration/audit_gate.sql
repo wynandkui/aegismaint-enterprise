@@ -79,3 +79,36 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS runtime role has no direct audit mutation/function execute grants';
 END $$;
+
+-- Execute forbidden operations as the synthetic runtime role, not merely inspect grants.
+-- SET ROLE here is performed by the isolated test superuser; runtime cannot elevate itself.
+SET ROLE aegismaint_runtime_gate;
+DO $$
+BEGIN
+  BEGIN
+    UPDATE public.audit_events SET actor_ref = 'forged';
+    RAISE EXCEPTION 'FAIL runtime updated audit history';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS runtime audit UPDATE denied';
+  END;
+  BEGIN
+    DELETE FROM public.audit_events;
+    RAISE EXCEPTION 'FAIL runtime deleted audit history';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS runtime audit DELETE denied';
+  END;
+  BEGIN
+    INSERT INTO public.audit_events (entity_table, entity_id, operation, actor_ref, request_id)
+      VALUES ('tenants', '1', 'INSERT', 'forged', 'forged');
+    RAISE EXCEPTION 'FAIL runtime inserted forged audit event';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS runtime direct audit INSERT denied';
+  END;
+  BEGIN
+    EXECUTE 'ALTER TABLE public.tenants DISABLE TRIGGER trg_tenants_audit_change';
+    RAISE EXCEPTION 'FAIL runtime disabled audit trigger';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS runtime trigger disable denied';
+  END;
+END $$;
+RESET ROLE;
