@@ -1,0 +1,20 @@
+name: Foundation checks
+on:
+  push:
+  pull_request:
+jobs:
+  lint-and-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax
+        run: |
+          find public -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Validate Docker Compose
+        env:
+          DB_PASSWORD: ci_synthetic_password_only
+        run: docker compose config --quiet
+      - name: Validate Apache config in image
+        run: |
+          docker build -f docker/apache/Dockerfile -t aegismaint-apache:test .
+          docker run --rm aegismaint-apache:test httpd -t
