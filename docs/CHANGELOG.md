@@ -167,3 +167,6 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added property-aware signed transaction wrapper and fail-closed PHP authorizer.
 - Passed seven PHP property access assertions and one concurrent revocation race test.
 - Production HTTP and restricted-role acceptance remain open.
+
+## 2026-11-21 — Domain Gate A09 tenant isolation
+- Five isolated cross-tenant property authorization assertions passed; no migration or production role changes.
