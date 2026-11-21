@@ -124,3 +124,7 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — Preliminary name search and logo concept
 - Added `docs/brand/PROVISIONAL_NAME_SEARCH_AND_LOGO.md` documenting preliminary public-web research and initial shield/gear/circuit visual identity.
 - The generated raster assets are supplied separately and are not yet installed or committed to this repository. Official CIPC mark search and clearance remain outstanding.
+
+## 2026-11-21 — Preliminary CIPC trademark conflict evidence
+- Recorded screenshot-visible AEGIS Class 09 registrations and AEGISPOC entries in `docs/brand/CIPC_SEARCH_FINDINGS_2026-11-21.md`.
+- Updated brand brief: AegisMaint is not cleared; full goods/services and professional conflict assessment are pending.

@@ -84,7 +84,7 @@ These are preliminary class suggestions, not a confirmed classification or legal
 | Proposed product mark | AEGISMAINT ENTERPRISE |
 | Applicant / legal owner | **To be confirmed** |
 | First public commercial use | **Not established** |
-| South African trademark search | **Not performed** |
+| South African trademark search | **Preliminary user-conducted CIPC search: registered AEGIS marks visible in Class 09; further clearance required.** See `CIPC_SEARCH_FINDINGS_2026-11-21.md` |
 | International trademark search | **Not performed** |
 | Domain availability | **Not checked** |
 | Trademark application number | **Not filed / not supplied** |
