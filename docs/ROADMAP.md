@@ -1,0 +1,19 @@
+# AegisMaint Enterprise — 13-phase delivery roadmap
+
+| Phase | Scope | Acceptance gate |
+|---|---|---|
+| 1 | Evidence-based IFS/Pragma/openMAINT benchmark, requirements, ADRs, ERD | Signed architecture baseline |
+| 2 | Apache, PHP app, PostgreSQL, identity, RBAC/ABAC/PBAC, CI | Health, auth and tenant isolation |
+| 3 | Tenants, properties, locations, asset register and QR | Asset CRUD and tenant tests |
+| 4 | Work requests, WO workflow, assignments, labour | WO authorization and transitions |
+| 5 | PM schedules, calendar, automatic WO creation | Exactly one WO per PM occurrence |
+| 6 | HR, skills, training, rosters, CR80 photo/QR cards | Print scale, verify, revoke, HR access |
+| 7 | DMS, versions, expiry, approvals, secure storage | Version and authorization tests |
+| 8 | Stores, bins, balances, reservations, issues, returns | Inventory concurrency and costing |
+| 9 | PR/PO, finance PBAC, budgets, GRNs, invoices | Limits, separation of duties, three-way match |
+| 10 | Reliability, safety, facilities | KPI and safety workflow acceptance |
+| 11 | Report builder, PDF/XLSX/CSV, scheduled email | Authorized delivery and audit |
+| 12 | Mobile, integrations, optional AI | API/mobile authorization and resilience |
+| 13 | Performance, security, backup/restore, UAT, pilot | Controlled production approval |
+
+**Current:** Phase 1 foundation only. No domain acceptance gates passed.
