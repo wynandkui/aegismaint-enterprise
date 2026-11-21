@@ -68,3 +68,7 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added `0003_signed_audit_context.sql` with transaction-bound HMAC verification of actor, tenant and request context.
 - Isolated PostgreSQL 17 tests passed for signed write, forged actor rejection and unsigned write rejection.
 - Production identity gateway, key custody/rotation, canonical signing and independent audit retention remain pending. Evidence: `docs/test-evidence/2026-11-21-audit-gate-03.md`.
+
+## 2026-11-21 — Gate 4 PHP signed transaction boundary
+- Added internal PHP signer and audited transaction component; canonical length-prefixed HMAC verification in migration 0004.
+- Isolated PHP/PostgreSQL integration passed signed audit write, rollback and wrong-tenant rejection; production identity, key management and least-privilege runtime remain pending.

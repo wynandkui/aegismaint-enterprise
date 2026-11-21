@@ -18,6 +18,9 @@
 ## Gate 3 signed actor context prototype
 `database/migrations/0003_signed_audit_context.sql` replaces trust in unverified actor settings with a transaction-bound HMAC-SHA256 check. Isolated PostgreSQL tests confirm changed actor and unsigned requests are rejected. This is **not** a completed authentication gateway: signing-key provisioning, verified identity, canonical encoding, key rotation, least-privilege runtime ownership and signed-request validation remain release blockers. See `docs/test-evidence/2026-11-21-audit-gate-03.md`.
 
+## Gate 4 PHP transaction boundary
+Internal PHP signing and transaction components, plus canonical signature verification, have passed isolated integration tests. They are **not an authentication gateway**. See `docs/security/TRUSTED_TRANSACTION_BOUNDARY.md` and `docs/test-evidence/2026-11-21-audit-gate-04.md`.
+
 ## Production design before deployment
 - Use distinct migration owner, application runtime, audit reader and independent audit exporter roles; explicitly revoke PUBLIC rights, control `search_path`, default privileges and DDL ownership.
 - Create approved audit capture profiles per entity: allowlisted field names, redaction, correlation and retention classification. Never blindly apply raw JSON snapshots to HR, authentication or sensitive documents.
