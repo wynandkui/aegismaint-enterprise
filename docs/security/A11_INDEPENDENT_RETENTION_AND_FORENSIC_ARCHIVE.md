@@ -32,7 +32,8 @@
 | Redacted canonical JSONL chain | 41 synthetic records, tamper test | PASS (local) |
 | Independent Ed25519 manifest signature | Local custodian key, separately supplied public key | PASS (local) |
 | Manifest, signature, snapshot and wrong-key negatives | Disposable synthetic copies | PASS (local) |
-| Full-fidelity restricted archive and encrypted restore | Not implemented | OPEN |
+| Full-fidelity restricted view and AES-256-GCM in-memory recovery | 41 synthetic rows; 2/2 negative tests | PASS (local prototype only) |
+| Production authenticated export service, authorized case scope and independent database restore | Not implemented | OPEN |
 | External WORM/object-lock retention and delete denial | No independent service provisioned | OPEN |
 | Independent key custody and public-key trust distribution | Local prototype only | OPEN |
 | Production access policy, retention/legal/privacy signoff | Not approved | OPEN |
