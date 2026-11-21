@@ -11,3 +11,8 @@
 - Recorded inspected earlier CMMS test inventory and engineering lessons.
 - Established source-code provenance, decision log and code reuse controls.
 - No legacy code or data imported; no new business module tests claimed.
+
+## 2026-11-21 — Open-source licensing
+- Added the official Apache License 2.0 text and a project copyright NOTICE.
+- Documented copyright ownership, commercial licensing options, third-party license obligations and trademark distinction.
+- Added licensing links to README; no existing Apache 2.0 grants can be retroactively revoked.

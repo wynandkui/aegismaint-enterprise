@@ -31,3 +31,6 @@ The initial health endpoint is a **foundation smoke test only**. It is not proof
 
 ## Governance
 Each phase requires working code, migrations, isolated tests, test evidence, documentation and GitHub commits. Do not mark planned features as implemented. Production deployment requires approval.
+
+## Copyright and licensing
+Copyright © 2026 Wynand R. Kuilder. Original source released under the [Apache License 2.0](LICENSE). The project may later offer commercial products or separately licensed modules; existing open-source releases retain their Apache 2.0 permissions. See [licensing policy](docs/LICENSING.md), [third-party dependencies](docs/DEPENDENCIES.md), and [source provenance](docs/CODE_PROVENANCE.md).
