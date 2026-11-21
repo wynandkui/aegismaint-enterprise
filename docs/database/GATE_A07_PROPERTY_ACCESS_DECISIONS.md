@@ -1,10 +1,10 @@
 # Gate A07 — Property-level authorization policy (design pending)
 
-**Status:** BLOCKED pending business policy approval; no migration or application authorization code implemented.
+**Status:** CORE POLICY APPROVED AND INITIAL DATABASE IMPLEMENTATION TESTED (Gate A07); production acceptance OPEN. See `docs/test-evidence/2026-11-21-domain-gate-a07.md`.
 
 The existing identity model grants employees tenant-level roles (`viewer`, `technician`, `supervisor`, `manager`, `tenant_admin`). A tenant may own multiple properties. A04 transfer checks tenant membership and signed identity but does not yet distinguish an employee assigned to Property A from an employee assigned to Property B.
 
-**Proposed conservative default:** deny property-scoped writes unless the employee has an active property assignment with the required permission; tenant administrators may be explicitly granted all-property scope by policy, but this is **not yet approved**.
+**Approved core policy:** deny property-scoped writes unless the employee has an active property assignment and appropriate tenant role; tenant administrators have all-property scope within their own tenant.
 
 Decisions required:
 
@@ -18,4 +18,4 @@ Proposed future table `employee_property_assignments` includes `tenant_id`, `pro
 
 **Acceptance tests:** employee assigned only to Property A cannot mutate Property B; revocation blocks new writes; authorized multi-property manager access works; disabled account fails; concurrent revocation and mutation serialize; audit records actor and property; restricted runtime role cannot change assignments; no cross-tenant access.
 
-Gate A07 must not be reported as implemented or tested until this policy is agreed and migration, service and integration tests pass.
+Gate A07 initial database migration and isolated integration tests passed; full application authorization, property-specific role administration and production acceptance remain outstanding.

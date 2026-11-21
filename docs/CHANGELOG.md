@@ -157,3 +157,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — Domain Gate A06 restricted-role tests and A07 design blocker
 - Added A06 restricted-role suite with five passing denial checks against disposable PostgreSQL.
 - Recorded A07 property authorization policy decisions; no property-access migration or production grant changes.
+
+## 2026-11-21 — Domain Gate A07 property authorization
+- Approved explicit employee property assignment and tenant-wide tenant_admin scope.
+- Added `0013_property_authorization.sql` and 10 passing isolated PostgreSQL checks; 25 tables.
+- API integration, revocation races and production runtime permissions remain open.
