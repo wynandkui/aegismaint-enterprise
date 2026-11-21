@@ -170,3 +170,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 
 ## 2026-11-21 — Domain Gate A09 tenant isolation
 - Five isolated cross-tenant property authorization assertions passed; no migration or production role changes.
+
+## 2026-11-21 — Domain Gate A10 tenant audit scope hardening
+- Added `0014_property_assignment_audit_scope.sql` to bind property assignment audit events to the actual row tenant.
+- Two targeted SQL checks and seven PHP authorization regressions passed.
+- A11 production runtime role and signing-key custody decisions documented; no production grants or secrets changed.

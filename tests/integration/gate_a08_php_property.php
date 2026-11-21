@@ -16,7 +16,7 @@ use AegisMaint\Security\AuthorizedPropertyTransaction;
 
 $db = new PDO('pgsql:host=127.0.0.1;port=55452;dbname=aegismaint_a07', 'postgres', 'a07_synthetic_password', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $key = 'a07-synthetic-signing-key-with-32-byte-minimum';
-$db->prepare('INSERT INTO audit_signing_keys(key_name,secret) VALUES (:name,decode(:hex,\'hex\'))')->execute(['name'=>'a08-php', 'hex'=>bin2hex($key)]);
+$db->prepare('INSERT INTO audit_signing_keys(key_name,secret) VALUES (:name,decode(:hex,\'hex\')) ON CONFLICT (key_name) DO NOTHING')->execute(['name'=>'a08-php', 'hex'=>bin2hex($key)]);
 $service = new AuthorizedPropertyTransaction(new PropertyAuthorizer($db), new AuditedTransaction($db, new AuditContextSigner($key, 'a08-php')));
 $manager = VerifiedIdentity::fromVerifiedPassword(1, true);
 $admin = VerifiedIdentity::fromVerifiedPassword(2, true);
