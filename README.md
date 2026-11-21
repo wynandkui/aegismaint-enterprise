@@ -34,3 +34,6 @@ Each phase requires working code, migrations, isolated tests, test evidence, doc
 
 ## Copyright and licensing
 Copyright © 2026 Wynand R. Kuilder. Original source released under the [Apache License 2.0](LICENSE). The project may later offer commercial products or separately licensed modules; existing open-source releases retain their Apache 2.0 permissions. See [licensing policy](docs/LICENSING.md), [third-party dependencies](docs/DEPENDENCIES.md), and [source provenance](docs/CODE_PROVENANCE.md).
+
+## Development quality rules
+All new code must follow the [Code Quality and Documentation Standard](docs/standards/CODE_QUALITY_AND_DOCUMENTATION.md) and the [Database Naming Standard](docs/DATABASE_NAMING_STANDARD.md). Explain non-obvious behavior and security decisions; separate controllers, business logic, policies and persistence; document dependencies and tests.

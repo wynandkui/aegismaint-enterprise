@@ -43,3 +43,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Renamed initial migration constraints and index to consistent `pk_`, `fk_`, `uq_`, `ck_`, `ix_` patterns.
 - Added automated migration naming checks to GitHub Actions; local naming check passed.
 - No live PostgreSQL migration test claimed.
+
+## 2026-11-21 — Code quality and documentation standard
+- Established mandatory PSR-12, PSR-4, PHPDoc, architectural separation and maintainability requirements with official references.
+- Added explanatory comments to the Phase 1 PHP entry point, SQL migration and naming-check script.
+- Formal formatter/static-analysis tool selection and CI enforcement remain pending framework installation.

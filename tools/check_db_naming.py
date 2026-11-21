@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Lightweight migration naming checks; not a full SQL parser."""
+"""Check migration naming rules before database integration tests.
+
+This deliberately narrow checker catches convention drift in the current SQL
+subset. It cannot validate SQL semantics, schema integrity, or runtime behavior.
+See docs/DATABASE_NAMING_STANDARD.md for scope and limitations.
+"""
 import pathlib
 import re
 import sys
@@ -10,6 +15,7 @@ errors = []
 identifier = re.compile(r'^[a-z][a-z0-9_]*$')
 expected = {'TABLE': '', 'INDEX': 'ix_', 'VIEW': 'vw_', 'FUNCTION': 'fn_', 'TRIGGER': 'trg_', 'SEQUENCE': 'seq_'}
 constraint_prefix = {'PRIMARY KEY': 'pk_', 'FOREIGN KEY': 'fk_', 'UNIQUE': 'uq_', 'CHECK': 'ck_'}
+# Inspect version-controlled migration files; do not execute or mutate SQL.
 for path in files:
     if not re.fullmatch(r'[0-9]{4}_[a-z][a-z0-9_]*\.sql', path.name):
         errors.append(f'{path.name}: invalid migration filename')

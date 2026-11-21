@@ -1,5 +1,9 @@
 -- AegisMaint Enterprise / PostgreSQL 17 / Phase 1 illustrative foundation.
 -- REVIEW REQUIRED before application or production migration.
+-- Purpose: establish tenant-safe work-order identity and clone provenance.
+-- Transaction: all-or-nothing DDL; no data backfill. Rollback by restoring a
+-- development database snapshot, not by dropping live production tables.
+-- Composite tenant FKs prevent cross-tenant work-order/property and clone links.
 -- No seed users, no secrets, no business data.
 BEGIN;
 CREATE TABLE tenants (

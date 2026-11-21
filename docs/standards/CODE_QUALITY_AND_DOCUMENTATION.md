@@ -1,0 +1,46 @@
+# AegisMaint Enterprise — Code quality and documentation standard v1.0
+
+**Status:** Mandatory for new and modified code. **Effective:** 2026-11-21.
+
+## Recognized standards and references
+- **PHP-FIG PSR-12** — PHP extended coding style: https://www.php-fig.org/psr/psr-12/
+- **PHP-FIG PSR-4** — class autoloading: https://www.php-fig.org/psr/psr-4/
+- **PHP-FIG PSR-3** — logging interfaces: https://www.php-fig.org/psr/psr-3/
+- **PHPDoc** — API documentation syntax: https://docs.phpdoc.org/guide/references/phpdoc/index.html
+- **OWASP Secure Coding Practices** — security-focused implementation: https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/
+- **PEP 8 / PEP 257** — Python formatting and docstrings: https://peps.python.org/pep-0008/ and https://peps.python.org/pep-0257/
+- **TypeScript handbook** — types and interfaces: https://www.typescriptlang.org/docs/handbook/intro.html
+- **PostgreSQL SQL syntax** — SQL identifier and language conventions: https://www.postgresql.org/docs/17/sql-syntax.html
+- **SOLID principles** are design guidance, not an ISO certification. Apply them pragmatically rather than creating unnecessary abstractions.
+
+## Architecture boundaries
+- **Controllers/routes:** parse requests, invoke validation/authorization and services, return responses; no business transaction orchestration.
+- **Application services/use cases:** business workflows, transactions, idempotency, state transitions.
+- **Domain models/policies:** invariants and explicit RBAC/ABAC/PBAC decisions; no HTTP concerns.
+- **Repositories/persistence:** parameterized queries, migrations, tenant-scoped reads/writes; no UI formatting.
+- **Workers/jobs:** small idempotent handlers, retries and durable outbox; no authorization bypass.
+- **Views/UI:** presentation and accessibility; no enforcement of security policy exclusively in frontend.
+- **Integrations:** adapters isolate external services; redact secrets and personal information in logs.
+
+Dependencies point inward: infrastructure implements domain-facing interfaces; controllers do not issue SQL directly. No global mutable business state, hidden side effects or giant all-purpose classes. Favor composition, explicit dependencies, single-purpose methods and typed contracts.
+
+## Comment and documentation rules
+1. Each public class/interface has a concise PHPDoc description of responsibility, scope and important invariants. Public methods document non-obvious contracts, parameters/return types, exceptions and security/transactional preconditions; native PHP types are still mandatory where practical.
+2. Explain **why** complex code exists: policy decisions, locking, concurrency, idempotency, failure/retry behavior, regulatory assumptions, non-obvious performance choices and external protocol constraints.
+3. Do not comment obvious syntax or repeat the code in prose. Comments must remain accurate when implementation changes.
+4. Complex algorithms include a short explanation, relevant reference and a targeted test. Avoid magic numbers; use named constants/configuration and document units.
+5. SQL migrations include purpose, preconditions, expected lock/rollback behavior, and any data backfill/compatibility implications. Database objects follow [database naming standard](../DATABASE_NAMING_STANDARD.md).
+6. Every API endpoint has documented authorization, request/response contract and failure modes; OpenAPI documentation is required as endpoints are implemented.
+7. External code snippets or adapted algorithms must be registered in [code provenance](../CODE_PROVENANCE.md) with license and upstream URL.
+8. Never put passwords, tokens, personal data, or sensitive record values into code comments, examples or logs.
+9. Keep modules cohesive; prefer small reviewable changes. Refactor when duplication or coupling becomes apparent; do not introduce premature abstractions solely to reduce line count.
+10. Each meaningful change updates tests and relevant docs; bug fixes include a regression test where feasible.
+
+## Review and CI policy
+- Mandatory: PHP syntax check, PSR-12 formatter, static analysis, automated tests and code review once the framework/toolchain is installed.
+- Initial foundation: lightweight repository documentation checks run now; **they are not a substitute** for PHP_CodeSniffer/PHP-CS-Fixer, PHPStan/Psalm, PHPUnit/Pest or an architectural dependency checker.
+- Proposed tools must be version-pinned, license-reviewed and entered in [dependency register](../DEPENDENCIES.md) before installation.
+- Reviewers reject missing reasoning for sensitive logic, excessively coupled modules, copy/paste duplication, unexplained suppression comments, untested critical paths and misleading documentation.
+
+## Definition of done for new code
+Readable names; clear responsibility; type-safe interfaces; comments explaining non-obvious logic; explicit authorization and transactions; focused tests; current API/architecture docs; dependency and provenance updates; CI pass. Do not report unrun checks as passed.
