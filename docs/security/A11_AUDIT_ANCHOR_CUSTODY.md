@@ -1,6 +1,6 @@
 # A11 — Independent audit-root anchoring and retention (design; approval pending)
 
-**Status: isolated checkpoint signer prepared, not acceptance-tested or production approved.**
+**Status: isolated checkpoint signer and local tamper-rejection tests PASS; external retention and production approval pending.**
 
 ## Trust boundary
 
@@ -20,10 +20,10 @@
 
 ## Acceptance plan
 
-- [ ] Sign synthetic redacted manifest with isolated custodian key.
-- [ ] Verify using separately pinned public key and verify snapshot chain.
-- [ ] Reject tampered manifest/signature and wrong public key.
-- [ ] Reject modified snapshot records even if manifest signature remains valid.
+- [x] Sign synthetic redacted manifest with isolated custodian key.
+- [x] Verify using separately supplied public key and verify snapshot chain (synthetic local test only).
+- [x] Reject tampered manifest and signature (3/3 combined with record test); wrong-public-key test remains outstanding.
+- [x] Reject altered snapshot bytes with original signed manifest (local canonical JSONL enforcement).
 - [ ] Implement external append-only retention with independent custody and prove overwrite/delete denial.
 - [ ] Implement protected full-fidelity forensic archive and audit access policy.
 

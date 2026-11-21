@@ -68,7 +68,10 @@ def main():
     info = json.loads(manifest.read_text())
     if info.get('schema') != 'a11-redacted-metadata-v1':
         raise ValueError('Unsupported or legacy unredacted snapshot schema')
-    entries = [json.loads(line) for line in snapshot.read_text().splitlines()]
+    raw_snapshot = snapshot.read_bytes()
+    entries = [json.loads(line) for line in raw_snapshot.splitlines()]
+    if raw_snapshot != b''.join(canonical(entry) + b'\n' for entry in entries):
+        raise ValueError('Snapshot bytes are not canonical JSONL')
     if not entries or info['records'] != len(entries):
         raise ValueError('Snapshot count mismatch')
     records = [entry['record'] for entry in entries]
