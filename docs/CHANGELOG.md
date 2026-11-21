@@ -120,3 +120,7 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — AegisMaint name and trademark preparation
 - Documented proposed brand etymology, product identity, trademark clearance checklist and registration record in `docs/brand/AEGISMAINT_NAME_AND_TRADEMARK_BRIEF.md`.
 - Updated living abbreviations list with CIPC, SaaS and WIPO. No trademark availability search or registration performed.
+
+## 2026-11-21 — Preliminary name search and logo concept
+- Added `docs/brand/PROVISIONAL_NAME_SEARCH_AND_LOGO.md` documenting preliminary public-web research and initial shield/gear/circuit visual identity.
+- The generated raster assets are supplied separately and are not yet installed or committed to this repository. Official CIPC mark search and clearance remain outstanding.
