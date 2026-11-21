@@ -22,7 +22,7 @@
 
 - [x] Sign synthetic redacted manifest with isolated custodian key.
 - [x] Verify using separately supplied public key and verify snapshot chain (synthetic local test only).
-- [x] Reject tampered manifest and signature (3/3 combined with record test); wrong-public-key test remains outstanding.
+- [x] Reject tampered manifest and signature and an unrelated public key (synthetic local tests).
 - [x] Reject altered snapshot bytes with original signed manifest (local canonical JSONL enforcement).
 - [ ] Implement external append-only retention with independent custody and prove overwrite/delete denial.
 - [ ] Implement protected full-fidelity forensic archive and audit access policy.

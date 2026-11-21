@@ -23,4 +23,4 @@ PASS: Manifest signature verified against independently supplied public key
 
 ## Outstanding requirements
 
-Wrong-public-key negative case, external independently controlled append-only/WORM retention and overwrite/delete denial, protected full-fidelity forensic archive, HMAC production key custody/rotation, production admin service and architecture/security signoff are **not complete**. A signature and local hash chain do not establish legal chain of custody, complete event capture, or production readiness. Domain A11 and Security Gate 11 remain OPEN.
+Wrong-public-key negative case **PASS (1/1, unrelated synthetic Ed25519 public key rejected)**. External independently controlled append-only/WORM retention and overwrite/delete denial, protected full-fidelity forensic archive, HMAC production key custody/rotation, production admin service and architecture/security signoff are **not complete**. A signature and local hash chain do not establish legal chain of custody, complete event capture, or production readiness. Domain A11 and Security Gate 11 remain OPEN.
