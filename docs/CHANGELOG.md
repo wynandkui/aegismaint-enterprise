@@ -48,3 +48,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Established mandatory PSR-12, PSR-4, PHPDoc, architectural separation and maintainability requirements with official references.
 - Added explanatory comments to the Phase 1 PHP entry point, SQL migration and naming-check script.
 - Formal formatter/static-analysis tool selection and CI enforcement remain pending framework installation.
+
+## 2026-11-21 — Mandatory audit trail and efficient test policy
+- Defined fail-closed, database-triggered audit architecture, independent immutable export requirements and production privilege boundaries.
+- Drafted PostgreSQL audit migration for four foundation tables; NOT production-ready and not yet executed.
+- Required audit bypass/negative tests from Phase 2, and consolidated automated test gates to avoid repeated microtesting.

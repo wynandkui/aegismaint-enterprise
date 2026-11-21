@@ -3,7 +3,7 @@
 | Phase | Scope | Acceptance gate |
 |---|---|---|
 | 1 | Evidence-based IFS/Pragma/openMAINT benchmark, requirements, ADRs, ERD | Signed architecture baseline |
-| 2 | Apache, PHP app, PostgreSQL, identity, RBAC/ABAC/PBAC, CI | Health, auth and tenant isolation |
+| 2 | Apache, PHP app, PostgreSQL, mandatory database audit, identity, RBAC/ABAC/PBAC, CI | Health, auth, tenant isolation and audit fail-closed tests |
 | 3 | Tenants, properties, locations, asset register and QR | Asset CRUD and tenant tests |
 | 4 | Work requests, WO workflow, assignments, labour | WO authorization, transitions and safe clone tests |
 | 5 | PM schedules, calendar, automatic WO creation | Exactly one WO per PM occurrence |
