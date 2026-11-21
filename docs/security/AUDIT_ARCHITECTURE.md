@@ -1,6 +1,6 @@
 # AegisMaint Enterprise — mandatory audit architecture v1.0
 
-**Status:** Mandatory architecture; foundational SQL drafted, **not production-ready or executed**. Effective 2026-11-21.
+**Status:** Mandatory architecture; initial migrations exercised in isolated PostgreSQL 17, **not production-ready**. Effective 2026-11-21.
 
 ## Non-negotiable invariants
 1. Every material business INSERT/UPDATE/DELETE and every privileged decision must have an attributable audit event. The business change and its database audit row must commit or roll back **together**; no silent audit-disable option.
@@ -14,6 +14,9 @@
 
 ## Phase 1 SQL scope
 `database/migrations/0002_audit_foundation.sql` establishes an audit table, a fail-closed trigger function and trigger coverage for the four foundation business tables. The function checks required session context and captures changed rows. **This is a development scaffold only**: actor context can be spoofed by a DB client that has direct SQL access, unrestricted row snapshots may expose sensitive values when future tables are added, and production role separation/independent immutable export are not implemented. Do not grant general production write access until these controls are completed and verified.
+
+## Gate 3 signed actor context prototype
+`database/migrations/0003_signed_audit_context.sql` replaces trust in unverified actor settings with a transaction-bound HMAC-SHA256 check. Isolated PostgreSQL tests confirm changed actor and unsigned requests are rejected. This is **not** a completed authentication gateway: signing-key provisioning, verified identity, canonical encoding, key rotation, least-privilege runtime ownership and signed-request validation remain release blockers. See `docs/test-evidence/2026-11-21-audit-gate-03.md`.
 
 ## Production design before deployment
 - Use distinct migration owner, application runtime, audit reader and independent audit exporter roles; explicitly revoke PUBLIC rights, control `search_path`, default privileges and DDL ownership.

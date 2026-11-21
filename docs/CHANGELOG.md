@@ -63,3 +63,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Tested actual restricted-role attempts to update/delete/insert audit events and disable an audit trigger in a fresh isolated PostgreSQL 17 container: all denied.
 - Added test runner guard against non-gate container names and recorded evidence in `docs/test-evidence/2026-11-21-audit-gate-02.md`.
 - Actor spoofing, sensitive-field redaction, privileged-operator tampering and immutable export remain release blockers.
+
+## 2026-11-21 — Gate 3 signed audit identity proof of concept
+- Added `0003_signed_audit_context.sql` with transaction-bound HMAC verification of actor, tenant and request context.
+- Isolated PostgreSQL 17 tests passed for signed write, forged actor rejection and unsigned write rejection.
+- Production identity gateway, key custody/rotation, canonical signing and independent audit retention remain pending. Evidence: `docs/test-evidence/2026-11-21-audit-gate-03.md`.
