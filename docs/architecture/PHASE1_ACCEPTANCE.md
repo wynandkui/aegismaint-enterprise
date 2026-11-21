@@ -1,0 +1,26 @@
+# Phase 1 acceptance and evidence ledger
+
+**Gate:** Architecture baseline approved. This is a planning ledger, not a claim of completion.
+
+| Requirement | Evidence required | Status |
+|---|---|---|
+| New independent repository | Repository and Git commit history | Verified |
+| Master Prompt V4 requirements | Versioned master prompt | Documented |
+| Apache 2.4 mandatory | Compose/Apache config, successful container config test | Config committed; runtime unverified |
+| PHP 8.2+ | PHP image and syntax test | Config committed; local PHP lint passed |
+| One primary ACID database | PostgreSQL/MariaDB decision ADR and tests | Provisional PostgreSQL; not approved |
+| Centralized RBAC/ABAC/PBAC | Threat model, policy matrix, negative tests | Requirements only |
+| Enterprise domain map | Domain aggregates and conceptual ERD | Draft |
+| IFS/Pragma/openMAINT comparison | Cited product-source matrix and gap assessment | Pending research |
+| Data protection/POPIA | Data classification, retention and access design | Requirements only |
+| Dependencies and provenance | Version/license/source register | Initial baseline documented |
+| GitHub CI | Successful workflow run and test artifact | Workflow committed, not verified |
+| Container foundation | Built images, Apache syntax and HTTP smoke test | Blocked: host Buildx missing |
+| Backup strategy | Recovery documentation and tested restore | Initial local copy exists; scheduled backups not configured |
+| Architecture approval | Explicit signoff on DB, framework, security and deployment | Pending |
+
+## Known blocker
+Local Docker 29.1.3 and Compose 2.40.3 are present. `docker buildx` is unavailable. Ubuntu package manager advertises `docker-buildx` version 0.30.1, but installation has **not** been performed. No elevated host changes were made.
+
+## Gate policy
+Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresolved evidence is completed and approved. Avoid repetitive micro-checking; use one reproducible CI run per material change plus targeted regression tests.
