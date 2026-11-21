@@ -35,6 +35,7 @@
 | Full-fidelity restricted view and AES-256-GCM in-memory recovery | 41 synthetic rows; 2/2 negative tests | PASS (local prototype only) |
 | Isolated forensic database restoration | 41/41 rows match source; unauthorized restore denied | PASS (local prototype) |
 | Dual-approval tenant/case/range release policy | 14/14 PHP policy tests | PASS (isolated logic only) |
+| Fail-closed forensic export and isolated approval-store schema | Disabled LOGIN; revoked view SELECT; private request/approval tables | PASS (isolated) |
 | Production authenticated export service, enforced case scope and independent infrastructure restore | Not implemented | OPEN |
 | External WORM/object-lock retention and delete denial | No independent service provisioned | OPEN |
 | Independent key custody and public-key trust distribution | Local prototype only | OPEN |
