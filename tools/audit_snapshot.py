@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -18,8 +19,12 @@ def canonical(value):
 def rows(container, database):
     if database != 'aegismaint_a11' or container != 'aegismaint-a11-local':
         raise ValueError('Only isolated A11 fixture is supported')
-    command = ['docker', 'exec', container, 'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', database, '-c', SQL]
-    result = subprocess.run(command, check=True, capture_output=True, text=True)
+    if not os.environ.get('AEGISMAINT_A11_EXPORT_PASSWORD'):
+        raise ValueError('Restricted export password required in AEGISMAINT_A11_EXPORT_PASSWORD')
+    command = ['docker', 'exec', '-e', 'PGPASSWORD', container, 'psql', '-h', '127.0.0.1', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-U', 'aegismaint_a11_export_test', '-d', database, '-c', SQL]
+    environment = os.environ.copy()
+    environment['PGPASSWORD'] = environment['AEGISMAINT_A11_EXPORT_PASSWORD']
+    result = subprocess.run(command, check=True, capture_output=True, text=True, env=environment)
     return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
 
 
