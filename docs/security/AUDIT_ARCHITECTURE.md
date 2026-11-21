@@ -36,6 +36,9 @@ HTTPS-flag-gated login/session/logout routes passed loopback HTTP integration us
 ## Gate 9 authentication hardening
 Exact Host allowlisting, restricted auth DB role and append-only security events passed isolated HTTP integration. See `docs/security/AUTH_BOUNDARY_HARDENING.md` and `docs/test-evidence/2026-11-21-audit-gate-09.md`.
 
+## Gate 10 session lifecycle
+Atomic token rotation, idle timeout and privilege-change invalidation passed isolated PostgreSQL integration. See `docs/security/SESSION_LIFECYCLE.md` and `docs/test-evidence/2026-11-21-audit-gate-10.md`.
+
 ## Production design before deployment
 - Use distinct migration owner, application runtime, audit reader and independent audit exporter roles; explicitly revoke PUBLIC rights, control `search_path`, default privileges and DDL ownership.
 - Create approved audit capture profiles per entity: allowlisted field names, redaction, correlation and retention classification. Never blindly apply raw JSON snapshots to HR, authentication or sensitive documents.

@@ -67,6 +67,25 @@ final class AuthController
             }
             return;
         }
+        if ($path === '/auth/rotate' && $method === 'POST') {
+            if (!$this->validOrigin($server) || !$this->isJson($server)) {
+                $this->respond(403, ['error' => 'Request denied']);
+                return;
+            }
+            try {
+                $tokens = $this->sessions->rotate(
+                    $cookies['__Host-aegismaint'] ?? '',
+                    (string) ($server['HTTP_X_CSRF_TOKEN'] ?? '')
+                );
+            } catch (RuntimeException) {
+                $this->events->record('csrf_denied');
+                $this->respond(403, ['error' => 'Request denied']);
+                return;
+            }
+            $this->setSessionCookie($tokens['token']);
+            $this->respond(200, ['csrf_token' => $tokens['csrf']]);
+            return;
+        }
         if ($path === '/auth/logout' && $method === 'POST') {
             if (!$this->validOrigin($server) || !$this->isJson($server)) {
                 $this->respond(403, ['error' => 'Request denied']);

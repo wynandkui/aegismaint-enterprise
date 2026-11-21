@@ -15,7 +15,7 @@ header('Cache-Control: no-store');
 // Match the path only; query parameters are not part of route identity.
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
-if (in_array($path, ['/auth/login', '/auth/session', '/auth/logout'], true)) {
+if (in_array($path, ['/auth/login', '/auth/session', '/auth/logout', '/auth/rotate'], true)) {
     // HTTPS is determined by the trusted web server; never trust client proxy headers.
     foreach (['VerifiedIdentity', 'EmployeeAuthenticator', 'EmployeeSessionManager', 'LoginThrottle', 'EmployeeLoginService', 'AuthSecurityEvents'] as $class) {
         require_once __DIR__ . '/../src/Security/' . $class . '.php';
