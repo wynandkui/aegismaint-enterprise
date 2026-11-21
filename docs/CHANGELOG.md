@@ -153,3 +153,7 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — Domain Gate A05 concurrency
 - Added simultaneous two-connection PostgreSQL regression tests for meter monotonicity and location cycle prevention (2/2 PASS).
 - Recorded advisory-lock serialization evidence; high-load and restricted-role testing remain open.
+
+## 2026-11-21 — Domain Gate A06 restricted-role tests and A07 design blocker
+- Added A06 restricted-role suite with five passing denial checks against disposable PostgreSQL.
+- Recorded A07 property authorization policy decisions; no property-access migration or production grant changes.
