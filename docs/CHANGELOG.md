@@ -37,3 +37,9 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added review-only PostgreSQL foundation migration for tenants, properties, work orders and intentional clone idempotency/provenance.
 - Enforced tenant-scoped work-order/property and source clone foreign keys in draft DDL.
 - No migration execution, framework integration or database runtime tests claimed.
+
+## 2026-11-21 — Mandatory database naming convention
+- Adopted ISO/IEC 9075 and PostgreSQL identifier rules as references, with explicit AegisMaint snake_case conventions.
+- Renamed initial migration constraints and index to consistent `pk_`, `fk_`, `uq_`, `ck_`, `ix_` patterns.
+- Added automated migration naming checks to GitHub Actions; local naming check passed.
+- No live PostgreSQL migration test claimed.

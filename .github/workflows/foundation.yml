@@ -10,6 +10,8 @@ jobs:
       - name: PHP syntax
         run: |
           find public -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Enforce database naming convention
+        run: python3 tools/check_db_naming.py
       - name: Validate Docker Compose
         env:
           DB_PASSWORD: ci_synthetic_password_only

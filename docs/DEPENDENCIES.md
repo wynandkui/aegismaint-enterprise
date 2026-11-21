@@ -29,3 +29,6 @@
 
 ## Verification caveat
 This register describes **declared** versions from repository configuration, not proof of installed or executing images. Docker Buildx on the Lenovo host was missing or broken during the initial build attempt; no image build or runtime smoke test has passed. A successful `docker compose config` is syntax validation only.
+
+## Database naming standard
+The mandatory SQL naming rules and PostgreSQL/ISO reference links are recorded in [DATABASE_NAMING_STANDARD.md](DATABASE_NAMING_STANDARD.md). CI runs `python3 tools/check_db_naming.py`; this is a convention checker, not a SQL parser or database execution test.
