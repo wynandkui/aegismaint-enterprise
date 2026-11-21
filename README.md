@@ -1,0 +1,33 @@
+# AegisMaint Enterprise
+
+**Status:** Phase 1 — new project foundation (not production-ready).
+
+A new enterprise CMMS/EAM and facilities platform benchmarked against the relevant capabilities of IFS Cloud EAM, Pragma On Key and openMAINT. The project is independent of the previous CMMS codebase.
+
+## Architecture baseline
+- Apache HTTP Server 2.4 (mandatory), PHP 8.2+ primary backend
+- PostgreSQL primary transactional database (provisional ADR-001)
+- Bootstrap 5 UI; Node.js/Python optional specialist workers
+- Modular monolith, Docker Compose, GitHub Actions
+- Centralized RBAC + ABAC + PBAC, deny-by-default, tenant isolation
+
+## Domains
+Asset lifecycle, work orders, PM auto-generation, reliability, facilities, safety, HR and technician CR80 photo/QR ID cards, DMS, inventory/stores, requisitions, purchase orders, finance authorization, budgets, GRNs, invoice matching, reporting, scheduled email, mobile and integrations.
+
+## Repository map
+- [Master specification](docs/MASTER_PROMPT_V4.md)
+- [Architecture decision](docs/adr/0001-platform.md)
+- [Development roadmap](docs/ROADMAP.md)
+- [Security baseline](docs/SECURITY.md)
+- [Compose foundation](compose.yaml)
+
+## Local foundation
+```bash
+cp .env.example .env
+docker compose up --build -d
+curl -fsS http://localhost:8088/health
+```
+The initial health endpoint is a **foundation smoke test only**. It is not proof that business modules exist. No production secrets are committed.
+
+## Governance
+Each phase requires working code, migrations, isolated tests, test evidence, documentation and GitHub commits. Do not mark planned features as implemented. Production deployment requires approval.
