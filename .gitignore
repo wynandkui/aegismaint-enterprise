@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+vendor/
+node_modules/
+coverage/
+.phpunit.cache/
+.idea/
+.vscode/
+*.log
+storage/*
+!storage/.gitkeep
