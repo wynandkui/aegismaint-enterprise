@@ -72,3 +72,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — Gate 4 PHP signed transaction boundary
 - Added internal PHP signer and audited transaction component; canonical length-prefixed HMAC verification in migration 0004.
 - Isolated PHP/PostgreSQL integration passed signed audit write, rollback and wrong-tenant rejection; production identity, key management and least-privilege runtime remain pending.
+
+## 2026-11-21 — Gate 5 employee identity and tenant authorization foundation
+- Added employee identity and tenant membership schema and PHP password verification, permission matrix and authorized audited transaction entry point.
+- Isolated PostgreSQL integration passed wrong-password denial, cross-tenant denial, authorized employee attribution under restricted DB role, unauthorized-operation denial and audit mutation denial.
+- Login/session, identity-admin audit triggers, production secrets, ABAC and immutable export remain release blockers.

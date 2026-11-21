@@ -21,6 +21,9 @@
 ## Gate 4 PHP transaction boundary
 Internal PHP signing and transaction components, plus canonical signature verification, have passed isolated integration tests. They are **not an authentication gateway**. See `docs/security/TRUSTED_TRANSACTION_BOUNDARY.md` and `docs/test-evidence/2026-11-21-audit-gate-04.md`.
 
+## Gate 5 employee identity foundation
+Synthetic employee password verification and tenant role authorization now pass isolated integration using a restricted DB role. There is **no production login/session gateway**, and identity/membership administration writes are not yet audit-trigger protected. See `docs/security/EMPLOYEE_IDENTITY_FOUNDATION.md` and `docs/test-evidence/2026-11-21-audit-gate-05.md`.
+
 ## Production design before deployment
 - Use distinct migration owner, application runtime, audit reader and independent audit exporter roles; explicitly revoke PUBLIC rights, control `search_path`, default privileges and DDL ownership.
 - Create approved audit capture profiles per entity: allowlisted field names, redaction, correlation and retention classification. Never blindly apply raw JSON snapshots to HR, authentication or sensitive documents.
