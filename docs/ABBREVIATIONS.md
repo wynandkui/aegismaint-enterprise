@@ -20,6 +20,7 @@
 | DDL | Data Definition Language | SQL statements that define tables and constraints |
 | DMS | Document Management System | Controlled storage and versions of documents |
 | ERD | Entity-Relationship Diagram | Drawing showing how database tables relate |
+| HVAC | Heating, Ventilation and Air Conditioning | Building climate-control equipment and systems |
 | FK | Foreign Key | Database constraint linking records correctly |
 | FMEA | Failure Modes and Effects Analysis | Method for evaluating how equipment may fail |
 | GRN | Goods Received Note | Record of items received from a supplier |

@@ -128,3 +128,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 ## 2026-11-21 — Preliminary CIPC trademark conflict evidence
 - Recorded screenshot-visible AEGIS Class 09 registrations and AEGISPOC entries in `docs/brand/CIPC_SEARCH_FINDINGS_2026-11-21.md`.
 - Updated brand brief: AegisMaint is not cleared; full goods/services and professional conflict assessment are pending.
+
+## 2026-11-21 — Domain Design Gate A01
+- Prepared location hierarchy and asset register design with ERD, 12 proposed tables, integrity rules, and future integration test criteria.
+- Documented open decisions before any schema migration. Security Gate 11 remains paused.
+- Added HVAC to living abbreviations list. No database changes.
