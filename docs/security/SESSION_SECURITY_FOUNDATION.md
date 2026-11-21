@@ -1,0 +1,7 @@
+# Gate 7 session and login throttling foundation
+
+`0007_sessions_and_login_throttle.sql` adds server-side sessions and per-login throttle records. `EmployeeSessionManager` creates cryptographically random opaque tokens, stores only hashes, validates expiry, revocation and enabled accounts, optionally checks a CSRF secret, and revokes sessions. `LoginThrottle` blocks repeated failed password attempts; `EmployeeLoginService` composes password verification, throttling and session issuance.
+
+**Not exposed to HTTP yet.** A production HTTPS controller must use Secure/HttpOnly/SameSite cookies, regenerate/rotate sessions after login and privilege changes, require CSRF verification for every state-changing browser request, implement strict origin policy, throttle by additional risk dimensions and avoid leaking credentials or token values. Session authentication must feed `VerifiedIdentity` into the permission-checked audited transaction boundary. Add audited login/denial/logout events and independent export.
+
+**Security limitations:** CSRF is currently optional in `verify()` for read-only operations; no browser middleware exists to enforce it. Fixed absolute expiry is implemented, but sliding idle expiry, session rotation, MFA and browser hijack testing are not. The isolated integration test uses synthetic PostgreSQL superuser credentials; production restricted role separation is not yet demonstrated.

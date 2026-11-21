@@ -27,6 +27,9 @@ Synthetic employee password verification and tenant role authorization now pass 
 ## Gate 6 identity administration auditing
 Signed audit triggers now protect identity and membership changes, and permission lookup occurs within the business transaction using a locked membership row. See `docs/security/IDENTITY_ADMINISTRATION_AUDIT.md` and `docs/test-evidence/2026-11-21-audit-gate-06.md`. Production session security and immutable export are still pending.
 
+## Gate 7 session foundation
+Opaque hashed session tokens, fixed expiration, revocation, CSRF token verification and login throttling passed isolated integration. No HTTP routes or cookie/CSRF middleware exist yet. See `docs/security/SESSION_SECURITY_FOUNDATION.md` and `docs/test-evidence/2026-11-21-audit-gate-07.md`.
+
 ## Production design before deployment
 - Use distinct migration owner, application runtime, audit reader and independent audit exporter roles; explicitly revoke PUBLIC rights, control `search_path`, default privileges and DDL ownership.
 - Create approved audit capture profiles per entity: allowlisted field names, redaction, correlation and retention classification. Never blindly apply raw JSON snapshots to HR, authentication or sensitive documents.
