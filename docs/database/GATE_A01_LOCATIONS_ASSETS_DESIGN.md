@@ -108,3 +108,5 @@ The proposed `organizations` table does not replace the already implemented `ten
 **Design gate A01 output:** reviewed draft, ERD, table responsibilities, data rules and future test cases. **Initial migration and isolated tests completed in Gate A02; business sign-off and production acceptance remain open.** Next: resolve decisions above, create a detailed physical migration design with named constraints and a separate audit/security review; then implement and test the first operational schema batch. Security Gate 11 remains paused by prior agreement.
 
 Related: `docs/database/PROPOSED_DATA_DICTIONARY.md`, `docs/architecture/MASTER_DATABASE_BLUEPRINT.md`, `docs/ABBREVIATIONS.md`, `docs/architecture/PROJECT_INDEPENDENCE_AND_DEMO_DATA.md`.
+
+**A03 update (2026-11-21):** migration `0011` adds initial hierarchy guards, immutable asset transfer history and meter sequence controls; see `docs/test-evidence/2026-11-21-domain-gate-a03.md`. Production acceptance remains open.

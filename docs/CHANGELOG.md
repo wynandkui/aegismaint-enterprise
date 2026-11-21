@@ -139,3 +139,8 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added consolidated SQL integration suite and test evidence with 8 passing checks in disposable PostgreSQL 17.
 - Updated naming checker for collective history table names and unique-index syntax.
 - Production approval remains blocked on hierarchy cycles, transfer history, meter rules, restricted runtime permissions and API acceptance.
+
+## 2026-11-21 — Domain Gate A03 asset integrity
+- Added `0011_asset_integrity_controls.sql` with asset transfer history, hierarchy cycle guards, and append-only meter checks.
+- Added isolated PostgreSQL A03 suite: 15 passing checks; 24 tables.
+- Security caveat: transfer actor ID is not yet cryptographically bound to signed audit identity; runtime privilege and concurrency acceptance remain open.
