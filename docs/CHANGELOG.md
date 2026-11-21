@@ -31,3 +31,9 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Distinguished authorized intentional cloning from accidental duplicate PM generation.
 - Specified fresh draft/ID, provenance, field whitelist, approvals/actuals reset, scope enforcement and idempotency acceptance tests.
 - No feature code implemented yet.
+
+## 2026-11-21 — Primary database evaluation and initial physical schema
+- Added ADR-0003 comparison and recommendation for PostgreSQL 17 as the sole primary database; approval and workload benchmarks pending.
+- Added review-only PostgreSQL foundation migration for tenants, properties, work orders and intentional clone idempotency/provenance.
+- Enforced tenant-scoped work-order/property and source clone foreign keys in draft DDL.
+- No migration execution, framework integration or database runtime tests claimed.

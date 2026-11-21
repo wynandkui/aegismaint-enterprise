@@ -8,7 +8,7 @@
 | Master Prompt V4 requirements | Versioned master prompt | Documented |
 | Apache 2.4 mandatory | Compose/Apache config, successful container config test | Config committed; runtime unverified |
 | PHP 8.2+ | PHP image and syntax test | Config committed; local PHP lint passed |
-| One primary ACID database | PostgreSQL/MariaDB decision ADR and tests | Provisional PostgreSQL; not approved |
+| One primary ACID database | PostgreSQL/MariaDB decision ADR and tests | PostgreSQL 17 recommended in ADR-0003; approval and benchmark pending |
 | Centralized RBAC/ABAC/PBAC | Threat model, policy matrix, negative tests | Requirements only |
 | Intentional work-order cloning | Clone specification, new-ID and field-whitelist acceptance tests | Requirements documented; implementation pending Phase 4 |
 | Enterprise domain map | Domain aggregates and conceptual ERD | Draft |

@@ -10,3 +10,5 @@
 | DEP-001 | Maintain version/license/source/SBOM register | Required process | `docs/DEPENDENCIES.md` |
 
 Changes to core architecture require a new ADR, tests, and documented migration impact.
+
+| ADR-0003 | PostgreSQL 17 recommended as sole primary DB | Recommended; approval pending | `docs/adr/0003-primary-database.md` |
