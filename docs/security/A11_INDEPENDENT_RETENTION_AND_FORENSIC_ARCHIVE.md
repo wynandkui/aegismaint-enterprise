@@ -38,6 +38,8 @@
 | Fail-closed forensic export and isolated approval-store schema | Disabled LOGIN; revoked view SELECT; private request/approval tables | PASS (isolated) |
 | Employee/tenant forensic duty verifier and private grants | 6/6 rollback-only scope tests | PASS (isolated SQL predicates) |
 | Transactional single-use release claim | One approved claim; three denials; rollback-only fixture | PASS (isolated SQL only) |
+| Live employee/tenant/approver duty checks at claim time | 1 success, 4 denials, rollback-only fixture | PASS (isolated SQL) |
+| Session-bound PHP claim orchestration | PHP lint; end-to-end PDO/session test pending | PARTIAL |
 | Production authenticated export service, enforced case scope and independent infrastructure restore | Not implemented | OPEN |
 | External WORM/object-lock retention and delete denial | No independent service provisioned | OPEN |
 | Independent key custody and public-key trust distribution | Local prototype only | OPEN |

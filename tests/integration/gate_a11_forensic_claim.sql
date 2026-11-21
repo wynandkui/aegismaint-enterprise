@@ -7,7 +7,7 @@ RETURNS TABLE(tenant_id bigint, from_id bigint, through_id bigint)
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog, public AS $fn$
 DECLARE r record;
 BEGIN
- IF p_executor IS NULL OR btrim(p_executor) = '' THEN
+ IF p_executor IS NULL OR p_executor !~ '^employee:[1-9][0-9]*$' THEN
   RAISE EXCEPTION 'Executor identity required';
  END IF;
  SELECT q.* INTO r FROM public.a11_forensic_release_requests q
@@ -17,12 +17,28 @@ BEGIN
   RAISE EXCEPTION 'Release unavailable';
  END IF;
  IF NOT EXISTS (
+  SELECT 1 FROM public.employee_accounts a JOIN public.employee_tenant_memberships m
+  ON m.employee_id=a.id AND m.tenant_id=r.tenant_id
+  WHERE a.id=split_part(p_executor,':',2)::bigint AND a.enabled AND m.enabled
+ ) THEN RAISE EXCEPTION 'Executor tenant membership required'; END IF;
+ IF NOT EXISTS (
   SELECT 1 FROM public.a11_forensic_release_approvals s
   JOIN public.a11_forensic_release_approvals p ON p.case_id = s.case_id
   WHERE s.case_id = p_case AND s.approval_role = 'security' AND p.approval_role = 'privacy'
   AND s.decision = 'approve' AND p.decision = 'approve'
   AND s.approver <> p.approver AND s.approver <> r.requester AND p.approver <> r.requester
   AND s.approver <> p_executor AND p.approver <> p_executor
+  AND s.approver ~ '^employee:[1-9][0-9]*$' AND p.approver ~ '^employee:[1-9][0-9]*$'
+  AND EXISTS (SELECT 1 FROM public.employee_accounts a
+    JOIN public.employee_tenant_memberships m ON m.employee_id=a.id AND m.tenant_id=r.tenant_id
+    JOIN public.a11_forensic_approver_grants g ON g.employee_id=a.id AND g.tenant_id=r.tenant_id
+    WHERE a.id=split_part(s.approver,':',2)::bigint AND a.enabled AND m.enabled
+      AND g.enabled AND g.approval_role='security')
+  AND EXISTS (SELECT 1 FROM public.employee_accounts a
+    JOIN public.employee_tenant_memberships m ON m.employee_id=a.id AND m.tenant_id=r.tenant_id
+    JOIN public.a11_forensic_approver_grants g ON g.employee_id=a.id AND g.tenant_id=r.tenant_id
+    WHERE a.id=split_part(p.approver,':',2)::bigint AND a.enabled AND m.enabled
+      AND g.enabled AND g.approval_role='privacy')
   AND s.decided_at <= clock_timestamp() AND p.decided_at <= clock_timestamp()
   AND s.decided_at < r.expires_at AND p.decided_at < r.expires_at
  ) THEN
