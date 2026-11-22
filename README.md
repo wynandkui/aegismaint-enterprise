@@ -20,6 +20,7 @@ Asset lifecycle, work orders, PM auto-generation, reliability, facilities, safet
 - [Development roadmap](docs/ROADMAP.md)
 - [Security baseline](docs/SECURITY.md)
 - [Compose foundation](compose.yaml)
+- [Independent technical reviews](docs/audits/README.md)
 
 ## Local foundation
 ```bash
