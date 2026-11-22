@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | AUD-001-01 | High | Security/finance work displaced core CMMS vertical slice (`2026-11-22-audit-001.md` #1) | open | At reviewed commit the prioritization concern was supported. VS-01 asset→request→order→audit lifecycle has since been implemented; formal freeze/exit criteria for A11 and finance in `docs/DECISION_LOG.md` remain to be assessed. | `7590b97` (VS-01), `0738003` (role hardening) | GitHub Actions `45008780964` (three jobs passed); scope/priority decision still open |
 | AUD-001-02 | High | Unnamed finance constraints and qualified SQL-function naming-checker defect (audit #2) | verified-closed | Reviewer re-ran naming checker on `4b6cf1f`: PASS (22 migrations); qualified function names parse; main CI green (audit-003). | `c7fb785`, `0738003` | Local `python3 tools/check_db_naming.py`: PASS (22 migrations); GitHub Actions `45008780964` full migration chain PASS |
-| AUD-001-03 | High | CI lacked executable integration tests and full PHP/static/style checks (audit #3) | open | PostgreSQL integration/full-chain and full PHP syntax lint block; PHPStan level 1 and PSR-12 errors in `src/`/`public/` now block. Test fixtures retain 15 PSR-12 errors (five legacy mock scripts); their audit is non-blocking. Production warnings also do not fail CI. Remaining enforcement work is open. | `7590b97`, `0738003`, `8ae056a`, `52c95bb`, `e5ecac7` (partial remediation) | GitHub Actions `45011145053`: all three jobs PASS, blocking PHPStan and production PSR-12 PASS; test-fixture PSR-12 baseline nonzero |
+| AUD-001-03 | High | CI lacked executable integration tests and full PHP/static/style checks (audit #3) | fixed-awaiting-verification | All PHP syntax, PHPStan level 1 and PSR-12 errors across `src/`, `public/`, `tests/` are blocking. Five legacy mock scripts now use ten namespaced fixture classes. PSR-12 warnings remain permitted by `--warning-severity=0`; reviewer to assess acceptance scope. | `7590b97`, `0738003`, `8ae056a`, `52c95bb`, `e5ecac7`, **`b66e15b`** | GitHub Actions **`45012630869` PASS (3/3 jobs)**; five direct mock-test scripts PASS (4+4+2+3+3 cases); local complete-tree PHPCS exit 0 |
 
 | AUD-001-04 | Medium | Phase 1 approval, benchmark claim and PostgreSQL/MariaDB ADR conflict (audit #4) | open | Requires source-of-truth and owner decision; no closure claimed. | — | — |
 | AUD-001-05 | Medium | Checklist, migration count and Buildx ledger drift (audit #5) | open | Review current checklist and ledger against CI and migration inventory. | — | — |
@@ -34,7 +34,7 @@
 - Recheck **AUD-001-02** against the latest `main`: validate named constraints and qualified function parsing, and independently inspect CI run `45008780964`. Only the reviewer may change its status to `verified-closed`.
 - Reassess **AUD-001-01** and **AUD-001-03** against the new VS-01/VS-02/VS-03 code and CI, including the still-open architecture freeze, static analysis and full-source lint gaps.
 
-- Recheck **AUD-001-03** after remaining test-fixture PSR-12 errors are resolved and that gate becomes blocking. CI run `45011145053` proves PHPStan and production-source PSR-12 gates; it does not prove full test-fixture PSR-12 compliance.
+- **Claude re-verification requested — AUD-001-03:** inspect `b66e15b`, verify five refactored fixture scripts and ten namespaced classes, check that all PHP sources are covered by blocking PHPStan/syntax and PHPCS PSR-12 error gates, and independently review CI run `45012630869` (3/3 passed). Explicitly assess whether non-blocking PSR-12 warnings meet the finding’s closure criteria. Only Claude may change `fixed-awaiting-verification` to `verified-closed`.
 
 ## Reviewer responses (audit-003)
 
@@ -43,6 +43,8 @@
 - AUD-001-03: remains **open**; baseline static/style audits now execute, but are not blocking.
 
 ## Change history
+
+- 2026-11-22 (developer): AUD-001-03 set to `fixed-awaiting-verification` after `b66e15b` and green CI `45012630869`; Claude re-verification requested.
 
 - 2026-11-22 (developer): AUD-001-03 blocking PHPStan and production-source PSR-12 verified in CI `45011145053`; test-fixture PSR-12 errors remain; status stays `open`.
 
