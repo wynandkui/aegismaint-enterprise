@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../src/Security/InvalidSessionException.php';
 require_once __DIR__ . '/../../src/Http/WorkOrderController.php';
 require_once __DIR__ . '/../../src/Domain/WorkOrderWorkflowService.php';
 
@@ -102,6 +103,9 @@ foreach (
 }
 if ($statusMethod->invoke(null, new RuntimeException('Invalid session')) !== 500) {
     throw new RuntimeException('Message-based authorization bypass regression');
+}
+if ($statusMethod->invoke(null, new \AegisMaint\Security\InvalidSessionException('Invalid session')) !== 401) {
+    throw new RuntimeException('Typed authentication 401 regression');
 }
 if ($statusMethod->invoke(null, new DomainException('Invalid session')) !== 403) {
     throw new RuntimeException('Typed authorization regression');
