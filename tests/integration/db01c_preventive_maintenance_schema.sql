@@ -22,7 +22,7 @@ BEGIN
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_indexes WHERE schemaname='public'
-      AND tablename='pm_occurrences' AND indexname='ux_pm_occurrences_work_order'
+      AND tablename='pm_occurrences' AND indexname='ix_pm_occurrences_work_order_unique'
       AND indexdef LIKE '%WHERE (work_order_id IS NOT NULL)%'
   ) THEN
     RAISE EXCEPTION 'DB01C missing partial unique work order index';
