@@ -182,3 +182,11 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Consolidated VS-01 workflow, 24-migration chain, immutable requests, SQL/PHP parity and controller 403/500 logging progress without claiming pilot readiness.
 - Aligned GitHub Actions PHP test/lint versions to the PHP 8.4 Docker runtime; PHP 8.2+ historical target remains unverified for backward compatibility.
 - Maintained SCOPE-001 freeze and independent-review-only audit closure.
+
+## 2026-11-22 — GUI-01 initial integration and PostgreSQL-only owner decision
+
+- Owner approved PostgreSQL 17 as the sole AegisMaint database in ADR-0003/DB-001; MariaDB removed from AegisMaint scope only.
+- Mounted `src/` read-only into PHP-FPM and installed `libpq-dev` to build `pdo_pgsql` in the image.
+- Added real HTTPS headless Chrome safe-default smoke (4/4 locally; synthetic session-denial handler, not real DB acceptance) to CI.
+- Isolated Docker Apache/PHP/PostgreSQL stack started successfully; `/health` and `/app.html` returned HTTP 200, PDO PostgreSQL extension loaded. Removed isolated test stack and volume.
+- GUI-01 remains **PARTIAL** until real HTTPS authentication, scoped PostgreSQL read/write workflow and cross-role browser negative tests pass.

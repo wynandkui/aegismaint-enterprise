@@ -36,3 +36,10 @@
 - Local real HTTPS Google Chrome headless smoke with disposable self-signed localhost certificate: **4/4 PASS** (workspace renders, unauthenticated session denied, write form disabled, navigation visible). Script `tests/gui/https_browser_smoke.py` uses a synthetic session-denial handler; **it does not connect to PostgreSQL** and is not a full browser-to-database test.
 - `compose.yaml` now mounts `src/` read-only into PHP-FPM. PHP-FPM Dockerfile installs PostgreSQL development headers before building PDO PostgreSQL; initial local build failure on missing `libpq-fe.h` prompted this correction.
 - Pending for real HTTPS browser-to-database acceptance: trusted TLS termination, restricted PostgreSQL login/grants, test fixtures, enabled non-production opt-in endpoints and authenticated cross-role browser assertions. No pilot signoff.
+
+### Isolated Docker runtime smoke — 2026-11-22
+
+- Built PHP 8.4-FPM image with `pdo_pgsql` extension and Apache 2.4 image; started disposable Compose project `aegismaint_gui01` on host HTTP port 18088 using a synthetic password and separate PostgreSQL volume.
+- `GET http://127.0.0.1:18088/health` returned **HTTP 200**, `production_ready:false`; `HEAD /app.html` returned **HTTP 200**; PHP container reported `PDO_PGSQL_OK`. This validates Apache → PHP-FPM for health, static assets, PostgreSQL driver installation and container startup; it **does not prove** database-backed authentication or workflow.
+- Disposable containers and test volume removed with `docker compose -p aegismaint_gui01 down -v`. No production or existing application database was modified.
+- Real TLS Chrome test is a separate synthetic HTTPS static/session-denial harness; **neither test is a real authenticated HTTPS browser-to-PostgreSQL acceptance**. That gate remains **PARTIAL** pending trusted TLS and restricted DB credentials/fixtures.

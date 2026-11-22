@@ -148,3 +148,11 @@
 - [ ] Phase 1 architecture/DB signoff, A12 business policy, Security Gate 11, finance and production approval.
 
 Current mapping and test sequence: `docs/architecture/SERVER_FILE_MAPPING_AND_GUI_TEST_PLAN.md`. SCOPE-001 A11/finance freeze in `docs/DECISION_LOG.md` remains active.
+
+## GUI-01 initial evidence — 2026-11-22
+
+- [x] Owner selected PostgreSQL 17 only; ADR-0003 and DB-001 updated (not overall Phase 1 signoff).
+- [x] PHP-FPM source mapping corrected and PostgreSQL driver image build validated locally.
+- [x] Disposable Apache/PHP-FPM/PostgreSQL Docker startup; HTTP `/health` and `/app.html` returned 200; synthetic stack cleaned up.
+- [x] Headless Chrome real TLS UI safe-default smoke 4/4 PASS with simulated unauthenticated response; CI integrated.
+- [ ] GUI-01 **real HTTPS browser-to-database** authenticated login, restricted DB roles, scoped reads/writes, cross-role denial and audit verification — **PARTIAL, not accepted**.
