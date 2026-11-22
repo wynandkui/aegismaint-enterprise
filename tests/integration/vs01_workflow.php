@@ -61,6 +61,63 @@ $stmt = $db->prepare("INSERT INTO employee_sessions(employee_id,token_hash,csrf_
 $stmt->execute(['token' => hash('sha256', $techToken), 'csrf' => hash('sha256', $techCsrf)]);
 $db->exec("SET session_replication_role='origin'");
 $workflow = new WorkOrderWorkflowService($db, new AuditContextSigner($secret, 'vs01_key'));
+// AUD-002-N4: exhaustive transition parity against the authoritative SQL function.
+$expectedEdges = [
+    'draft' => ['submitted', 'cancelled'],
+    'submitted' => ['approved', 'rejected', 'cancelled'],
+    'approved' => ['assigned', 'cancelled'],
+    'assigned' => ['in_progress', 'on_hold', 'cancelled'],
+    'in_progress' => ['on_hold', 'completed', 'cancelled'],
+    'on_hold' => ['in_progress', 'cancelled'],
+    'completed' => ['verified', 'reopened'],
+    'verified' => ['closed', 'reopened'],
+    'reopened' => ['assigned', 'cancelled'],
+    'closed' => [], 'rejected' => [], 'cancelled' => [],
+];
+$lifecycle = new \AegisMaint\Domain\WorkOrderLifecycle($db);
+$edgeQuery = $db->prepare('SELECT public.fn_vs01_transition_allowed(:source,:destination)');
+foreach ($expectedEdges as $source => $allowed) {
+    foreach (array_keys($expectedEdges) as $destination) {
+        $edgeQuery->execute(['source' => $source, 'destination' => $destination]);
+        $sqlAllows = in_array($edgeQuery->fetchColumn(), [true, 't', '1', 1], true);
+        assertVs(
+            $sqlAllows === in_array($destination, $allowed, true),
+            "SQL transition contract {$source} -> {$destination}"
+        );
+        try {
+            $lifecycle->requireTransition($source, $destination);
+            $phpAllows = true;
+        } catch (DomainException) {
+            $phpAllows = false;
+        }
+        if ($phpAllows !== $sqlAllows) {
+            throw new RuntimeException("PHP/SQL transition parity mismatch {$source} -> {$destination}");
+        }
+    }
+}
+assertVs(true, 'PHP and PostgreSQL transition parity across 144 state pairs');
+// WorkOrderPolicy delegates authorization to the same SQL function as DB triggers.
+$policy = new \AegisMaint\Security\WorkOrderPolicy($db);
+$db->beginTransaction();
+try {
+    foreach (['request.create', 'work_order.create', 'work_order.assign', 'work_order.transition'] as $action) {
+        $sqlPermission = $db->prepare('SELECT public.fn_vs01_property_permission(2,1,1,:action)');
+        $sqlPermission->execute(['action' => $action]);
+        $sqlAllows = in_array($sqlPermission->fetchColumn(), [true, 't', '1', 1], true);
+        try {
+            $policy->requirePermission(2, 1, 1, $action);
+            $phpAllows = true;
+        } catch (RuntimeException) {
+            $phpAllows = false;
+        }
+        if ($sqlAllows !== $phpAllows) {
+            throw new RuntimeException("PHP/SQL permission parity mismatch: {$action}");
+        }
+    }
+} finally {
+    $db->rollBack();
+}
+assertVs(true, 'WorkOrderPolicy and SQL property-permission parity');
 $request = $workflow->request($token, $csrf, 1, 1, 1, 'Repair pump', 'vs01_request_001');
 assertVs($request > 0, 'asset to work request');
 $order = $workflow->create($token, $csrf, 1, 1, $request, 'VS01-001', 'Repair pump', 'vs01_create_001');

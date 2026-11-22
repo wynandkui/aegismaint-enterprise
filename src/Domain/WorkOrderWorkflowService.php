@@ -24,7 +24,7 @@ final class WorkOrderWorkflowService
         $this->sessions = new EmployeeSessionManager($database);
         $this->orders = new WorkOrderRepository($database);
         $this->policy = new WorkOrderPolicy($database);
-        $this->lifecycle = new WorkOrderLifecycle();
+        $this->lifecycle = new WorkOrderLifecycle($database);
     }
 
     /** @return int New work request ID. */

@@ -5,26 +5,22 @@ declare(strict_types=1);
 namespace AegisMaint\Domain;
 
 use DomainException;
+use PDO;
 
-/** Provisional A12 transition matrix; database trigger is authoritative. */
+/** PostgreSQL function fn_vs01_transition_allowed is the transition source of truth. */
 final class WorkOrderLifecycle
 {
-    private const TRANSITIONS = [
-        'draft' => ['submitted', 'cancelled'],
-        'submitted' => ['approved', 'rejected', 'cancelled'],
-        'approved' => ['assigned', 'cancelled'],
-        'assigned' => ['in_progress', 'on_hold', 'cancelled'],
-        'in_progress' => ['on_hold', 'completed', 'cancelled'],
-        'on_hold' => ['in_progress', 'cancelled'],
-        'completed' => ['verified', 'reopened'],
-        'verified' => ['closed', 'reopened'],
-        'reopened' => ['assigned', 'cancelled'],
-        'closed' => [], 'rejected' => [], 'cancelled' => [],
-    ];
+    public function __construct(private readonly PDO $database)
+    {
+    }
 
     public function requireTransition(string $from, string $to): void
     {
-        if (!in_array($to, self::TRANSITIONS[$from] ?? [], true)) {
+        $statement = $this->database->prepare(
+            'SELECT public.fn_vs01_transition_allowed(:from_status,:to_status)'
+        );
+        $statement->execute(['from_status' => $from, 'to_status' => $to]);
+        if (!in_array($statement->fetchColumn(), [true, 't', '1', 1], true)) {
             throw new DomainException('Invalid work order transition');
         }
     }
