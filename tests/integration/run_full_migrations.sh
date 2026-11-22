@@ -59,6 +59,13 @@ for database in "$DB" "$DB_SECOND"; do
     echo "FAIL: F-03 session update grants in $database: $session_grants" >&2
     exit 1
   fi
+  # F-03 must not be reported as closed while direct INSERT remains.
+  issuance_grant=$(psql -X -At -d "$database" -c "
+    SELECT has_table_privilege('aegismaint_auth_runtime','employee_sessions','INSERT')::int")
+  if [[ "$issuance_grant" != '1' ]]; then
+    echo "FAIL: unexpected session issuance privilege change in $database; verify trusted issuer rollout" >&2
+    exit 1
+  fi
   guard_count=$(psql -X -At -d "$database" -c "
     SELECT count(*) FROM pg_trigger
     WHERE tgrelid = 'public.employee_sessions'::regclass
@@ -69,3 +76,6 @@ for database in "$DB" "$DB_SECOND"; do
   fi
 done
 printf 'PASS: F-03 phase 1 restricted session updates and identity trigger on both disposable databases\\n'
+
+# This is intentionally not an F-03 closure assertion: direct INSERT still exists.
+printf 'OPEN: F-03 phase 2 trusted session issuance required; runtime still has INSERT on employee_sessions\\n'
