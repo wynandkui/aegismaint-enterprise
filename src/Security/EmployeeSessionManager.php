@@ -82,7 +82,7 @@ final class EmployeeSessionManager
         }
         $replacement = ['token' => bin2hex(random_bytes(32)), 'csrf' => bin2hex(random_bytes(32))];
         $statement = $this->database->prepare(
-            'SELECT public.rotate_employee_session(:old_token, :old_csrf, :new_token, :new_csrf, :idle)'
+            'SELECT public.fn_rotate_employee_session(:old_token, :old_csrf, :new_token, :new_csrf, :idle)'
         );
         $statement->execute([
             'new_token' => hash('sha256', $replacement['token']),
