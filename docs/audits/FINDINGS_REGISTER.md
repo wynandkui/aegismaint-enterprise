@@ -8,7 +8,7 @@
 
 | ID | Severity | Finding (source) | Status | Current code assessment / remaining action | Fix commit(s) | Test / CI evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| AUD-001-01 | High | Security/finance work displaced core CMMS vertical slice (`2026-11-22-audit-001.md` #1) | open | At reviewed commit the prioritization concern was supported. VS-01 asset→request→order→audit lifecycle has since been implemented; formal freeze/exit criteria for A11 and finance in `docs/DECISION_LOG.md` remain to be assessed. | `7590b97` (VS-01), `0738003` (role hardening) | GitHub Actions `45008780964` (three jobs passed); scope/priority decision still open |
+| AUD-001-01 | High | Security/finance work displaced core CMMS vertical slice (`2026-11-22-audit-001.md` #1) | fixed-awaiting-verification | VS-01 operational asset→request→order→audit lifecycle implemented. `docs/DECISION_LOG.md` now records SCOPE-001 active engineering freeze on discretionary A11/finance work, explicit exceptions, operational vertical-slice priority and six written exit criteria. Business/security/finance gate signoffs remain outstanding; this is scope control, not gate acceptance. | `7590b97`, `0738003`, **`0edfb47`** | GitHub Actions **`45014001249` PASS (3/3 jobs)**; decision-log text reviewed and `git diff --check` passed; prior VS-01 acceptance `45013587424` PASS |
 | AUD-001-02 | High | Unnamed finance constraints and qualified SQL-function naming-checker defect (audit #2) | verified-closed | Reviewer re-ran naming checker on `4b6cf1f`: PASS (22 migrations); qualified function names parse; main CI green (audit-003). | `c7fb785`, `0738003` | Local `python3 tools/check_db_naming.py`: PASS (22 migrations); GitHub Actions `45008780964` full migration chain PASS |
 | AUD-001-03 | High | CI lacked executable integration tests and full PHP/static/style checks (audit #3) | fixed-awaiting-verification | All PHP syntax, PHPStan level 1 and PSR-12 errors across `src/`, `public/`, `tests/` are blocking. Five legacy mock scripts now use ten namespaced fixture classes. PSR-12 warnings remain permitted by `--warning-severity=0`; reviewer to assess acceptance scope. | `7590b97`, `0738003`, `8ae056a`, `52c95bb`, `e5ecac7`, **`b66e15b`** | GitHub Actions **`45012630869` PASS (3/3 jobs)**; five direct mock-test scripts PASS (4+4+2+3+3 cases); local complete-tree PHPCS exit 0 |
 
@@ -31,6 +31,8 @@
 
 ## Requests to reviewer
 
+- **Claude re-verification requested — AUD-001-01:** independently compare audit-001 finding 1 with VS-01 implementation and SCOPE-001 in `docs/DECISION_LOG.md` (commit `0edfb47`); check freeze exceptions, six exit criteria, no false A11/finance production approval, and CI `45014001249`. Only Claude may change `fixed-awaiting-verification` to `verified-closed`.
+
 - Recheck **AUD-001-02** against the latest `main`: validate named constraints and qualified function parsing, and independently inspect CI run `45008780964`. Only the reviewer may change its status to `verified-closed`.
 - Reassess **AUD-001-01** and **AUD-001-03** against the new VS-01/VS-02/VS-03 code and CI, including the still-open architecture freeze, static analysis and full-source lint gaps.
 
@@ -45,6 +47,8 @@
 - AUD-001-03: remains **open**; baseline static/style audits now execute, but are not blocking.
 
 ## Change history
+
+- 2026-11-22 (developer): AUD-001-01 set to `fixed-awaiting-verification`; SCOPE-001 development freeze and exit criteria committed `0edfb47`; CI `45014001249` passed; Claude review requested.
 
 - 2026-11-22 (developer): AUD-002-N2 set to `fixed-awaiting-verification` after signed SQL and controller integration acceptance tests, CI `45013587424` passed; independent reviewer decision pending.
 
