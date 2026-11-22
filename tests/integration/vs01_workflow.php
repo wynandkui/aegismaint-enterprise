@@ -70,6 +70,7 @@ assertVs($db->query("SELECT status FROM work_orders WHERE id={$order}")->fetchCo
 assertVs((int) $db->query("SELECT count(*) FROM work_order_status_history WHERE work_order_id={$order}")->fetchColumn() === 1, 'atomic status history inserted');
 deniedVs(fn () => $workflow->transition($token, $csrf, 1, 1, $order, 'draft', 'submitted', 'vs01_denied_004'), 'stale transition denied');
 $workflow->transition($token, $csrf, 1, 1, $order, 'submitted', 'approved', 'vs01_transition_002');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'approved', 'assigned', 'vs01_role_denied_009'), 'technician cannot authorize assignment transition');
 $workflow->assign($token, $csrf, 1, 1, $order, 2, 'vs01_assign_001');
 assertVs((int) $db->query("SELECT count(*) FROM work_order_assignments WHERE work_order_id={$order} AND revoked_at IS NULL")->fetchColumn() === 1, 'technician assignment persisted');
 $workflow->transition($token, $csrf, 1, 1, $order, 'approved', 'assigned', 'vs01_transition_003');
@@ -90,12 +91,15 @@ function deniedSql42501(callable $action, string $label): void
 // Each denial uses an allowed state-machine edge, so the database role guard
 // (rather than PHP's generic invalid-transition check) must reject it.
 deniedSql42501(fn () => $workflow->transition($token, $csrf, 1, 1, $order, 'assigned', 'in_progress', 'vs01_role_denied_001'), 'unassigned manager cannot start work');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'assigned', 'cancelled', 'vs01_role_denied_010'), 'technician cannot cancel assigned work');
 $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'assigned', 'in_progress', 'vs01_tech_start_001');
 deniedSql42501(fn () => $workflow->transition($token, $csrf, 1, 1, $order, 'in_progress', 'completed', 'vs01_role_denied_002'), 'unassigned manager cannot complete work');
 $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'in_progress', 'completed', 'vs01_tech_complete_001');
 deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'completed', 'verified', 'vs01_role_denied_003'), 'technician cannot verify work');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'completed', 'reopened', 'vs01_role_denied_011'), 'technician cannot reopen completed work');
 $workflow->transition($token, $csrf, 1, 1, $order, 'completed', 'verified', 'vs01_manager_verify_001');
 deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'verified', 'closed', 'vs01_role_denied_004'), 'technician cannot close work');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'verified', 'reopened', 'vs01_role_denied_012'), 'technician cannot reopen verified work');
 $workflow->transition($token, $csrf, 1, 1, $order, 'verified', 'closed', 'vs01_manager_close_001');
 assertVs($db->query("SELECT status FROM work_orders WHERE id={$order}")->fetchColumn() === 'closed', 'full lifecycle reaches closed with technician session');
 assertVs((int) $db->query("SELECT count(*) FROM work_order_status_history WHERE work_order_id={$order}")->fetchColumn() === 7, 'full lifecycle has exactly seven signed transitions');
