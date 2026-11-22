@@ -1,0 +1,9 @@
+# A11 dedicated approval-service role and DB-bound session prototype — 2026-11-22
+
+**Status: PARTIAL isolated prototype. A11 and Security Gate 11 OPEN.**
+
+`tests/integration/gate_a11_approval_service_identity.sql` provisions disposable `a11_approval_service_probe` (LOGIN, non-superuser, no role creation) and an isolated SECURITY DEFINER `a11_submit_approval_authenticated` function with fixed search_path. The function checks session token and CSRF **hashes** against active, unrevoked, unexpired `employee_sessions`, employee enabled state and epoch; updates last_seen_at, derives employee ID from that database session, then inserts the approval. Existing insert trigger enforces duty and tenant membership. No direct approval INSERT, employee session UPDATE, or forensic release claim EXECUTE granted to service role.
+
+Verified role privileges via PostgreSQL catalog: LOGIN true, SUPERUSER false, approval function EXECUTE true, direct approval INSERT false, session UPDATE false, release claim EXECUTE false. Invalid synthetic session hashes were rejected by function. The SQL was executed in the network-isolated `aegismaint-a11-local` database. **No authenticated positive invocation using the dedicated role was completed.**
+
+**Threat model limitations:** This is a disposable proof, not a production grant design. Passing token/CSRF hashes into a SECURITY DEFINER function is sensitive: a compromised executor with those hashes may replay them; application logs, DB query logs, and SQL visibility must be reviewed. Function is owned by the isolated database administrator; production needs independently managed ownership, explicit function-only credentials, query log controls, bounded session lifetime, anti-replay approval semantics, rate limiting, concurrent revocation tests, secure key/secret custody, full audit provenance and approval from security/privacy owners. Do not deploy this SQL outside isolated A11 or enable forensic export.

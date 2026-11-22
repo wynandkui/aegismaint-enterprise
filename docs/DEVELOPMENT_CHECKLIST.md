@@ -34,6 +34,7 @@
 - [x] A11 isolated approval insert eligibility guard; 2 valid synthetic approvals and 3 denials PASS (not authenticated actor provenance)
 - [x] A11 session-bound PHP approval writer with same PDO transaction and 3/3 mock regression (live restricted-login acceptance pending)
 - [x] A11 real restricted PostgreSQL TCP LOGIN privilege audit: 7/7 forbidden forensic/audit/session privileges absent (positive service-role acceptance pending)
+- [x] A11 isolated approval-service LOGIN and DB session-derived approver function prototype (negative session check; positive restricted-login acceptance pending)
 - [x] Live employee/tenant/forensic-duty predicates and rollback-only SQL tests
 - [x] Single-use `a11_claim_forensic_release` transaction prototype; 1 successful claim, 4 expected denials in isolated SQL
 - [x] Session-bound PHP claim orchestration; 3/3 mock-PDO tests, verification and claim in same transaction and same PDO connection
