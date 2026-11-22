@@ -44,3 +44,6 @@ Dependencies point inward: infrastructure implements domain-facing interfaces; c
 
 ## Definition of done for new code
 Readable names; clear responsibility; type-safe interfaces; comments explaining non-obvious logic; explicit authorization and transactions; focused tests; current API/architecture docs; dependency and provenance updates; CI pass. Do not report unrun checks as passed.
+
+## AUD-001-03 CI adoption (2026-11-22)
+The CI syntax gate now checks **all** PHP files under `src/`, `public/` and `tests/` (blocking). PHPStan level 1 and PHP_CodeSniffer PSR-12 checks run as visible **non-blocking baseline audits** until legacy findings are remediated. A green workflow alone does not prove static-analysis or PSR-12 compliance while these two steps use `continue-on-error`. Promote both to blocking only after reviewing and correcting their output. See the independent audit findings register for open status and reviewer signoff.
