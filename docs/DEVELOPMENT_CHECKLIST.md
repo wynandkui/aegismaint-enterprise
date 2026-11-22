@@ -73,3 +73,11 @@
 - [ ] Implement and independently test financial posting, P2P, inventory costing, VAT, production ITGC, privacy requests and disaster recovery controls.
 - [ ] Reconcile PostgreSQL-primary ADR with earlier MariaDB-primary architecture requirement.
 - [ ] Keep A11 and Security Gate 11 OPEN until independent retention, key custody and release controls accepted.
+
+## Financial authorization policy implementation (2026-11-22)
+
+- [x] FIN-04 / ITGC-01 deny-by-default financial duty SoD prototype (six duties, 14/14 pure PHP tests).
+- [x] Financial monetary limit prototype using ZAR integer cents, budget and delegation guards (10/10 pure PHP tests).
+- [ ] Finance signoff on role conflict matrix, approval limits and accounting-period rules.
+- [ ] Database-enforced financial role verification, atomic approval decisions and concurrency acceptance.
+- [ ] A11 non-replayable authorization, independent WORM retention and key custody remain OPEN; no forensic export.
