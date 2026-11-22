@@ -126,5 +126,5 @@
 - [x] CI PostgreSQL 17 workflow, cross-tenant denial and two-transition one-winner acceptance passed (run 45003294592); business signoff, restricted runtime roles and production deployment remain OPEN.
 
 ## VS-02 controlled operational UI (2026-11-22)
-- [ ] Four guarded operational forms, same-origin CSRF and HTTPS denial, and Node/PHP UI contract acceptance.
-- [ ] Keep production writes opt-in and Security Gate 11 / A12 business signoff OPEN.
+- [x] Four guarded operational forms, same-origin CSRF and HTTPS denial, and Node/PHP UI contract acceptance (CI 45007622700).
+- [x] Production writes remain opt-in; Security Gate 11, A12 business signoff and live browser acceptance remain OPEN.
