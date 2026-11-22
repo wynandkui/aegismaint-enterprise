@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All 0001-0025 migrations on a separate disposable database.
+# All 0001-0026 migrations on a separate disposable database.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=aegismaint_all_migrations_ci
@@ -15,7 +15,7 @@ fi
 cleanup() {
   psql -X -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB'" >/dev/null || true
   dropdb --if-exists "$DB" || true
-  psql -X -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=\x27$DB_SECOND\x27" >/dev/null || true
+  psql -X -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='$DB_SECOND'" >/dev/null || true
   dropdb --if-exists "$DB_SECOND" || true
 }
 trap cleanup EXIT
@@ -24,7 +24,7 @@ for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   echo "Applying $(basename "$migration")"
   psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$migration" >/dev/null
 done
-printf 'PASS: full migration chain 0001-0025 applied on disposable PostgreSQL database\n'
+printf 'PASS: full migration chain 0001-0026 applied on disposable PostgreSQL database\n'
 
 # AUD-002-N6: a cluster-global NOLOGIN role must not prevent an independent
 # second application's migrations on the same PostgreSQL 17 cluster.
@@ -83,6 +83,24 @@ for database in "$DB" "$DB_SECOND"; do
       exit 1
     fi
   done
+  # F-03 option A staging: issuer may create but not modify or delete sessions.
+  issuer_grants=$(psql -X -At -d "$database" -c "
+    SELECT has_table_privilege('aegismaint_session_issuer','employee_sessions','INSERT')::int || ':' ||
+           has_table_privilege('aegismaint_session_issuer','employee_sessions','UPDATE')::int || ':' ||
+           has_table_privilege('aegismaint_session_issuer','employee_sessions','DELETE')::int || ':' ||
+           has_column_privilege('aegismaint_session_issuer','employee_accounts','password_hash','SELECT')::int")
+  if [[ "$issuer_grants" != '0:0:0:1' ]]; then
+    echo "FAIL: F-03 issuer role privileges in $database: $issuer_grants" >&2
+    exit 1
+  fi
+  for issuer_column in employee_id token_hash csrf_hash expires_at session_epoch; do
+    issuer_column_grant=$(psql -X -At -d "$database" -c "
+      SELECT has_column_privilege('aegismaint_session_issuer','employee_sessions','$issuer_column','INSERT')::int")
+    if [[ "$issuer_column_grant" != '1' ]]; then
+      echo "FAIL: F-03 issuer missing INSERT($issuer_column) in $database" >&2
+      exit 1
+    fi
+  done
   guard_count=$(psql -X -At -d "$database" -c "
     SELECT count(*) FROM pg_trigger
     WHERE tgrelid = 'public.employee_sessions'::regclass
@@ -95,4 +113,4 @@ done
 printf 'PASS: F-03 phase 1 restricted session updates and identity trigger on both disposable databases\\n'
 
 # This is intentionally not an F-03 closure assertion: direct INSERT still exists.
-printf 'OPEN: F-03 phase 2 trusted session issuance required; runtime still has INSERT on employee_sessions\\n'
+printf 'OPEN: F-03 issuer role staged; trusted service and runtime INSERT revocation still required\\n'
