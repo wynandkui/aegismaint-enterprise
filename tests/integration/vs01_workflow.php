@@ -143,6 +143,10 @@ assertVs(
 );
 
 // Real controller + real synthetic employee sessions + PostgreSQL role guard.
+// Use a separate order so the concurrency race fixture stays submitted.
+$httpRequest = $workflow->request($token, $csrf, 1, 1, 1, 'HTTP acceptance request', 'vs01_http_request_001');
+$httpOrder = $workflow->create($token, $csrf, 1, 1, $httpRequest, 'VS01-HTTP', 'HTTP acceptance', 'vs01_http_create_001');
+$workflow->transition($token, $csrf, 1, 1, $httpOrder, 'draft', 'submitted', 'vs01_http_submit_001');
 require_once __DIR__ . '/../../src/Http/WorkOrderController.php';
 $controller = new \AegisMaint\Http\WorkOrderController($workflow);
 $headers = [
@@ -151,7 +155,7 @@ $headers = [
     'HTTP_X_CSRF_TOKEN' => $techCsrf, 'HTTP_X_REQUEST_ID' => 'vs01_http_denied_001',
 ];
 $payload = json_encode([
-    'tenant_id' => 1, 'property_id' => 1, 'work_order_id' => $race,
+    'tenant_id' => 1, 'property_id' => 1, 'work_order_id' => $httpOrder,
     'expected_status' => 'submitted', 'next_status' => 'approved',
 ], JSON_THROW_ON_ERROR);
 http_response_code(200);
@@ -163,7 +167,7 @@ assertVs(
     'controller denies technician approval with real PostgreSQL guard'
 );
 assertVs(
-    $db->query("SELECT status FROM work_orders WHERE id={$race}")->fetchColumn() === 'submitted',
+    $db->query("SELECT status FROM work_orders WHERE id={$httpOrder}")->fetchColumn() === 'submitted',
     'controller denial preserves work order state'
 );
 $headers['HTTP_X_CSRF_TOKEN'] = $csrf;
@@ -177,7 +181,7 @@ assertVs(
     'controller accepts manager approval with real PostgreSQL guard'
 );
 assertVs(
-    $db->query("SELECT status FROM work_orders WHERE id={$race}")->fetchColumn() === 'approved',
+    $db->query("SELECT status FROM work_orders WHERE id={$httpOrder}")->fetchColumn() === 'approved',
     'controller approval persists approved status'
 );
 file_put_contents('/tmp/aegismaint_vs01_fixture.json', json_encode(['race' => $race, 'token' => $token, 'csrf' => $csrf, 'secret' => $secret], JSON_THROW_ON_ERROR));
