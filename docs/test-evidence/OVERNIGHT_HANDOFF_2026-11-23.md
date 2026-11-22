@@ -25,4 +25,15 @@
 - [ ] Review the morning handoff before authorizing merge or production deployment.
 
 ## Overnight log
-Awaiting scheduled autonomous runs. Each run should append verified progress, CI links, CodeRabbit findings, blockers, and exact next actions.
+### Run 1 — 00:56–01:05 SAST
+- Verified prior DB-01D commit `1f9212b3` passed both workflow runs `45080283952` and `45080277210`.
+- CodeRabbit identified two genuine naming-gate gaps: nonunique `ux_` indexes and triggers lacking the owning table prefix.
+- Commit `ed2270f8` hardens the catalog audit to enforce `pg_index.indisunique` for `ux_` names and `trg_<table>_` naming for triggers.
+- Commit `ad800314` explicitly baselines nine pre-existing trigger naming exceptions without silently weakening the new rule. These are existing legacy objects, not new acceptable names.
+- A direct local attempt to run the complete migration test was blocked before creating a test database: local PostgreSQL role `wynand` does not exist. **No local migration result is claimed**. GitHub Actions PostgreSQL 17 is the authoritative isolated CI route for these changes.
+- New CI runs are pending. Review results before advancing the transactional scheduler. No production data, merge, or deployment touched.
+
+### Updated user assistance
+- [ ] No immediate user action is needed for the local PostgreSQL role error: use the existing GitHub Actions isolated PostgreSQL 17 tests rather than changing laptop cluster credentials.
+- [ ] Decide whether to retain the nine documented legacy trigger exceptions for a later dedicated rename migration, or authorize a compatibility-reviewed renaming effort after DB-01D is stable.
+
