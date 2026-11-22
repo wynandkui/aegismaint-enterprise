@@ -21,7 +21,7 @@
 | AUD-002-N1 | High | No per-transition role enforcement (`2026-11-22-audit-002.md` N1) | verified-closed | Migration 0022 adds a per-edge role matrix; reviewer probe denies technician approval and unassigned-technician cancel (audit-003). | `b22e1a8`, `3e6b38b`, `0738003` | GitHub Actions `45008862729`; reviewer-run suite and probe |
 | AUD-002-N2 | High | Weak negative tests (audit-002 N2) | fixed-awaiting-verification | SQLSTATE 42501 assertions and full technician/manager lifecycle already present. Added direct SQL invalid-edge denial under a valid signed audit context, with unchanged state assertion; controller-level authorization denial and manager success against real PostgreSQL with separate fixtures. Reviewer recheck pending. | `55bb418`, `b22e1a8`, `b9b9c79`, `21ae1c6`, **`b0a2c8d`** | GitHub Actions **`45013587424` PASS (3/3 jobs)**: VS-01 PostgreSQL 17 workflow/concurrency, full migration chain, PHPStan/PSR-12 checks; direct signed SQL and controller assertions passed |
 | AUD-002-N3 | Medium | CI never applied the full migration chain (audit-002 N3) | verified-closed | Separate CI job applies 0001–0022; reviewer ran it on a fresh cluster: PASS. | `4f31ca2` | GitHub Actions `45008862729` |
-| AUD-002-N4 | Medium | Permission matrix duplicated; no parity test (audit-002 N4) | open | Roles now in two SQL functions plus PHP lifecycle table. | — | — |
+| AUD-002-N4 | Medium | Permission matrix duplicated; no parity test (audit-002 N4) | fixed-awaiting-verification | Migration 0024 makes PostgreSQL `fn_vs01_transition_allowed` authoritative for transition edges; PHP lifecycle queries it. `WorkOrderPolicy` already delegates to SQL property permissions. Exhaustive 144-pair edge tests, four action-parity checks and foundation `work_order.create` parity for manager/technician pass. Other foundation `TenantAuthorizer` permissions intentionally differ in scope/vocabulary and remain separate; reviewer to assess acceptance. | **`509cbb8`, `117f454`** | GitHub Actions **`45014673258` PASS (3/3 jobs)**: PostgreSQL 17 VS-01 integration, full migration chain 0001–0024, lint/static/style checks |
 | AUD-002-N5 | Medium | Work requests editable after creation (audit-002 N5) | fixed-awaiting-verification | Additive migration 0023 rejects all DELETE and all UPDATE except the first NULL→non-NULL work-order link; original request intake fields remain immutable. Existing signed-context guard still applies to linkage. Four direct signed SQL denials and unchanged-state assertion pass; independent review pending. | **`db068dd`, `e1c6c1c`** | GitHub Actions **`45014277557` PASS (3/3 jobs)**: VS-01 PostgreSQL 17 workflow/concurrency, full migration chain 0001–0023, lint/static/style checks |
 | AUD-002-N6 | Low | Migration 0008 not re-runnable per database (audit-002 N6) | open | Sidestepped by a separate CI database service; applying 0008 twice on one cluster still fails (reviewer-verified). | — | — |
 | AUD-002-N7 | Low | Controller hides errors, no server-side logging (audit-002 N7) | open | Same-origin check added; logging still absent. | — | — |
@@ -30,6 +30,8 @@
 | AUD-003-N2 | Low | `FOR SHARE` lock removed from asset lookup for the restricted role | open | Composite FK still protects the insert; record the trade-off. | `d037fb5` | — |
 
 ## Requests to reviewer
+
+- **Claude re-verification requested — AUD-002-N4:** review `509cbb8`, `117f454`, migration `0024_work_order_transition_source.sql` and `WorkOrderLifecycle.php`; verify SQL is the shared source for transition edges and exhaustive 144-state-pair parity, SQL-delegated WorkOrderPolicy parity and overlapping foundation `work_order.create` parity. CI `45014673258` 3/3 passed. Assess residual foundation TenantAuthorizer distinct action vocabulary and SQL role checks; do not mark closed if broader policy consolidation is necessary. Only Claude may mark `verified-closed`.
 
 - **Claude re-verification requested — AUD-002-N5:** review additive migration `0023_work_request_immutability.sql` and signed negative tests in `tests/integration/vs01_workflow.php` (commits `db068dd`, `e1c6c1c`). Confirm intake immutability, DELETE denial, single permitted NULL→non-NULL order link, unchanged-state assertions, and CI `45014277557`. Assess whether the one-time linkage exception is appropriately constrained. Only Claude may mark `verified-closed`.
 
@@ -49,6 +51,8 @@
 - AUD-001-03: remains **open**; baseline static/style audits now execute, but are not blocking.
 
 ## Change history
+
+- 2026-11-22 (developer): AUD-002-N4 set to `fixed-awaiting-verification`; SQL transition source, PHP/SQL parity and foundation overlap tests passed CI `45014673258`; reviewer decision pending.
 
 - 2026-11-22 (developer): AUD-002-N5 set to `fixed-awaiting-verification`; migration 0023 and signed negative acceptance tests passed CI `45014277557`; Claude review requested.
 
