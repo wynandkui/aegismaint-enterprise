@@ -63,10 +63,12 @@ try {
         throw new LogicException('Issuer did not persist hashed secrets and account epoch');
     }
     $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
+    $db->exec('SAVEPOINT issuer_negative_update');
     try {
         $db->exec('UPDATE employee_sessions SET revoked_at = clock_timestamp() WHERE false');
         throw new LogicException('Issuer UPDATE privilege unexpectedly granted');
     } catch (PDOException $error) {
+        $db->exec('ROLLBACK TO SAVEPOINT issuer_negative_update');
         if ($error->getCode() !== '42501') {
             throw $error;
         }
