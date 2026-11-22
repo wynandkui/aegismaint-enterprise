@@ -87,3 +87,10 @@
 - [x] Finance same-PDO employee-session verification with SoD/limit rollback prototype; 4/4 mock tests PASS.
 - [ ] Replace caller-supplied finance roles, provenance, period, budgets and limits with trusted locked tenant-scoped database state; implement atomic audited writer.
 - [ ] A11 non-replayable approval protocol, authenticated positive PDO, concurrent revocation, independent WORM/key custody and signoff remain OPEN.
+
+## Finance trusted-database authorization foundation (2026-11-22)
+
+- [x] Migration 0017 tenant-scoped finance policy/grant/case/decision schema tested against isolated PostgreSQL 17 with rollback (no production schema changed).
+- [x] Read-only same-PDO session-bound finance authorization service staged; PHP lint PASS; finance facts read from locked database rows.
+- [ ] Restricted-role positive and negative database acceptance, concurrency, trusted atomic financial approval writer, Finance policy approval and audit provenance.
+- [ ] A11 independent non-replayable approval, concurrent revocation and WORM/key custody still OPEN.
