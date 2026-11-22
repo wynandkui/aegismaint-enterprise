@@ -17,7 +17,7 @@ final class WorkOrderRepository
     public function assetExists(int $tenant, int $property, int $asset): bool
     {
         $statement = $this->database->prepare(
-            'SELECT 1 FROM assets WHERE tenant_id=:tenant AND property_id=:property AND id=:asset FOR SHARE'
+            'SELECT 1 FROM assets WHERE tenant_id=:tenant AND property_id=:property AND id=:asset'
         );
         $statement->execute(compact('tenant', 'property', 'asset'));
         return (bool) $statement->fetchColumn();
