@@ -35,3 +35,7 @@ On GitHub Actions PR run 45026179702 for commit 0743d538: VS-01 PostgreSQL 17 in
 ## CI follow-up: second financial mock regression
 
 PR run 45026297914 (cb1fd86) showed PostgreSQL 17 full-chain **success** and VS-01 **success**; lint-and-config failed at `tests/integration/financial_database_writer_php.php` because its revoked-session mock still caught RuntimeException. The typed DomainException now represents that expected denial. Commit `0cb0e4e` updates only that mock's expected exception; rollback assertions and the unrelated simulated insert-failure RuntimeException remain intact. Prior run 45026283139 also recorded GUI-01 success. The final branch-head checks are still pending; independent reviewer approval is not yet recorded. N6 and N7 remain open.
+
+## Legacy A11 fixture compatibility (2026-11-22)
+
+GitHub Actions PR run 45026434843 at ae9bfc8 recorded success for VS-01 and the two-database PostgreSQL migration chain, while lint-and-config failed at gate_a11_forensic_approval_writer_php.php: revoked-session expectation still caught RuntimeException rather than typed DomainException. The same outdated expectation was identified in gate_a11_forensic_claimer_php.php. Both synthetic fixture tests now catch DomainException while preserving exact rejection-message checks, transaction rollback assertions and fail-closed SQL boundaries (commits eff00170 and 6ca3d56). Final CI verification is pending. This is not independent audit closure.
