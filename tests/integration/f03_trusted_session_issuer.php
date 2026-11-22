@@ -25,11 +25,12 @@ $insert = $db->prepare(
 $insert->execute(['synthetic@example.invalid', $hash]);
 
 $issuer = new TrustedSessionIssuer($db);
-foreach ([
+$invalidCredentials = [
     ['', 'synthetic-password-only'],
     ['synthetic@example.invalid', 'incorrect'],
     ['missing@example.invalid', 'synthetic-password-only'],
-] as [$login, $password]) {
+];
+foreach ($invalidCredentials as [$login, $password]) {
     try {
         $issuer->issue($login, $password);
         throw new LogicException('Issuer accepted invalid credentials');
