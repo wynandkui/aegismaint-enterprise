@@ -66,6 +66,32 @@ try {
     ) {
         throw new LogicException('Issuer did not persist hashed secrets and account epoch');
     }
+    // A disabled synthetic employee must never receive a session.
+    $db->exec("SET LOCAL session_replication_role = 'replica'");
+    $db->prepare('UPDATE employee_accounts SET enabled = false WHERE id = :id')->execute(['id' => $id]);
+    $db->exec("SET LOCAL session_replication_role = 'origin'");
+    $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
+    try {
+        $issuer->issue($login, $password);
+        throw new LogicException('Disabled account received a session');
+    } catch (RuntimeException $error) {
+        if ($error instanceof LogicException) {
+            throw $error;
+        }
+    }
+    $db->exec('RESET ROLE');
+    $db->exec("SET LOCAL session_replication_role = 'replica'");
+    $db->prepare('UPDATE employee_accounts SET enabled = true, session_epoch = 9 WHERE id = :id')
+        ->execute(['id' => $id]);
+    $db->exec("SET LOCAL session_replication_role = 'origin'");
+    $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
+    $next = $issuer->issue($login, $password);
+    $db->exec('RESET ROLE');
+    $stmt = $db->prepare('SELECT session_epoch FROM employee_sessions WHERE token_hash = :hash');
+    $stmt->execute(['hash' => hash('sha256', $next['token'])]);
+    if ((int) $stmt->fetchColumn() !== 9) {
+        throw new LogicException('Issuer did not bind new session to current epoch');
+    }
     $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
     $db->exec('SAVEPOINT issuer_negative_update');
     try {
