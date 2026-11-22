@@ -56,3 +56,11 @@ This document is a release-blocker register, not a declaration of completion.
 - CI creates and removes the synthetic cluster role; cleanup also runs after a test failure. No real secrets are stored or changed.
 - **Pending CI evidence:** this gate must not be marked passed until the PostgreSQL 17 full-migration-chain job succeeds.
 - This is a direct database-level E2E test, **not** yet a live nginx-to-PHP-FPM-to-PostgreSQL mTLS end-to-end test. Runtime INSERT cutover remains manual-only and not executed.
+
+## 2026-11-22 automated test progression (latest)
+
+- Confirmed CI green on `36b3ae43`: dedicated synthetic PostgreSQL LOGIN credential test, issuer throttle and audit events, migration chain, nginx mTLS synthetic transport, GUI and Semgrep.
+- Corrected `issuer/compose.isolated.yml` build context and Nginx mount relative paths; issuer PHP now attaches to a second **internal** `issuer-db` network while TLS Nginx remains only on `issuer-internal`.
+- Added CI Compose overlay assertions for network isolation and absence of published PHP-FPM port (`7b865ed8`); CI result pending at writing.
+- **Deployment integration requirement:** PostgreSQL must be explicitly connected to `issuer-db`; no ordinary runtime container should join this network. The overlay alone does not start PostgreSQL.
+- **F-03 NOT COMPLETE:** no live end-to-end TLS Nginx → PHP-FPM → dedicated PostgreSQL login acceptance yet, no ordinary application login cutover, and no permanent removal of ordinary runtime session INSERT. Those are hard blockers to closing the gate. No production deployment or privilege changes.
