@@ -14,6 +14,8 @@ A new enterprise CMMS/EAM and facilities platform benchmarked against the releva
 ## Domains
 Asset lifecycle, work orders, PM auto-generation, reliability, facilities, safety, HR and technician CR80 photo/QR ID cards, DMS, inventory/stores, requisitions, purchase orders, finance authorization, budgets, GRNs, invoice matching, reporting, scheduled email, mobile and integrations.
 
+**Current runtime/testing baseline (2026-11-22):** PHP 8.4 in Docker and GitHub Actions; the original PHP 8.2+ architecture requirement remains a compatibility target, not a verified minimum. Real GUI acceptance is pending. See [server mapping and GUI plan](docs/architecture/SERVER_FILE_MAPPING_AND_GUI_TEST_PLAN.md).
+
 ## Repository map
 - [Master specification](docs/MASTER_PROMPT_V4.md)
 - [Architecture decision](docs/adr/0001-platform.md)

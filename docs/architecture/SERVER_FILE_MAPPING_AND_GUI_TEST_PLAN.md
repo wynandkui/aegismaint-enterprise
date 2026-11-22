@@ -1,0 +1,32 @@
+# Server file mapping and GUI acceptance plan
+
+**Updated:** 2026-11-22. **Status:** architecture and deployment readiness plan, not production approval.
+
+## Actual repository-to-container mapping
+
+| Host repository | Apache container | PHP-FPM container | Responsibility |
+|---|---|---|---|
+| `public/` | `/usr/local/apache2/htdocs` (read-only) | `/var/www/html/public` (read-only) | UI assets and `index.php` front controller |
+| `src/` | **not mounted** | **not mounted in current Compose** | PHP domain, HTTP, persistence and security classes; missing mount prevents full write/auth/read routing at runtime |
+| `database/migrations/` | not mounted | not mounted | Versioned PostgreSQL migrations, applied by controlled test/deployment process |
+| `docker/apache/aegismaint.conf` | `/usr/local/apache2/conf/extra/aegismaint.conf` (image copy) | n/a | Apache reverse proxy/FastCGI configuration |
+| `docker/php/Dockerfile` | n/a | image build | PHP-FPM 8.4 and PDO PostgreSQL extension |
+| `compose.yaml` | `apache` port `${APP_PORT:-8088}:80` | `app` private service | Compose orchestration; `postgres` internal PostgreSQL 17 with `postgres_data` volume |
+
+**Unresolved runtime blockers:** `src/` must be provided to PHP-FPM as a read-only image copy or mount before real API tests. The Compose port 8088 serves HTTP; the PHP auth and write controllers enforce trusted HTTPS. Provide a real trusted TLS endpoint and hostname allowlist before enabling auth or workflow writes. The Compose environment currently lacks the opt-in authenticated API variables, restricted database logins and audit-signing custody required by `public/index.php`. Do not turn on flags with production data. PostgreSQL-primary ADR remains provisional and conflicts with an earlier MariaDB-primary requirement. Docker/Apache config validation is not a real browser-to-database smoke test.
+
+## Existing UI and server routes
+
+- `public/app.html`, `app.js`, `app.css`: development workspace for overview, assets, work orders, PM and security; workflow forms are present but not a verified end-to-end deployment.
+- `public/index.php`: `/health` foundation probe; `/auth/login`, `/auth/session`, `/auth/logout`, `/auth/rotate` via `AuthController`; opt-in `/api/assets`, `/api/work-orders` via `OperationsReadService`; opt-in `/api/work-requests`, `/api/work-orders/create`, `/api/work-orders/assign`, `/api/work-orders/transition` via `WorkOrderController`.
+- `src/Domain/`, `src/Persistence/`, `src/Security/`: PostgreSQL 17 workflow, scoped persistence, session/authorization and signed audit enforcement. Migrations 0001–0024 are tested in isolated CI.
+
+## Next GUI acceptance increment (isolated, no production data)
+
+1. Fix PHP-FPM `src/` availability and configure a disposable PostgreSQL 17 environment with least-privilege service logins, explicit opt-in flags, trusted HTTPS and non-production secrets.
+2. Start Apache/PHP-FPM/PostgreSQL stack and perform one real HTTPS browser smoke: static UI, authentication, session/logout, scoped assets/work orders; capture HTTP response and console evidence.
+3. Test authorized work-request intake, order creation, assignment and state transitions against disposable data, including database audit/history and request immutability.
+4. Repeat negative flows as manager, technician and cross-property employee; verify both UI state and HTTP 403/500 behavior. Include keyboard, mobile viewport and accessibility checks.
+5. Record results once in CI/evidence; do not promote to pilot until owner approves A12 policy, architecture/DB ADR, security and operations exit gates. A11/finance freeze remains in force.
+
+**GUI testing readiness:** static UI contract and controller-level tests already exist; real HTTPS multi-role browser acceptance has **not** passed. Start the next isolated GUI acceptance increment after runtime mapping/TLS/configuration blockers are resolved. Do not claim production or pilot approval.

@@ -7,14 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: PHP syntax
-        run: |
-          find public src tests -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
       - name: PHP static analysis and PSR-12 tooling
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.4'
           tools: phpstan, phpcs
+      - name: PHP 8.4 syntax (blocking)
+        run: find public src tests -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
       - name: PHPStan static analysis (blocking)
         run: phpstan analyse src public --level=1 --no-progress --memory-limit=512M
       - name: PSR-12 complete PHP tree (blocking)
@@ -60,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: pdo_pgsql, pgsql, pcntl
       - name: PostgreSQL client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client

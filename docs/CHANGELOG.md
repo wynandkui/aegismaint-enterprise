@@ -175,3 +175,10 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added `0014_property_assignment_audit_scope.sql` to bind property assignment audit events to the actual row tenant.
 - Two targeted SQL checks and seven PHP authorization regressions passed.
 - A11 production runtime role and signing-key custody decisions documented; no production grants or secrets changed.
+
+## 2026-11-22 — Operational checkpoint and AUD-002-N8
+
+- Documented server-to-container file mapping, deployment blockers and next real HTTPS browser acceptance sequence.
+- Consolidated VS-01 workflow, 24-migration chain, immutable requests, SQL/PHP parity and controller 403/500 logging progress without claiming pilot readiness.
+- Aligned GitHub Actions PHP test/lint versions to the PHP 8.4 Docker runtime; PHP 8.2+ historical target remains unverified for backward compatibility.
+- Maintained SCOPE-001 freeze and independent-review-only audit closure.

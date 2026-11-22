@@ -136,3 +136,15 @@
 ## VS-01 role-matrix hardening
 - [x] Explicit per-edge PostgreSQL role matrix with 12 SQLSTATE 42501 denial cases and distinct technician/manager sessions through closed (CI 45008704678).
 - [x] CI full migration chain 0001–0022 passed (CI 45008704678); production role custody, A12 business signoff and Security Gate 11 remain OPEN.
+
+## Current consolidated development checkpoint — 2026-11-22
+
+- [x] VS-01 PostgreSQL 17 workflow with request intake, order creation, assignment, lifecycle, signed audit-context checks, transition parity and immutable request intake; isolated CI evidence only.
+- [x] UI-01/02 development workspace and headless/static UI contracts; no approved end-to-end browser acceptance.
+- [x] CI tests complete migration chain 0001–0024; PHP 8.4 CI/runtime alignment tracked under AUD-002-N8.
+- [ ] Correct PHP-FPM `src/` file mapping and configure disposable least-privilege HTTPS test stack.
+- [ ] Real browser login, scoped read/write workflow, role-negative and accessibility tests.
+- [ ] Independent Claude verification of `fixed-awaiting-verification` findings; no developer self-closure.
+- [ ] Phase 1 architecture/DB signoff, A12 business policy, Security Gate 11, finance and production approval.
+
+Current mapping and test sequence: `docs/architecture/SERVER_FILE_MAPPING_AND_GUI_TEST_PLAN.md`. SCOPE-001 A11/finance freeze in `docs/DECISION_LOG.md` remains active.

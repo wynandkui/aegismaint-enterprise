@@ -17,3 +17,7 @@
 | 13 | Performance, security, backup/restore, UAT, pilot | Controlled production approval |
 
 **Current (2026-11-22):** Foundation schema, security components and limited synthetic A01–A10 gate evidence exist; these are not production approvals. UI-01 static browser workspace implemented with HTTPS-only authentication client, but business APIs and live browser acceptance are pending. Domain A11 and Security Gate 11 remain OPEN; A12 is design/guard stage. See `docs/DEVELOPMENT_CHECKLIST.md` for verified progress and next steps.
+
+## Operational progress checkpoint — 2026-11-22
+
+Phases 1–2 have implementation and isolated integration evidence but architecture signoff is still outstanding. The Phase 3/4 asset→request→work order→assignment→lifecycle vertical slice has PostgreSQL 17 synthetic acceptance, not a completed hospitality pilot. GUI static workspace and forms exist; real HTTPS cross-role browser testing is the next integration milestone. Phases 5–13 are not accepted. A11/finance discretionary development remains frozen under SCOPE-001. See `docs/architecture/SERVER_FILE_MAPPING_AND_GUI_TEST_PLAN.md` and `docs/audits/FINDINGS_REGISTER.md`.
