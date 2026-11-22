@@ -65,6 +65,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: VS-01 consolidated integration and lint
         run: bash tests/integration/run_vs01.sh
+      - name: GUI-01 real HTTPS Chrome safe-default browser smoke
+        run: python3 tests/gui/https_browser_smoke.py
       - name: VS-02 UI contract and controller security tests
         run: |
           node --check public/app.js

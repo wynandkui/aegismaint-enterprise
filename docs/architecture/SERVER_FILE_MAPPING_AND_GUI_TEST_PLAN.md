@@ -7,13 +7,13 @@
 | Host repository | Apache container | PHP-FPM container | Responsibility |
 |---|---|---|---|
 | `public/` | `/usr/local/apache2/htdocs` (read-only) | `/var/www/html/public` (read-only) | UI assets and `index.php` front controller |
-| `src/` | **not mounted** | **not mounted in current Compose** | PHP domain, HTTP, persistence and security classes; missing mount prevents full write/auth/read routing at runtime |
+| `src/` | **not mounted** | `/var/www/html/src` (read-only; GUI-01 fix) | PHP domain, HTTP, persistence and security classes; source now mapped; end-to-end runtime authorization still unverified |
 | `database/migrations/` | not mounted | not mounted | Versioned PostgreSQL migrations, applied by controlled test/deployment process |
 | `docker/apache/aegismaint.conf` | `/usr/local/apache2/conf/extra/aegismaint.conf` (image copy) | n/a | Apache reverse proxy/FastCGI configuration |
 | `docker/php/Dockerfile` | n/a | image build | PHP-FPM 8.4 and PDO PostgreSQL extension |
 | `compose.yaml` | `apache` port `${APP_PORT:-8088}:80` | `app` private service | Compose orchestration; `postgres` internal PostgreSQL 17 with `postgres_data` volume |
 
-**Unresolved runtime blockers:** `src/` must be provided to PHP-FPM as a read-only image copy or mount before real API tests. The Compose port 8088 serves HTTP; the PHP auth and write controllers enforce trusted HTTPS. Provide a real trusted TLS endpoint and hostname allowlist before enabling auth or workflow writes. The Compose environment currently lacks the opt-in authenticated API variables, restricted database logins and audit-signing custody required by `public/index.php`. Do not turn on flags with production data. PostgreSQL-only ADR-0003 was approved by the owner on 2026-11-22; MariaDB is out of scope for AegisMaint. Docker/Apache config validation is not a real browser-to-database smoke test.
+**Unresolved runtime blockers:** `src/` is now mounted read-only into PHP-FPM (GUI-01). The Compose port 8088 serves HTTP; the PHP auth and write controllers enforce trusted HTTPS. Provide a real trusted TLS endpoint and hostname allowlist before enabling auth or workflow writes. The Compose environment currently lacks the opt-in authenticated API variables, restricted database logins and audit-signing custody required by `public/index.php`. Do not turn on flags with production data. PostgreSQL-only ADR-0003 was approved by the owner on 2026-11-22; MariaDB is out of scope for AegisMaint. Docker/Apache config validation is not a real browser-to-database smoke test.
 
 ## Existing UI and server routes
 
@@ -30,3 +30,9 @@
 5. Record results once in CI/evidence; do not promote to pilot until owner approves A12 policy, architecture/DB ADR, security and operations exit gates. A11/finance freeze remains in force.
 
 **GUI testing readiness:** static UI contract and controller-level tests already exist; real HTTPS multi-role browser acceptance has **not** passed. Start the next isolated GUI acceptance increment after runtime mapping/TLS/configuration blockers are resolved. Do not claim production or pilot approval.
+
+## GUI-01 initial executed evidence (2026-11-22)
+
+- Local real HTTPS Google Chrome headless smoke with disposable self-signed localhost certificate: **4/4 PASS** (workspace renders, unauthenticated session denied, write form disabled, navigation visible). Script `tests/gui/https_browser_smoke.py` uses a synthetic session-denial handler; **it does not connect to PostgreSQL** and is not a full browser-to-database test.
+- `compose.yaml` now mounts `src/` read-only into PHP-FPM. PHP-FPM Dockerfile installs PostgreSQL development headers before building PDO PostgreSQL; initial local build failure on missing `libpq-fe.h` prompted this correction.
+- Pending for real HTTPS browser-to-database acceptance: trusted TLS termination, restricted PostgreSQL login/grants, test fixtures, enabled non-production opt-in endpoints and authenticated cross-role browser assertions. No pilot signoff.
