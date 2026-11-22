@@ -25,6 +25,8 @@ sed -e "s|/run/issuer-tls/server.crt|$tmp/server.crt|" \
     -e '/^[[:space:]]*fastcgi_param /d' \
     -e 's|fastcgi_pass issuer-php:9000;|return 204;|' \
     -e 's|listen 8443 ssl;|listen 127.0.0.1:18443 ssl;|' issuer/nginx.conf > "$tmp/conf/nginx.conf"
+# Avoid the runner's system nginx PID/log locations; test must be unprivileged.
+sed -i "1i pid $tmp/nginx.pid;\nerror_log $tmp/nginx-error.log;" "$tmp/conf/nginx.conf"
 nginx -t -c "$tmp/conf/nginx.conf"
 nginx -c "$tmp/conf/nginx.conf" -g 'daemon off;' >"$tmp/nginx.log" 2>&1 &
 server_pid=$!
