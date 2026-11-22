@@ -26,6 +26,12 @@
 ## Existing migration compatibility
 Migration 0010 uses `pk_`, `fk_`, `uq_`, `ck_`, `ix_`, `trg_`; migration 0015 likewise. This is an observed sample, **not** a full compliance finding. Migration 0028 uses `fn_rotate_employee_session`. The audit must inspect all 0001–0028 objects before a pass claim.
 
+## Historic exception baseline and automated CI gate
+- Existing migrations 0001–0028 contain **34 catalog naming deviations** (33 constraints, one index), all enumerated by exact schema, table and object name in `tests/fixtures/db01a_legacy_naming_exceptions.txt`. This is a transitional compatibility baseline, not permission to introduce abbreviated names.
+- `tests/integration/db01a_catalog_gate.py` executes the read-only catalog audit on an isolated database and fails on **new findings**, changed or removed baseline entries, malformed report output or SQL execution errors.
+- The full migration CI job checks both independent disposable PostgreSQL databases. Historical exceptions must be resolved only through an explicitly reviewed forward migration and baseline change, after checking references and dependencies.
+- A negative test with synthetic misnamed primary key, standalone index and standalone sequence confirmed all three were reported as new violations; see the DB-01A test evidence report.
+
 ## Acceptance criteria
 - A documented inventory of nonconforming existing identifiers.
 - Zero new violations beyond reviewed baseline.
