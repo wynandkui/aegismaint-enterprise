@@ -44,4 +44,4 @@ for database in "$DB" "$DB_SECOND"; do
     exit 1
   fi
 done
-printf 'PASS: AUD-002-N6 two independent databases share one NOLOGIN least-privilege role\\n'
+printf 'PASS: AUD-002-N6 two independent databases share one NOLOGIN least-privilege role\n'
