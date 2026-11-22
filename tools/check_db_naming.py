@@ -21,8 +21,9 @@ for path in files:
         errors.append(f'{path.name}: invalid migration filename')
     sql = path.read_text()
     sql = re.sub(r'--[^\n]*', '', sql)
-    for match in re.finditer(r'\bCREATE\s+(?:UNIQUE\s+)?(TABLE|INDEX|VIEW|FUNCTION|TRIGGER|SEQUENCE)\s+([\w"]+)', sql, re.I):
-        kind, name = match.group(1).upper(), match.group(2)
+    for match in re.finditer(r'\bCREATE\s+(?:UNIQUE\s+)?(TABLE|INDEX|VIEW|FUNCTION|TRIGGER|SEQUENCE)\s+((?:[a-z][a-z0-9_]*\.)?[a-z][a-z0-9_]*)', sql, re.I):
+        kind, qualified_name = match.group(1).upper(), match.group(2)
+        name = qualified_name.rsplit('.', 1)[-1]
         if not identifier.fullmatch(name) or len(name.encode()) > 63 or not name.startswith(expected[kind]):
             errors.append(f'{path.name}: invalid {kind} name {name}')
         if kind == 'TABLE' and not (name.endswith('s') or name.endswith('_history')):
