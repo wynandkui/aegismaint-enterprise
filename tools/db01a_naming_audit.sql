@@ -58,7 +58,12 @@ ORDER BY 1,2,3;
 \echo 'DB01A: user-defined functions and triggers'
 SELECT n.nspname AS schema_name, p.proname AS object_name, 'function' AS object_type
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-WHERE n.nspname NOT IN ('pg_catalog','information_schema')
+WHERE NOT EXISTS (
+ SELECT 1 FROM pg_depend d JOIN pg_extension e ON e.oid=d.refobjid
+ WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid
+   AND d.refclassid='pg_extension'::regclass AND d.deptype='e'
+)
+ AND n.nspname NOT IN ('pg_catalog','information_schema')
  AND n.nspname NOT LIKE 'pg_toast%'
  AND (p.proname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' OR p.proname NOT LIKE 'fn_%')
 UNION ALL
