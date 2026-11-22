@@ -15,6 +15,10 @@ This folder holds periodic independent technical reviews of AegisMaint Enterpris
 - Every report states the **commit reviewed**, what was checked, what was not checked, findings ranked by severity, and recommended corrections.
 - The project owner records responses in the "Owner response" section of the next review or in `docs/DECISION_LOG.md`.
 
+## Findings register
+
+Finding status lives in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md), which also defines the loop between the developer assistant and the reviewer: the developer assistant sets `fixed-awaiting-verification`; only the reviewer sets `verified-closed`.
+
 ## How to request a review
 
 Ask Claude: "Audit aegismaint-enterprise since commit `<hash>`. Check CI status, new claims against evidence, naming and quality standards, scope drift against the current task, and open blockers." Save the resulting report here and commit it.
