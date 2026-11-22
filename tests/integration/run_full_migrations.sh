@@ -38,6 +38,10 @@ done
 python3 tests/integration/db01a_catalog_gate.py "$DB"
 python3 tests/integration/db01a_catalog_gate.py "$DB_SECOND"
 bash tests/integration/db01a_sequence_ownership_regression.sh "$DB"
+# DB-01C: assert new PM schema and composite tenant/property integrity on both databases.
+for database in "$DB" "$DB_SECOND"; do
+  psql -X -v ON_ERROR_STOP=1 -q -d "$database" -f tests/integration/db01c_preventive_maintenance_schema.sql
+done
 role_flags=$(psql -X -At -d postgres -c "SELECT rolcanlogin::int || ':' || rolsuper::int || ':' || rolcreatedb::int || ':' || rolcreaterole::int || ':' || rolbypassrls::int FROM pg_roles WHERE rolname='aegismaint_auth_runtime'")
 if [[ "$role_flags" != '0:0:0:0:0' ]]; then
   echo "FAIL: N6 cluster role privileges unsafe or missing" >&2
