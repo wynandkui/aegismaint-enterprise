@@ -41,6 +41,7 @@
 | Live employee/tenant/approver duty checks at claim time | 1 success, 4 denials, rollback-only fixture | PASS (isolated SQL) |
 | Isolated request/approval immutability guards | 5 prohibited mutations denied, cancellation allowed, rollback-only fixture | PASS (local trigger prototype; not WORM) |
 | Isolated approval insert duty eligibility | Two synthetic approvals accepted; three invalid insertions denied | PASS (local; actor string not authenticated) |
+| Restricted PostgreSQL TCP LOGIN negative privileges | 7/7 forbidden forensic/audit/session privileges absent | PASS (negative only; positive service role pending) |
 | Session-bound PHP approval writer | 3/3 mock PDO tests; employee ID from verified session, no runtime grants | PARTIAL (real DB integration pending) |
 | Session-bound PHP claim orchestration | 3/3 mock PDO regression tests; same-connection construction enforced; live restricted-login integration pending | PARTIAL |
 | Production authenticated export service, enforced case scope and independent infrastructure restore | Not implemented | OPEN |
