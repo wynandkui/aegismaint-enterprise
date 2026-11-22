@@ -118,6 +118,31 @@ try {
     $db->rollBack();
 }
 assertVs(true, 'WorkOrderPolicy and SQL property-permission parity');
+// The foundation TenantAuthorizer overlaps on work_order.create; verify
+// the common permission for both available fixture roles. Its other actions
+// are intentionally not equivalent to the property-scoped VS-01 actions.
+require_once __DIR__ . '/../../src/Security/TenantAuthorizer.php';
+$tenantAuthorizer = new \AegisMaint\Security\TenantAuthorizer($db);
+foreach ([1, 2] as $employee) {
+    $sqlPermission = $db->prepare('SELECT public.fn_vs01_property_permission(:employee,1,1,:action)');
+    $sqlPermission->execute(['employee' => $employee, 'action' => 'work_order.create']);
+    $sqlAllows = in_array($sqlPermission->fetchColumn(), [true, 't', '1', 1], true);
+    try {
+        $tenantAuthorizer->requirePermission(
+            \AegisMaint\Security\VerifiedIdentity::fromVerifiedPassword($employee, true),
+            1,
+            'work_order.create'
+        );
+        $phpAllows = true;
+    } catch (RuntimeException) {
+        $phpAllows = false;
+    }
+    if ($sqlAllows !== $phpAllows) {
+        throw new RuntimeException("TenantAuthorizer/SQL work_order.create mismatch employee {$employee}");
+    }
+}
+assertVs(true, 'foundation tenant authorizer work_order.create parity for manager and technician');
+
 $request = $workflow->request($token, $csrf, 1, 1, 1, 'Repair pump', 'vs01_request_001');
 assertVs($request > 0, 'asset to work request');
 $order = $workflow->create($token, $csrf, 1, 1, $request, 'VS01-001', 'Repair pump', 'vs01_create_001');
