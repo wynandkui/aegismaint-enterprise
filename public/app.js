@@ -74,5 +74,35 @@
       else message.textContent='Logout failed ('+response.status+').';
     } catch (_) {message.textContent='Logout service unavailable.';}
   });
+  async function loadOperations(resource, targetId) {
+    const target = document.getElementById(targetId);
+    const tenant = document.querySelector('.scope-tenant').value;
+    const property = document.querySelector('.scope-property').value;
+    if (!secure || !/^[1-9][0-9]*$/.test(tenant) || !/^[1-9][0-9]*$/.test(property)) {
+      target.textContent = 'HTTPS and positive tenant/property IDs are required.';
+      return;
+    }
+    target.textContent = 'Requesting authorized records…';
+    try {
+      const url = '/api/' + resource + '?tenant_id=' + encodeURIComponent(tenant) + '&property_id=' + encodeURIComponent(property);
+      const response = await fetch(url,{credentials:'same-origin',cache:'no-store'});
+      if (!response.ok) {target.textContent = 'Records unavailable or access denied ('+response.status+').';return;}
+      const payload = await response.json();
+      if (!Array.isArray(payload.data)) throw new Error('Unexpected response');
+      target.replaceChildren();
+      if (payload.data.length === 0) {target.textContent='No authorized records in this property.';return;}
+      const list = document.createElement('ul');
+      for (const record of payload.data) {
+        const li = document.createElement('li');
+        li.textContent = resource === 'assets'
+          ? String(record.asset_code) + ' · ' + String(record.name) + ' · ' + String(record.status)
+          : String(record.number) + ' · ' + String(record.title) + ' · ' + String(record.status);
+        list.append(li);
+      }
+      target.append(list);
+    } catch (_) {target.textContent = 'Records unavailable; please retry.';}
+  }
+  document.getElementById('load-assets').addEventListener('click',() => loadOperations('assets','assets-result'));
+  document.getElementById('load-workorders').addEventListener('click',() => loadOperations('work-orders','workorders-result'));
   checkSession();
 })();

@@ -18,7 +18,8 @@
 - [x] Existing HTTPS-only login/session/logout integration in client; no fake business data and no browser token storage
 - [x] UI-02 headless Chrome browser smoke (4/4 checks); HTTP credentials fail closed
 - [ ] Real HTTPS employee login/logout acceptance and cross-role browser testing
-- [ ] Tenant/property/record-scoped read-only asset and work-order APIs; no UI-only authorization
+- [x] UI-03 opt-in read-only asset/work-order endpoints with session, tenant/property checks, assigned-technician filter and fail-closed router tests
+- [ ] UI-03 restricted PostgreSQL login, least-privilege grants, real HTTPS and cross-role database acceptance (API disabled by default)
 - [ ] Authorized create/assign/transition work-order flows, audit and accessibility testing
 
 ## Security and audit foundation

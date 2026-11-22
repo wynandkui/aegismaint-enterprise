@@ -51,6 +51,62 @@ if (in_array($path, ['/auth/login', '/auth/session', '/auth/logout', '/auth/rota
     exit;
 }
 
+if (in_array($path, ['/api/assets', '/api/work-orders'], true)) {
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+    // Opt-in only: no operational read privileges are granted by this router.
+    if (getenv('AEGISMAINT_OPERATIONS_READ_ENABLED') !== '1') {
+        http_response_code(503);
+        echo json_encode(['error' => 'Operations API not enabled'], JSON_THROW_ON_ERROR);
+        exit;
+    }
+    $hosts = array_values(array_filter(array_map('trim', explode(',', strtolower(getenv('AEGISMAINT_ALLOWED_HOSTS') ?: '')))));
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (!in_array($host, $hosts, true) || $hosts === []) {
+        http_response_code(421);
+        echo json_encode(['error' => 'Unrecognized host'], JSON_THROW_ON_ERROR);
+        exit;
+    }
+    if (($_SERVER['HTTPS'] ?? '') !== 'on' || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+        http_response_code(403);
+        echo json_encode(['error' => 'Request denied'], JSON_THROW_ON_ERROR);
+        exit;
+    }
+    $tenant = filter_var($_GET['tenant_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $property = filter_var($_GET['property_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($tenant === false || $property === false) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Valid tenant_id and property_id required'], JSON_THROW_ON_ERROR);
+        exit;
+    }
+    foreach (['VerifiedIdentity', 'EmployeeSessionManager', 'PropertyAuthorizer', 'TenantAuthorizer'] as $class) {
+        require_once __DIR__ . '/../src/Security/' . $class . '.php';
+    }
+    require_once __DIR__ . '/../src/Http/OperationsReadService.php';
+    try {
+        $dsn = getenv('AEGISMAINT_AUTH_DSN');
+        $user = getenv('AEGISMAINT_OPERATIONS_DB_USER');
+        $password = getenv('AEGISMAINT_OPERATIONS_DB_PASSWORD');
+        if (!$dsn || !$user || !$password) {
+            throw new RuntimeException('Read-only service not configured');
+        }
+        $pdo = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $service = new \AegisMaint\Http\OperationsReadService(
+            $pdo,
+            new \AegisMaint\Security\EmployeeSessionManager($pdo),
+            new \AegisMaint\Security\PropertyAuthorizer($pdo),
+            new \AegisMaint\Security\TenantAuthorizer($pdo)
+        );
+        $rows = $service->list($_COOKIE['__Host-aegismaint'] ?? '', $tenant, $property,
+            $path === '/api/assets' ? 'assets' : 'work-orders');
+        echo json_encode(['data' => $rows, 'tenant_id' => $tenant, 'property_id' => $property], JSON_THROW_ON_ERROR);
+    } catch (Throwable) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Read unavailable or access denied'], JSON_THROW_ON_ERROR);
+    }
+    exit;
+}
+
 if ($path === '/health') {
     http_response_code(200);
     echo json_encode([
