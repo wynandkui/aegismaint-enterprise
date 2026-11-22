@@ -35,7 +35,7 @@ $classifiedController = new WorkOrderController($fakeWorkflow);
 $validHeaders = [
     'HTTPS' => 'on', 'HTTP_HOST' => 'cmms.example',
     'HTTP_ORIGIN' => 'https://cmms.example', 'CONTENT_TYPE' => 'application/json',
-    'REQUEST_METHOD' => 'POST',
+    'REQUEST_METHOD' => 'POST', 'HTTP_X_REQUEST_ID' => 'vs02_n7_synthetic_001',
 ];
 $logPath = tempnam(sys_get_temp_dir(), 'aegis_n7_');
 if ($logPath === false) {
@@ -61,7 +61,7 @@ try {
         $classifiedController->dispatch('/api/work-requests', $validHeaders, [], $case['body']);
         $result = json_decode((string) ob_get_clean(), true, 32, JSON_THROW_ON_ERROR);
         if (http_response_code() !== $case['status'] || ($result['error'] ?? '') !== $case['error']) {
-            throw new RuntimeException('Incorrect controller error classification');
+            throw new RuntimeException('Incorrect controller error classification for ' . $case['class'] . ': got ' . http_response_code() . ' ' . json_encode($result));
         }
         $log = (string) file_get_contents($logPath);
         if (
