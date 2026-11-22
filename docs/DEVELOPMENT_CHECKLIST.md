@@ -128,3 +128,7 @@
 ## VS-02 controlled operational UI (2026-11-22)
 - [x] Four guarded operational forms, same-origin CSRF and HTTPS denial, and Node/PHP UI contract acceptance (CI 45007622700).
 - [x] Production writes remain opt-in; Security Gate 11, A12 business signoff and live browser acceptance remain OPEN.
+
+## VS-03 restricted PostgreSQL runtime proof
+- [ ] CI restricted LOGIN positive/negative tests, no superuser operations, with disposable synthetic credentials.
+- [ ] Production role provisioning, independent signing-key custody, revocation-race proof and Security Gate 11 remain OPEN pending architecture approval.

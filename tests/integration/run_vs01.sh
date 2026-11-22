@@ -26,6 +26,8 @@ export VS01_DB_USER="$PGUSER"
 export VS01_DB_PASSWORD="${PGPASSWORD:-}"
 php tests/integration/vs01_workflow.php
 php tests/integration/vs01_concurrency.php
+psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f tests/integration/vs03_restricted_role.sql
+php tests/integration/vs03_restricted_role.php
 psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f tests/integration/vs01_database.sql
 python3 tools/check_db_naming.py
 find src tests -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l >/dev/null
