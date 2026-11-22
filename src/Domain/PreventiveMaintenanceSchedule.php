@@ -51,7 +51,8 @@ final class PreventiveMaintenanceSchedule
         $firstIndex = max(0, intdiv(max(0, $fromEpoch - $startEpoch) + $intervalDays - 1, $intervalDays));
         $results = [];
 
-        for ($index = $firstIndex; ; $index++) {
+        $index = $firstIndex;
+        while (true) {
             $dueEpoch = $startEpoch + $index * $intervalDays;
             if ($dueEpoch > $upperEpoch) {
                 break;
@@ -60,6 +61,7 @@ final class PreventiveMaintenanceSchedule
                 throw new InvalidArgumentException('Too many due dates in requested window');
             }
             $results[] = gmdate('Y-m-d', $dueEpoch * 86400);
+            $index++;
         }
 
         return $results;
