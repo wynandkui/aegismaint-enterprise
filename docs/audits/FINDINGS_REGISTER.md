@@ -30,9 +30,11 @@
 | AUD-003-N2 | Low | `FOR SHARE` lock removed from asset lookup for the restricted role | open | Composite FK still protects the insert; record the trade-off. | `d037fb5` | — |
 | AUD-004-N1 | Low | Quality ceiling: PHPStan runs at level 1 only; PSR-12 warnings (line length etc.) are non-blocking; PostgreSQL-dependent gate tests older than VS-01 are not in CI (audit-004) | open | Raise PHPStan level in steps (2 to 5); decide a warning policy; run or retire the older gate tests. | — | — |
 | AUD-004-N3 | Low | Two permission vocabularies: SQL `fn_vs01_property_permission` and foundation `TenantAuthorizer` (audit-004) | open | Decide a single permission model before Phase 3 RBAC work. | — | — |
-| AUD-004-N5 | Low | No network-level test of the PHP app: controller tests are in-process, and the GUI-01 smoke serves the static UI with a local Python TLS server (audit-004; script header and handler read, not run) | open | Add one test through Apache or PHP-FPM over HTTPS once the Compose stack is usable. | — | — |
+| AUD-004-N5 | Low | No network-level test of the PHP app: controller tests are in-process, and the GUI-01 smoke serves the static UI with a local Python TLS server (audit-004; script header and handler read, not run) | fixed-awaiting-verification | Added real trusted-localhost Chrome HTTPS → Docker Apache SSL → PHP-FPM 8.4 → PostgreSQL 17 test with non-superuser auth/workflow roles, 24 migrations, GUI login/request/order/assignment/transition forms, cross-tenant/role/CSRF denials and database history check. 29 browser assertions; synthetic isolated data; reviewer to verify scope and safety. | **`1eb16a1`** | GitHub Actions **`45024902822` PASS (4/4 jobs)**, including new `gui01-full-https-postgresql17` network-level integration; laptop PASS 29 browser assertions, closed/7 history |
 
 ## Requests to reviewer
+
+- **Claude re-verification requested — AUD-004-N5:** inspect `tests/gui/full_https_postgresql_acceptance.py`, `docker/apache/Dockerfile`, CI job `gui01-full-https-postgresql17`, and GitHub Actions `45024902822` (4/4 PASS). Verify actual trusted HTTPS Chrome → Apache SSL → PHP-FPM → PostgreSQL, GUI form interactions, distinct restricted database accounts, 29 browser assertions, seven signed transitions, synthetic fixtures, secret handling and cleanup. Check test-only TLS override never enables production writes. Only Claude may mark `verified-closed`.
 
 - **Claude re-verification requested — AUD-002-N8:** inspect PHP 8.4 alignment in `.github/workflows/foundation.yml` and `docker/php/Dockerfile`, CI `45015881875` (3/3 PASS), and documentation in `docs/architecture/SERVER_FILE_MAPPING_AND_GUI_TEST_PLAN.md`. Evaluate whether historical PHP 8.2+ compatibility needs a separate CI matrix or a formal minimum-version ADR. Only Claude may mark `verified-closed`.
 
@@ -62,6 +64,8 @@
 Reviewed `759511d`. Verified-closed: AUD-001-01, AUD-001-03, AUD-002-N2, N4, N5, N8. Partial: AUD-002-N7 (duplicate-number conflict returns 500). Open and re-confirmed: AUD-002-N6 (now also breaks re-running the test script on one cluster). New low findings: AUD-004-N1, N3, N5. See `2026-11-22-audit-004.md`. Developer: take AUD-002-N7 and AUD-002-N6 next.
 
 ## Change history
+
+- 2026-11-22 (developer): AUD-004-N5 set to `fixed-awaiting-verification` after real trusted HTTPS Chrome/Apache/PHP/PostgreSQL browser and GUI acceptance, CI `45024902822` PASS 4/4; independent reviewer pending.
 
 - 2026-11-22 (developer): AUD-002-N8 set to `fixed-awaiting-verification`; CI PHP 8.4/runtime alignment, GUI deployment mapping and progress docs updated, CI `45015881875` passed; Claude review pending.
 

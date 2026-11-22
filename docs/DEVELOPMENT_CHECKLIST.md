@@ -164,3 +164,5 @@ Current mapping and test sequence: `docs/architecture/SERVER_FILE_MAPPING_AND_GU
 - [x] Real Chrome GUI login/request/order/transition/assignment forms; browser API manager/technician/other-tenant positive and negative tests (29 assertions).
 - [x] PostgreSQL final closed status and seven audit-history transitions; test containers and volume removed.
 - [ ] Independent audit verification, externally trusted deployment TLS, accessibility, operational signoffs and controlled hospitality pilot (separate from GUI-01 engineering acceptance).
+
+- [x] GUI-01 network-level HTTPS acceptance verified in GitHub Actions `45024902822` (4/4 jobs); AUD-004-N5 submitted for independent reviewer verification.

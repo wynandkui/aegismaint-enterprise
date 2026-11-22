@@ -46,7 +46,7 @@
 
 ## GUI-01 real authenticated HTTPS browser-to-PostgreSQL acceptance — 2026-11-22
 
-**Local result: PASS (29 browser assertions plus database verification).** Automated reproducible runner: `python3 tests/gui/full_https_postgresql_acceptance.py`; CI job `gui01-full-https-postgresql17` added to `.github/workflows/foundation.yml` (CI result to be recorded after first run).
+**Local result: PASS (29 browser assertions plus database verification).** Automated reproducible runner: `python3 tests/gui/full_https_postgresql_acceptance.py`; CI job `gui01-full-https-postgresql17` added to `.github/workflows/foundation.yml` (CI **45024902822 PASS (4/4 jobs)**).
 
 - Temporary localhost HTTPS certificate trusted in an **isolated Chrome NSS profile**, without changing system-wide trust. No certificate verification bypass. Apache TLS terminates HTTPS directly; PHP-FPM receives server-derived `HTTPS=on`. No public ingress required.
 - Dedicated randomly named Compose project with PostgreSQL 17 and all 24 migrations; three synthetic employees (manager, technician, other tenant), synthetic properties/assets, and randomly generated passwords and signing secret. Distinct non-superuser PostgreSQL auth and workflow logins; auth role inherits the existing restricted auth group. Secrets and temporary browser test page are **not committed**.
