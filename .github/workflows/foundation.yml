@@ -102,8 +102,18 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pdo_pgsql, pgsql
-      - name: Apply all 0001-0026 migrations in isolated PostgreSQL 17
+      - name: Apply all 0001-0027 migrations in isolated PostgreSQL 17
         run: bash tests/integration/run_full_migrations.sh
+
+  f03-mtls-transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nginx and TLS test tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nginx openssl curl
+      - name: Test actual nginx mTLS certificate enforcement
+        run: bash tests/integration/f03_mtls_transport.sh
 
   gui01-full-https-postgresql17:
     runs-on: ubuntu-latest
