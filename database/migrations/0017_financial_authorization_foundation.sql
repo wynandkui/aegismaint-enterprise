@@ -23,7 +23,7 @@ CREATE TABLE finance_authorization_grants (
  enabled boolean NOT NULL DEFAULT false,
  valid_from timestamptz NOT NULL,
  valid_until timestamptz NOT NULL,
- granted_by_employee_id bigint NOT NULL CONSTRAINT fk_fin_grants_employee_id REFERENCES employee_accounts(id),
+ granted_by_employee_id bigint NOT NULL CONSTRAINT fk_fin_grants_granted_by_employee_id REFERENCES employee_accounts(id),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CONSTRAINT fk_fin_grants_scope1 FOREIGN KEY (tenant_id, policy_id) REFERENCES finance_authorization_policies(tenant_id,id),
  CONSTRAINT ck_fin_grants_3 CHECK (valid_until > valid_from),

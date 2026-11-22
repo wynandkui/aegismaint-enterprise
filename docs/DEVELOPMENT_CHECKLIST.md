@@ -132,3 +132,7 @@
 ## VS-03 restricted PostgreSQL runtime proof
 - [x] CI restricted LOGIN positive/negative tests, no superuser operations, with disposable synthetic credentials (run 45008020592).
 - [ ] Production role provisioning, independent signing-key custody, revocation-race proof and Security Gate 11 remain OPEN pending architecture approval.
+
+## VS-01 role-matrix hardening
+- [ ] Explicit per-edge PostgreSQL role matrix with SQLSTATE 42501 denial coverage and distinct technician/manager sessions through closed.
+- [ ] CI full migration chain 0001–0022; production role custody, A12 business signoff and Security Gate 11 remain OPEN.

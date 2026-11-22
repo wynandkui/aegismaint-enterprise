@@ -48,6 +48,8 @@ jobs:
           extensions: pdo_pgsql, pgsql, pcntl
       - name: PostgreSQL client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Apply complete 0001-0022 migration chain in disposable PostgreSQL 17
+        run: bash tests/integration/run_full_migrations.sh
       - name: VS-01 consolidated integration and lint
         run: bash tests/integration/run_vs01.sh
       - name: VS-02 UI contract and controller security tests

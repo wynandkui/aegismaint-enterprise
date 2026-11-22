@@ -52,6 +52,10 @@ $token = str_repeat('a', 64);
 $csrf = str_repeat('b', 64);
 $stmt = $db->prepare("INSERT INTO employee_sessions(employee_id,token_hash,csrf_hash,expires_at,session_epoch) SELECT 1,:token,:csrf,clock_timestamp()+interval '30 minutes',session_epoch FROM employee_accounts WHERE id=1");
 $stmt->execute(['token' => hash('sha256', $token), 'csrf' => hash('sha256', $csrf)]);
+$techToken = str_repeat('c', 64);
+$techCsrf = str_repeat('d', 64);
+$stmt = $db->prepare("INSERT INTO employee_sessions(employee_id,token_hash,csrf_hash,expires_at,session_epoch) SELECT 2,:token,:csrf,clock_timestamp()+interval '30 minutes',session_epoch FROM employee_accounts WHERE id=2");
+$stmt->execute(['token' => hash('sha256', $techToken), 'csrf' => hash('sha256', $techCsrf)]);
 $db->exec("SET session_replication_role='origin'");
 $workflow = new WorkOrderWorkflowService($db, new AuditContextSigner($secret, 'vs01_key'));
 $request = $workflow->request($token, $csrf, 1, 1, 1, 'Repair pump', 'vs01_request_001');
@@ -70,9 +74,39 @@ $workflow->assign($token, $csrf, 1, 1, $order, 2, 'vs01_assign_001');
 assertVs((int) $db->query("SELECT count(*) FROM work_order_assignments WHERE work_order_id={$order} AND revoked_at IS NULL")->fetchColumn() === 1, 'technician assignment persisted');
 $workflow->transition($token, $csrf, 1, 1, $order, 'approved', 'assigned', 'vs01_transition_003');
 assertVs($db->query("SELECT status FROM work_orders WHERE id={$order}")->fetchColumn() === 'assigned', 'assigned state persisted');
+function deniedSql42501(callable $action, string $label): void
+{
+    try {
+        $action();
+    } catch (PDOException $error) {
+        if ($error->getCode() !== '42501') {
+            throw new RuntimeException('Expected SQLSTATE 42501 for ' . $label . ', got ' . $error->getCode(), 0, $error);
+        }
+        echo "PASS: {$label} SQLSTATE 42501\n";
+        return;
+    }
+    throw new RuntimeException('Role denial not enforced by database: ' . $label);
+}
+// Each denial uses an allowed state-machine edge, so the database role guard
+// (rather than PHP's generic invalid-transition check) must reject it.
+deniedSql42501(fn () => $workflow->transition($token, $csrf, 1, 1, $order, 'assigned', 'in_progress', 'vs01_role_denied_001'), 'unassigned manager cannot start work');
+$workflow->transition($techToken, $techCsrf, 1, 1, $order, 'assigned', 'in_progress', 'vs01_tech_start_001');
+deniedSql42501(fn () => $workflow->transition($token, $csrf, 1, 1, $order, 'in_progress', 'completed', 'vs01_role_denied_002'), 'unassigned manager cannot complete work');
+$workflow->transition($techToken, $techCsrf, 1, 1, $order, 'in_progress', 'completed', 'vs01_tech_complete_001');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'completed', 'verified', 'vs01_role_denied_003'), 'technician cannot verify work');
+$workflow->transition($token, $csrf, 1, 1, $order, 'completed', 'verified', 'vs01_manager_verify_001');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $order, 'verified', 'closed', 'vs01_role_denied_004'), 'technician cannot close work');
+$workflow->transition($token, $csrf, 1, 1, $order, 'verified', 'closed', 'vs01_manager_close_001');
+assertVs($db->query("SELECT status FROM work_orders WHERE id={$order}")->fetchColumn() === 'closed', 'full lifecycle reaches closed with technician session');
+assertVs((int) $db->query("SELECT count(*) FROM work_order_status_history WHERE work_order_id={$order}")->fetchColumn() === 7, 'full lifecycle has exactly seven signed transitions');
+
 // Separate order for the concurrency race, prepared in submitted state.
 $second = $workflow->request($token, $csrf, 1, 1, 1, 'Race request', 'vs01_request_002');
 $race = $workflow->create($token, $csrf, 1, 1, $second, 'VS01-RACE', 'Race order', 'vs01_create_002');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $race, 'draft', 'submitted', 'vs01_role_denied_005'), 'technician cannot submit draft');
 $workflow->transition($token, $csrf, 1, 1, $race, 'draft', 'submitted', 'vs01_transition_004');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $race, 'submitted', 'approved', 'vs01_role_denied_006'), 'technician cannot approve work');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $race, 'submitted', 'rejected', 'vs01_role_denied_007'), 'technician cannot reject work');
+deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $race, 'submitted', 'cancelled', 'vs01_role_denied_008'), 'technician cannot cancel work');
 file_put_contents('/tmp/aegismaint_vs01_fixture.json', json_encode(['race' => $race, 'token' => $token, 'csrf' => $csrf, 'secret' => $secret], JSON_THROW_ON_ERROR));
 echo "RESULT: workflow acceptance PASS (synthetic disposable database)\n";
