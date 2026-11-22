@@ -16,13 +16,14 @@ try {
         $files[] = $path;
     }
     $valid = 'https://issuer.internal.example/internal/v1/sessions';
-    foreach ([
+    $unsafeEndpoints = [
         'http://issuer.internal.example/internal/v1/sessions',
         'https://user:password@issuer.internal.example/internal/v1/sessions',
         'https://issuer.internal.example/internal/v1/sessions?token=secret',
         'https://issuer.internal.example/other',
         'file:///internal/v1/sessions',
-    ] as $unsafe) {
+    ];
+    foreach ($unsafeEndpoints as $unsafe) {
         try {
             new TrustedIssuerClient($unsafe, $files[0], $files[1], $files[2]);
         } catch (RuntimeException) {
