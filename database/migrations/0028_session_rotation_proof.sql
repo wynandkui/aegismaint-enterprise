@@ -2,7 +2,7 @@
 -- Rotation is performed by a narrow SECURITY DEFINER function requiring BOTH
 -- current credential hashes, an unexpired active session, and a valid epoch.
 BEGIN;
-CREATE FUNCTION public.rotate_employee_session(
+CREATE FUNCTION public.fn_rotate_employee_session(
   p_old_token text, p_old_csrf text, p_new_token text, p_new_csrf text, p_idle_seconds integer
 ) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER
@@ -28,8 +28,8 @@ BEGIN
   RETURN changed = 1;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.rotate_employee_session(text,text,text,text,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.rotate_employee_session(text,text,text,text,integer)
+REVOKE ALL ON FUNCTION public.fn_rotate_employee_session(text,text,text,text,integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.fn_rotate_employee_session(text,text,text,text,integer)
   TO aegismaint_auth_runtime;
 REVOKE UPDATE (token_hash, csrf_hash) ON public.employee_sessions FROM aegismaint_auth_runtime;
 -- Table-level UPDATE, if inherited, would defeat column-level revocation.
