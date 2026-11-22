@@ -1,22 +1,29 @@
 -- DB-01A: READ-ONLY PostgreSQL naming audit.
 -- Run with psql -X -v ON_ERROR_STOP=1 -f tools/db01a_naming_audit.sql
 -- Isolated PostgreSQL 17 test database; reports only, does not modify schema.
-\echo 'DB01A: table/view/materialized-view identifiers'
+\echo 'DB01A: table/view/materialized-view/sequence identifiers'
 SELECT n.nspname AS schema_name, c.relname AS object_name,
        CASE c.relkind WHEN 'r' THEN 'table' WHEN 'p' THEN 'partitioned table'
-                      WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' END AS object_type,
+                      WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'S' THEN 'sequence' END AS object_type,
        CASE WHEN c.relname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' THEN 'invalid snake_case'
             WHEN octet_length(c.relname) > 63 THEN 'too long'
             WHEN c.relkind='v' AND c.relname !~ '^vw_' THEN 'view prefix'
             WHEN c.relkind='m' AND c.relname !~ '^mv_' THEN 'materialized view prefix'
+            WHEN c.relkind='S' AND NOT starts_with(c.relname, 'seq_') THEN 'sequence prefix'
        END AS finding
 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
 WHERE n.nspname NOT IN ('pg_catalog','information_schema')
-  AND n.nspname NOT LIKE 'pg_toast%' AND c.relkind IN ('r','p','v','m')
+  AND n.nspname NOT LIKE 'pg_toast%' AND c.relkind IN ('r','p','v','m','S')
+  AND (c.relkind <> 'S' OR NOT EXISTS (
+     SELECT 1 FROM pg_depend d
+     WHERE d.classid='pg_class'::regclass AND d.objid=c.oid
+       AND d.refclassid='pg_class'::regclass AND d.deptype IN ('a','i')
+  ))
   AND (c.relname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$'
        OR octet_length(c.relname)>63
        OR (c.relkind='v' AND c.relname !~ '^vw_')
-       OR (c.relkind='m' AND c.relname !~ '^mv_'))
+       OR (c.relkind='m' AND c.relname !~ '^mv_')
+       OR (c.relkind='S' AND NOT starts_with(c.relname, 'seq_')))
 ORDER BY 1,2;
 \echo 'DB01A: column identifiers'
 SELECT n.nspname AS schema_name, c.relname AS table_name, a.attname AS column_name,
@@ -40,8 +47,12 @@ WHERE n.nspname NOT IN ('pg_catalog','information_schema')
   AND k.contype IN ('p','f','u','c','x')
   AND (k.conname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$'
        OR NOT starts_with(k.conname,
-          CASE k.contype WHEN 'p' THEN 'pk_' WHEN 'f' THEN 'fk_'
-            WHEN 'u' THEN 'uq_' WHEN 'c' THEN 'ck_' WHEN 'x' THEN 'ex_' END))
+          (CASE k.contype WHEN 'p' THEN 'pk_' WHEN 'f' THEN 'fk_'
+            WHEN 'u' THEN 'uq_' WHEN 'c' THEN 'ck_' WHEN 'x' THEN 'ex_' END) || c.relname)
+       OR (k.contype <> 'p' AND NOT starts_with(k.conname,
+          (CASE k.contype WHEN 'f' THEN 'fk_' WHEN 'u' THEN 'uq_'
+            WHEN 'c' THEN 'ck_' WHEN 'x' THEN 'ex_' END) || c.relname || '_'))
+       OR (k.contype='p' AND k.conname <> 'pk_' || c.relname))
 ORDER BY 1,2,3;
 \echo 'DB01A: index identifiers (exclude constraint-backed indexes)'
 SELECT n.nspname AS schema_name, t.relname AS table_name, i.relname AS index_name,
@@ -51,9 +62,10 @@ JOIN pg_class t ON t.oid=x.indrelid
 JOIN pg_namespace n ON n.oid=t.relnamespace
 WHERE n.nspname NOT IN ('pg_catalog','information_schema')
   AND n.nspname NOT LIKE 'pg_toast%'
-  AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid=i.oid)
+  AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid=i.oid AND k.contype IN ('p','u','x'))
   AND (i.relname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$'
-       OR (i.relname NOT LIKE 'ix_%' AND i.relname NOT LIKE 'ux_%'))
+       OR (NOT starts_with(i.relname, 'ix_' || t.relname || '_')
+        AND NOT starts_with(i.relname, 'ux_' || t.relname || '_')))
 ORDER BY 1,2,3;
 \echo 'DB01A: user-defined functions and triggers'
 SELECT n.nspname AS schema_name, p.proname AS object_name, 'function' AS object_type
