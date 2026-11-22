@@ -108,6 +108,20 @@ try {
         }
     }
     $db->exec('RESET ROLE');
+    // Ensure the ordinary runtime still has issuance permission before manual cutover,
+    // and the dedicated issuer role cannot modify existing sessions.
+    $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
+    $db->exec('SAVEPOINT issuer_negative_delete');
+    try {
+        $db->exec('DELETE FROM employee_sessions WHERE false');
+        throw new LogicException('Issuer DELETE privilege unexpectedly granted');
+    } catch (PDOException $error) {
+        $db->exec('ROLLBACK TO SAVEPOINT issuer_negative_delete');
+        if ($error->getCode() !== '42501') {
+            throw $error;
+        }
+    }
+    $db->exec('RESET ROLE');
     $db->rollBack();
     echo "PASS: F-03 PostgreSQL issuer role verifies password, rejects invalid credentials, stores hashed tokens and denies UPDATE\n";
 } catch (Throwable $error) {
