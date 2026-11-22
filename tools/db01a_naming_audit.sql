@@ -65,7 +65,8 @@ WHERE n.nspname NOT IN ('pg_catalog','information_schema')
   AND NOT EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conindid=i.oid AND k.contype IN ('p','u','x'))
   AND (i.relname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$'
        OR (NOT starts_with(i.relname, 'ix_' || t.relname || '_')
-        AND NOT starts_with(i.relname, 'ux_' || t.relname || '_')))
+        AND NOT starts_with(i.relname, 'ux_' || t.relname || '_'))
+       OR (starts_with(i.relname, 'ux_' || t.relname || '_') AND NOT x.indisunique))
 ORDER BY 1,2,3;
 \echo 'DB01A: user-defined functions and triggers'
 SELECT n.nspname AS schema_name, p.proname AS object_name, 'function' AS object_type
@@ -84,5 +85,5 @@ FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
 JOIN pg_namespace n ON n.oid=c.relnamespace
 WHERE NOT t.tgisinternal AND n.nspname NOT IN ('pg_catalog','information_schema')
  AND n.nspname NOT LIKE 'pg_toast%'
- AND (t.tgname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' OR NOT starts_with(t.tgname, 'trg_'))
+ AND (t.tgname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' OR NOT starts_with(t.tgname, 'trg_' || c.relname || '_'))
 ORDER BY 1,3,2;
