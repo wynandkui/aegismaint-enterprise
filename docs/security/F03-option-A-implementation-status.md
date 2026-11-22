@@ -1,0 +1,31 @@
+# F-03 Option A — implementation and remaining release blockers
+
+Date: 2026-11-22  
+Status: **INCOMPLETE — isolated development only**
+
+## Implemented in branch
+
+- Migration 0025 restricts session updates and protects immutable session identity.
+- Migration 0026 stages a NOLOGIN issuer group with column-limited employee-account reads and session inserts; it does **not** remove legacy runtime INSERT.
+- TrustedSessionIssuer verifies an employee password inside the issuer process, issues 256-bit random token and CSRF secrets, and stores SHA-256 hashes. It uses the account's current epoch and active status when inserting.
+- TrustedIssuerClient requires HTTPS and certificate files, verifies server TLS and supplies a client certificate.
+- Synthetic client validation and PostgreSQL role-grant checks are integrated into Foundation CI.
+
+## Critical work still required
+
+1. Implement a **separate deployable authentication process** with a correctly authenticated mTLS server endpoint and an allowlist for client identity. Never trust client-provided headers as proof of mTLS.
+2. Add **issuer-side atomic login throttling and audit events**, with dedicated narrowly scoped database privileges. The current TrustedSessionIssuer core does not yet enforce throttling.
+3. Prevent issuer-side password verification and account changes from racing in a way that permits stale or revoked sessions; test concurrent account disable and credential rotation.
+4. Implement the client-side login adapter, then verify all real HTTP routes use the isolated issuer and do not load issuer database credentials.
+5. Add synthetic end-to-end tests with **separate PostgreSQL login roles**, a genuine mTLS server/client connection, successful/failed login, rotation, logout, disabled accounts, stale epochs and denial of forged INSERT.
+6. Only then create the cutover migration revoking ordinary runtime INSERT; update tests that currently intentionally assert legacy INSERT. Test rollback and secret rotation.
+7. Run CI and independent security review. No real-data pilot or production deployment before all checks pass.
+
+## Security constraints
+
+- Do not run TrustedSessionIssuer inside the normal web process.
+- Do not expose issuer SQL credentials or service private keys in Git, container images, application logs or browser responses.
+- Do not mark F-03 closed on the basis of a staged role, static tests or a successful security scan.
+- Keep error messages plain-language and correlation-safe; see the fault-finding guide.
+
+This document is a release-blocker register, not a declaration of completion.
