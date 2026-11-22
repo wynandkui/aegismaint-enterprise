@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// Buffer test diagnostics so controller response headers remain writable in CLI.
+ob_start();
+
 require_once __DIR__ . '/../../src/Security/VerifiedIdentity.php';
 require_once __DIR__ . '/../../src/Security/EmployeeSessionManager.php';
 require_once __DIR__ . '/../../src/Security/AuditContextSigner.php';
