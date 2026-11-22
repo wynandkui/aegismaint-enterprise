@@ -118,6 +118,26 @@ printf 'OPEN: F-03 issuer role staged; trusted service and runtime INSERT revoca
 # F-03 issuer: synthetic account and session rolled back in disposable database.
 PGDATABASE="$DB" php tests/integration/f03_issuer_postgres.php
 
+# F-03: disposable distinct LOGIN credential exercises real PostgreSQL authentication.
+# Never provision this role outside isolated CI databases.
+psql -X -v ON_ERROR_STOP=1 -q -d postgres <<'SQL'
+CREATE ROLE aegismaint_issuer_ci_login LOGIN PASSWORD 'f03_ci_isolated_password_only'
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+GRANT aegismaint_session_issuer TO aegismaint_issuer_ci_login;
+SQL
+# A PostgreSQL cluster-global role must be removed even when the test fails.
+cleanup_issuer_role() {
+  psql -X -d "$DB" -c 'REVOKE ALL PRIVILEGES ON DATABASE aegismaint_all_migrations_ci FROM aegismaint_issuer_ci_login' >/dev/null 2>&1 || true
+  psql -X -d postgres -c 'DROP ROLE IF EXISTS aegismaint_issuer_ci_login' >/dev/null 2>&1 || true
+}
+# The existing cleanup trap drops disposable databases; revoke membership before role deletion.
+psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -c 'GRANT CONNECT ON DATABASE aegismaint_all_migrations_ci TO aegismaint_issuer_ci_login'
+PGDATABASE="$DB" php tests/integration/f03_separate_login_role.php
+psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -c 'REVOKE CONNECT ON DATABASE aegismaint_all_migrations_ci FROM aegismaint_issuer_ci_login'
+psql -X -v ON_ERROR_STOP=1 -q -d postgres -c 'REVOKE aegismaint_session_issuer FROM aegismaint_issuer_ci_login'
+psql -X -v ON_ERROR_STOP=1 -q -d postgres -c 'DROP ROLE aegismaint_issuer_ci_login'
+printf 'PASS: F-03 dedicated PostgreSQL LOGIN role end-to-end database authentication\\n'
+
 # F-03 controlled-cutover rehearsal: transaction rolls back all privilege changes.
 for database in "$DB" "$DB_SECOND"; do
   psql -X -v ON_ERROR_STOP=1 -q -d "$database" <<'SQL'
