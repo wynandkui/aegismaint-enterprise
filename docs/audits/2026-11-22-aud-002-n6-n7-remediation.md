@@ -39,3 +39,15 @@ PR run 45026297914 (cb1fd86) showed PostgreSQL 17 full-chain **success** and VS-
 ## Legacy A11 fixture compatibility (2026-11-22)
 
 GitHub Actions PR run 45026434843 at ae9bfc8 recorded success for VS-01 and the two-database PostgreSQL migration chain, while lint-and-config failed at gate_a11_forensic_approval_writer_php.php: revoked-session expectation still caught RuntimeException rather than typed DomainException. The same outdated expectation was identified in gate_a11_forensic_claimer_php.php. Both synthetic fixture tests now catch DomainException while preserving exact rejection-message checks, transaction rollback assertions and fail-closed SQL boundaries (commits eff00170 and 6ca3d56). Final CI verification is pending. This is not independent audit closure.
+
+## Final green CI evidence and independent reviewer handover
+
+**Verified passing code revision:** `9b8d0365385968b2d3f494b4420977cf01dd23e9` (prior to this documentation-only commit).
+
+- PR-triggered Actions run: https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45026544093 — completed **success**, four of four jobs successful: `full-migration-chain-postgresql17`, `vs01-postgresql17`, `lint-and-config`, `gui01-full-https-postgresql17`.
+- Push-triggered Actions run: https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45026539920 — completed **success**.
+- N6 evidence: `tests/integration/run_full_migrations.sh` applies the PostgreSQL 17 migration chain to two disposable databases on one cluster, verifying the preexisting NOLOGIN role and least-privilege event-table grants. This is not a claim that each migration is idempotent within the same database.
+- N7 evidence: `src/Http/WorkOrderController.php`, `src/Http/AuthController.php`, `tests/integration/vs02_ui_security.php` plus VS-01/GUI-01 workflow results; SQLSTATE and typed-domain error handling without leaking SQL or exception details.
+- Reviewer checklist: independently inspect migration 0008 and two-database regression isolation/cleanup; verify cluster-global role attributes and per-database grants; examine N7 SQLSTATE-to-HTTP mapping, authentication/session denials, record scope, rollback and non-disclosure; inspect fixture changes to ensure no weakened assertions; record approval or actionable findings on PR #12. No self-approval is acceptable.
+
+**Disposition:** CI verification complete on code revision `9b8d036`; independent audit review and formal finding-register closure remain **pending**. PR #12 must remain unmerged until an authorized reviewer approves. This documentation update creates a new HEAD and therefore is not itself covered by the cited earlier HEAD CI run.
