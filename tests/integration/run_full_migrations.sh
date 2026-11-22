@@ -66,6 +66,24 @@ for database in "$DB" "$DB_SECOND"; do
     echo "FAIL: unexpected session issuance privilege change in $database; verify trusted issuer rollout" >&2
     exit 1
   fi
+  # Exercise the real restricted role, not only metadata: identity reassignment
+  # must fail before a row can be changed. No fixture or production data touched.
+  if psql -X -v ON_ERROR_STOP=1 -q -d "$database" -c "
+    BEGIN;
+    SET LOCAL ROLE aegismaint_auth_runtime;
+    UPDATE public.employee_sessions SET employee_id = employee_id WHERE false;
+    ROLLBACK;" >/dev/null 2>&1; then
+    echo "FAIL: F-03 restricted role could update employee_id in $database" >&2
+    exit 1
+  fi
+  if psql -X -v ON_ERROR_STOP=1 -q -d "$database" -c "
+    BEGIN;
+    SET LOCAL ROLE aegismaint_auth_runtime;
+    UPDATE public.employee_sessions SET expires_at = expires_at WHERE false;
+    ROLLBACK;" >/dev/null 2>&1; then
+    echo "FAIL: F-03 restricted role could extend session lifetime in $database" >&2
+    exit 1
+  fi
   guard_count=$(psql -X -At -d "$database" -c "
     SELECT count(*) FROM pg_trigger
     WHERE tgrelid = 'public.employee_sessions'::regclass
