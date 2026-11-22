@@ -2,7 +2,7 @@
 services:
   issuer-php:
     build:
-      context: .
+      context: ..
       dockerfile: issuer/Dockerfile
     environment:
       ISSUER_PG_DSN: ${ISSUER_PG_DSN:?dedicated issuer DSN required}
@@ -15,7 +15,7 @@ services:
   issuer-tls:
     image: nginx:1.27-alpine
     volumes:
-      - ./issuer/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ${ISSUER_TLS_DIR:?TLS certificates required}:/run/issuer-tls:ro
     depends_on: [issuer-php]
     networks: [issuer-internal]
