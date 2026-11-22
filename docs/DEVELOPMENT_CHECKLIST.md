@@ -81,3 +81,9 @@
 - [ ] Finance signoff on role conflict matrix, approval limits and accounting-period rules.
 - [ ] Database-enforced financial role verification, atomic approval decisions and concurrency acceptance.
 - [ ] A11 non-replayable authorization, independent WORM retention and key custody remain OPEN; no forensic export.
+
+## Finance transaction and A11 follow-up (2026-11-22)
+
+- [x] Finance same-PDO employee-session verification with SoD/limit rollback prototype; 4/4 mock tests PASS.
+- [ ] Replace caller-supplied finance roles, provenance, period, budgets and limits with trusted locked tenant-scoped database state; implement atomic audited writer.
+- [ ] A11 non-replayable approval protocol, authenticated positive PDO, concurrent revocation, independent WORM/key custody and signoff remain OPEN.
