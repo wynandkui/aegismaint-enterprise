@@ -5,66 +5,12 @@ declare(strict_types=1);
 foreach (['VerifiedIdentity','EmployeeSessionManager','FinancialDutyPolicy','FinancialApprovalLimitPolicy','FinancialAuthorizationTransaction'] as $class) {
     require_once __DIR__ . '/../../src/Security/' . $class . '.php';
 }
+use AegisMaint\Tests\Fixtures\FinanceMockPdo;
 use AegisMaint\Security\FinancialAuthorizationTransaction;
 
-final class FinanceMockPdo extends PDO
-{
-    public bool $active = false;
-    public bool $revoked = false;
-    public int $commits = 0;
-    public int $rollbacks = 0;
-    public function __construct()
-    {
-    }
-    public function beginTransaction(): bool
-    {
-        $this->active = true;
-        return true;
-    }
-    public function inTransaction(): bool
-    {
-        return $this->active;
-    }
-    public function commit(): bool
-    {
-        $this->active = false;
-        ++$this->commits;
-        return true;
-    }
-    public function rollBack(): bool
-    {
-        $this->active = false;
-        ++$this->rollbacks;
-        return true;
-    }
-    public function prepare(string $query, array $options = []): PDOStatement|false
-    {
-        if (!str_contains($query, 'UPDATE employee_sessions')) {
-            throw new RuntimeException('Unexpected SQL');
-        }
-        return new FinanceMockStatement($this);
-    }
-}
-final class FinanceMockStatement extends PDOStatement
-{
-    public function __construct(private FinanceMockPdo $db)
-    {
-    }
-    public function execute(?array $params = null): bool
-    {
-        if (!$this->db->active) {
-            throw new RuntimeException('Session verification outside transaction');
-        }
-        if (($params['hash'] ?? '') !== hash('sha256', str_repeat('a', 64))) {
-            throw new RuntimeException('Wrong token hash');
-        }
-        return true;
-    }
-    public function fetch(int $mode = PDO::FETCH_DEFAULT, int $cursorOrientation = PDO::FETCH_ORI_NEXT, int $cursorOffset = 0): mixed
-    {
-        return $this->db->revoked ? false : ['employee_id' => 2, 'csrf_hash' => hash('sha256', str_repeat('b', 64))];
-    }
-}
+require_once __DIR__ . '/fixtures/FinanceMockPdo.php';
+require_once __DIR__ . '/fixtures/FinanceMockStatement.php';
+
 $db = new FinanceMockPdo();
 $service = new FinancialAuthorizationTransaction($db);
 $run = static fn(array $prior = [], array $roles = ['purchasing_approver'], int $amount = 50000, string $csrf = '') =>

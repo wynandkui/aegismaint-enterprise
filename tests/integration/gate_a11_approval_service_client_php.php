@@ -3,64 +3,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../src/Security/ForensicApprovalServiceClient.php';
+use AegisMaint\Tests\Fixtures\ServiceMockPdo;
 use AegisMaint\Security\ForensicApprovalServiceClient;
 
-final class ServiceMockPdo extends PDO
-{
-    public bool $active = false;
-    public bool $fail = false;
-    public array $params = [];
-    public int $commits = 0;
-    public int $rollbacks = 0;
-    public function __construct()
-    {
-    }
-    public function beginTransaction(): bool
-    {
-        $this->active = true;
-        return true;
-    }
-    public function inTransaction(): bool
-    {
-        return $this->active;
-    }
-    public function commit(): bool
-    {
-        $this->active = false;
-        ++$this->commits;
-        return true;
-    }
-    public function rollBack(): bool
-    {
-        $this->active = false;
-        ++$this->rollbacks;
-        return true;
-    }
-    public function prepare(string $query, array $options = []): PDOStatement|false
-    {
-        if (!str_contains($query, 'a11_submit_approval_authenticated')) {
-            throw new RuntimeException('Wrong SQL');
-        }
-        return new ServiceMockStatement($this);
-    }
-}
-final class ServiceMockStatement extends PDOStatement
-{
-    public function __construct(private ServiceMockPdo $db)
-    {
-    }
-    public function execute(?array $params = null): bool
-    {
-        if (!$this->db->active) {
-            throw new RuntimeException('No transaction');
-        }
-        $this->db->params = $params ?? [];
-        if ($this->db->fail) {
-            throw new RuntimeException('Simulated revoked session');
-        }
-        return true;
-    }
-}
+require_once __DIR__ . '/fixtures/ServiceMockPdo.php';
+require_once __DIR__ . '/fixtures/ServiceMockStatement.php';
+
 $db = new ServiceMockPdo();
 $client = new ForensicApprovalServiceClient($db);
 foreach ([['CASE-SVC-PHP-01', 'security'], ['CASE-SVC-PHP-02', 'privacy']] as [$case, $duty]) {

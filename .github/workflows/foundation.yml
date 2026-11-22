@@ -17,11 +17,15 @@ jobs:
           tools: phpstan, phpcs
       - name: PHPStan static analysis (blocking)
         run: phpstan analyse src public --level=1 --no-progress --memory-limit=512M
-      - name: PSR-12 production PHP style (blocking errors)
-        run: phpcs --standard=PSR12 --extensions=php --warning-severity=0 src public
-      - name: PSR-12 test fixtures style (legacy baseline)
-        continue-on-error: true
-        run: phpcs --standard=PSR12 --extensions=php tests
+      - name: PSR-12 complete PHP tree (blocking)
+        run: phpcs --standard=PSR12 --extensions=php --warning-severity=0 src public tests
+      - name: Legacy fixture regression tests
+        run: |
+          php tests/integration/financial_authorization_transaction_php.php
+          php tests/integration/financial_database_writer_php.php
+          php tests/integration/gate_a11_approval_service_client_php.php
+          php tests/integration/gate_a11_forensic_approval_writer_php.php
+          php tests/integration/gate_a11_forensic_claimer_php.php
       - name: Enforce database naming convention
         run: python3 tools/check_db_naming.py
       - name: Validate Docker Compose
