@@ -21,6 +21,8 @@ mkdir -p "$tmp/conf"
 sed -e "s|/run/issuer-tls/server.crt|$tmp/server.crt|" \
     -e "s|/run/issuer-tls/server.key|$tmp/server.key|" \
     -e "s|/run/issuer-tls/clients-ca.crt|$tmp/ca.crt|" \
+    -e '/^[[:space:]]*include fastcgi_params;[[:space:]]*$/d' \
+    -e '/^[[:space:]]*fastcgi_param /d' \
     -e 's|fastcgi_pass issuer-php:9000;|return 204;|' \
     -e 's|listen 8443 ssl;|listen 127.0.0.1:18443 ssl;|' issuer/nginx.conf > "$tmp/conf/nginx.conf"
 nginx -t -c "$tmp/conf/nginx.conf"
