@@ -44,7 +44,7 @@ BEGIN
    WHERE wa.tenant_id=NEW.tenant_id AND wa.property_id=NEW.property_id
    AND wa.work_order_id=NEW.id AND wa.employee_id=v_actor AND wa.revoked_at IS NULL)
  INTO v_assigned;
- IF NOT CASE
+ IF NOT (CASE
   WHEN OLD.status='draft' AND NEW.status='submitted' THEN v_role IN ('supervisor','manager','tenant_admin')
   WHEN OLD.status='submitted' AND NEW.status IN ('approved','rejected') THEN v_role IN ('manager','tenant_admin')
   WHEN OLD.status='approved' AND NEW.status='assigned' THEN v_role IN ('supervisor','manager','tenant_admin')
@@ -55,7 +55,7 @@ BEGIN
   WHEN NEW.status='reopened' THEN v_role IN ('supervisor','manager','tenant_admin')
   WHEN OLD.status='reopened' AND NEW.status='assigned' THEN v_role IN ('supervisor','manager','tenant_admin')
   WHEN NEW.status='cancelled' THEN v_role IN ('supervisor','manager','tenant_admin')
-  ELSE false END THEN
+  ELSE false END) THEN
   RAISE EXCEPTION 'Transition role denied' USING ERRCODE='42501';
  END IF;
 
