@@ -29,3 +29,14 @@ Status: **INCOMPLETE — isolated development only**
 - Keep error messages plain-language and correlation-safe; see the fault-finding guide.
 
 This document is a release-blocker register, not a declaration of completion.
+
+## 2026-11-22 staging increment (not yet an accepted cutover)
+
+- Issuer core binds session creation to the password hash it verified, reducing credential-change races.
+- Migration 0027 grants the issuer role only the throttle columns and append-only security-event permissions it needs.
+- `IssuerAuthenticationService` uses a PostgreSQL transaction-scoped advisory lock per normalized login, with throttle checks and security events committed together.
+- `issuer/public/index.php`, `issuer/nginx.conf`, `issuer/Dockerfile`, and `issuer/compose.isolated.yml` stage an mTLS-only endpoint behind nginx and a private PHP-FPM container. No client-supplied HTTP header is trusted as proof of TLS identity.
+- `database/cutover/f03_revoke_runtime_issuance.sql` is an explicit **manual-only** guarded revocation; the migration chain does not apply it. Disposable migration tests rehearse the revocation inside a transaction and roll it back.
+- Distinct PostgreSQL LOGIN-role credentials, certificate provisioning, full live mTLS transport E2E, failure/race testing, and application login-route cutover remain unverified. The staged service is **not production ready**.
+- Do not expose issuer-php's FPM port; do not attach the issuer's database secrets to the normal application.
+- Status: **F-03 OPEN; NO PRODUCTION DEPLOYMENT**.
