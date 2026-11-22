@@ -21,3 +21,9 @@ Migration `database/migrations/0008_auth_security_events.sql` now checks `pg_cat
 - [ ] Independent audit review approves N6 and N7 and records evidence.
 
 **Status: remediation proposed, not verified closed.** Keep findings open/partial in `FINDINGS_REGISTER.md` until independent reviewer sign-off. Do not deploy or merge solely on the basis of this document.
+
+## CI triage and follow-up (2026-11-22)
+
+Run 45025852952 on commit 15c90be failed three jobs: VS-01 WorkOrderPolicy denial type mismatch in its parity test, PSR-12 formatting in VS-02, and GUI-01 anonymous session response. The full migration chain passed. Remediation commits: d0cdeef (VS-01 typed exception expectation), 3ef03d0 (PSR-12), cd6cae6 (AuthController handles DomainException for anonymous/CSRF paths). c0cd959 extends full-migration CI to apply the chain to a second disposable database on the same PostgreSQL cluster and check NOLOGIN and scoped event-table grants. These fixes require a fresh final-HEAD CI run; prior successful jobs are not evidence for the new commit.
+
+No independent review has occurred. No production database was modified.
