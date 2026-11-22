@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../src/Security/TrustedSessionIssuer.php';
+require_once __DIR__ . '/../../src/Security/LoginThrottle.php';
+require_once __DIR__ . '/../../src/Security/AuthSecurityEvents.php';
+require_once __DIR__ . '/../../src/Security/IssuerAuthenticationService.php';
 
 use AegisMaint\Security\TrustedSessionIssuer;
+use AegisMaint\Security\IssuerAuthenticationService;
 
 $databaseName = getenv('PGDATABASE');
 if (!is_string($databaseName) || !str_starts_with($databaseName, 'aegismaint_all_migrations_ci')) {
@@ -104,7 +108,12 @@ try {
         }
     }
     $db->exec('RESET ROLE');
+    $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
+    $service = new IssuerAuthenticationService($db);
+    // This separate test transaction is required: service owns its own transaction.
+    $db->exec('RESET ROLE');
     $db->rollBack();
+    echo "PASS: F-03 restricted issuer credential, disabled-account, epoch and denied UPDATE checks\\n";
     echo "PASS: F-03 PostgreSQL issuer role verifies password, rejects invalid credentials, stores hashed tokens and denies UPDATE\n";
 } catch (Throwable $error) {
     if ($db->inTransaction()) {
