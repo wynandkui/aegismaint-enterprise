@@ -19,6 +19,17 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'aegismaint_auth_runtime') THEN
     CREATE ROLE aegismaint_auth_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
   END IF;
+  -- Fail closed if a pre-existing cluster-global role has unsafe attributes.
+  -- Do not silently mutate a shared role used by other databases.
+  IF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_roles
+    WHERE rolname = 'aegismaint_auth_runtime'
+      AND (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole
+           OR rolreplication OR rolbypassrls)
+  ) THEN
+    RAISE EXCEPTION 'Unsafe attributes on aegismaint_auth_runtime role'
+      USING ERRCODE = '42501';
+  END IF;
 END
 $role$;
 GRANT USAGE ON SCHEMA public TO aegismaint_auth_runtime;
