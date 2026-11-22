@@ -36,6 +36,7 @@ try {
         !is_array($request)
         || !is_string($request['login'] ?? null)
         || !is_string($request['password'] ?? null)
+        || str_contains($request['login'], "\\0")
         || strlen($request['login']) > 128
         || strlen($request['password']) > 1024
     ) {
