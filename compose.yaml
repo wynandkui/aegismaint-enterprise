@@ -25,6 +25,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - ./public:/var/www/html/public:ro
+      - ./src:/var/www/html/src:ro
     depends_on:
       postgres:
         condition: service_healthy

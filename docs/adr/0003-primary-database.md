@@ -1,8 +1,8 @@
 # ADR-0003 — Primary database selection
 
-**Status:** Recommended for approval (not final signoff)
+**Status:** Approved by project owner for PostgreSQL-only application architecture on 2026-11-22; operational Phase 1/security/deployment acceptance still pending
 **Date:** 2026-11-21
-**Decision owner:** Project architecture; user approval pending
+**Decision owner:** Project owner — explicitly selected PostgreSQL-only on 2026-11-22
 
 ## Context
 Master Prompt V4 requires **one** authoritative ACID database, either PostgreSQL or MariaDB, supporting strict tenant isolation, concurrent preventive maintenance scheduling, inventory movements, finance approvals and reporting. The previous CMMS used the Node.js `mysql2` driver; that is experience, not a requirement for the new PHP system.
@@ -18,6 +18,10 @@ Master Prompt V4 requires **one** authoritative ACID database, either PostgreSQL
 | PHP driver | `pdo_pgsql` | `pdo_mysql` | Both supported |
 | Existing AegisMaint scaffold | Already declared | Requires replacing configuration | PostgreSQL has lower migration cost now |
 | Earlier CMMS familiarity | Less direct | Earlier project uses mysql2 | MariaDB familiarity advantage |
+
+## Owner decision — 2026-11-22
+
+PostgreSQL 17 is the **only AegisMaint application database engine** for operational records, identity, authorization, audit and reporting. MariaDB is removed from AegisMaint architectural scope; no MariaDB application mirror, analytics database or dual-write workflow is planned. Future reporting separation may use PostgreSQL schemas or PostgreSQL read replicas subject to an approved design. This is a technology selection, **not** a Phase 1, security, business-policy or production approval. Earlier dual-engine requirements are superseded for AegisMaint by this owner decision; unrelated projects remain untouched.
 
 ## Recommendation
 Use **PostgreSQL 17** as the single primary transactional database for the initial release. Its native partial indexes and row-level security offer useful additional defenses, while explicit application authorization and tenant-scoped keys remain mandatory. Do not add a MariaDB reporting mirror or a second transactional database without a new ADR.

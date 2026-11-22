@@ -34,3 +34,7 @@ Changes to core architecture require a new ADR, tests, and documented migration 
 6. A separate ADR or decision-log entry records the scope-release approval, named approvers, date, test/CI evidence, security/privacy review, deployment safeguards and rollback plan. The freeze remains in effect until that entry exists.
 
 **Evidence / current limits.** VS-01 isolated PostgreSQL 17 workflow, restricted-role and full-chain CI are documented in `docs/database/GATE_A12_WORK_ORDER_LIFECYCLE_DESIGN.md` and GitHub Actions `45013587424` (3/3 jobs passed). The controller test is in-process, not Apache/TLS end-to-end. A11 and Security Gate 11 remain **OPEN** per `docs/test-evidence/2026-11-22-a11-connection-boundary-and-gate-blockers.md`; the A11 approval credential redesign remains required. This decision records development sequencing only, not closure of any gate.
+
+## DB-001 — PostgreSQL-only AegisMaint database
+
+**Decision:** Approved by project owner, 2026-11-22. PostgreSQL 17 is the sole AegisMaint operational, audit, identity and reporting database engine; MariaDB is out of scope for this application. The previously discussed dual-database configuration is superseded. ADR-0003 records rationale and constraints. This does not approve production deployment or resolve outstanding security/business gate decisions.

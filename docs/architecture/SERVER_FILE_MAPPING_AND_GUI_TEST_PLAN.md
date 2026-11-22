@@ -13,7 +13,7 @@
 | `docker/php/Dockerfile` | n/a | image build | PHP-FPM 8.4 and PDO PostgreSQL extension |
 | `compose.yaml` | `apache` port `${APP_PORT:-8088}:80` | `app` private service | Compose orchestration; `postgres` internal PostgreSQL 17 with `postgres_data` volume |
 
-**Unresolved runtime blockers:** `src/` must be provided to PHP-FPM as a read-only image copy or mount before real API tests. The Compose port 8088 serves HTTP; the PHP auth and write controllers enforce trusted HTTPS. Provide a real trusted TLS endpoint and hostname allowlist before enabling auth or workflow writes. The Compose environment currently lacks the opt-in authenticated API variables, restricted database logins and audit-signing custody required by `public/index.php`. Do not turn on flags with production data. PostgreSQL-primary ADR remains provisional and conflicts with an earlier MariaDB-primary requirement. Docker/Apache config validation is not a real browser-to-database smoke test.
+**Unresolved runtime blockers:** `src/` must be provided to PHP-FPM as a read-only image copy or mount before real API tests. The Compose port 8088 serves HTTP; the PHP auth and write controllers enforce trusted HTTPS. Provide a real trusted TLS endpoint and hostname allowlist before enabling auth or workflow writes. The Compose environment currently lacks the opt-in authenticated API variables, restricted database logins and audit-signing custody required by `public/index.php`. Do not turn on flags with production data. PostgreSQL-only ADR-0003 was approved by the owner on 2026-11-22; MariaDB is out of scope for AegisMaint. Docker/Apache config validation is not a real browser-to-database smoke test.
 
 ## Existing UI and server routes
 

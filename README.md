@@ -6,7 +6,7 @@ A new enterprise CMMS/EAM and facilities platform benchmarked against the releva
 
 ## Architecture baseline
 - Apache HTTP Server 2.4 (mandatory), PHP 8.2+ primary backend
-- PostgreSQL primary transactional database (provisional ADR-001)
+- PostgreSQL 17 sole application database (owner-approved ADR-0003, 2026-11-22)
 - Bootstrap 5 UI; Node.js/Python optional specialist workers
 - Modular monolith, Docker Compose, GitHub Actions
 - Centralized RBAC + ABAC + PBAC, deny-by-default, tenant isolation
