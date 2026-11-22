@@ -62,7 +62,7 @@ CREATE TABLE pm_occurrences (
   CONSTRAINT ck_pm_occurrences_work_order_state CHECK (work_order_id IS NULL OR status IN ('issued', 'completed'))
 );
 CREATE INDEX ix_pm_occurrences_tenant_property_due ON pm_occurrences (tenant_id, property_id, due_on, status);
-CREATE UNIQUE INDEX ux_pm_occurrences_work_order ON pm_occurrences (tenant_id, property_id, work_order_id)
+CREATE UNIQUE INDEX ix_pm_occurrences_work_order_unique ON pm_occurrences (tenant_id, property_id, work_order_id)
   WHERE work_order_id IS NOT NULL;
 
 CREATE TRIGGER trg_pm_plans_audit_change AFTER INSERT OR UPDATE OR DELETE ON pm_plans
