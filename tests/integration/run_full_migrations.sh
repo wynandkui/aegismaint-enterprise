@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All 0001-0024 migrations on a separate disposable database.
+# All 0001-0025 migrations on a separate disposable database.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=aegismaint_all_migrations_ci
@@ -24,7 +24,7 @@ for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   echo "Applying $(basename "$migration")"
   psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$migration" >/dev/null
 done
-printf 'PASS: full migration chain 0001-0024 applied on disposable PostgreSQL database\n'
+printf 'PASS: full migration chain 0001-0025 applied on disposable PostgreSQL database\n'
 
 # AUD-002-N6: a cluster-global NOLOGIN role must not prevent an independent
 # second application's migrations on the same PostgreSQL 17 cluster.
@@ -45,3 +45,27 @@ for database in "$DB" "$DB_SECOND"; do
   fi
 done
 printf 'PASS: AUD-002-N6 two independent databases share one NOLOGIN least-privilege role\n'
+
+# F-03 phase 1: check effective grants, not merely information_schema metadata.
+for database in "$DB" "$DB_SECOND"; do
+  session_grants=$(psql -X -At -d "$database" -c "
+    SELECT has_table_privilege('aegismaint_auth_runtime','employee_sessions','UPDATE')::int || ':' ||
+           has_column_privilege('aegismaint_auth_runtime','employee_sessions','employee_id','UPDATE')::int || ':' ||
+           has_column_privilege('aegismaint_auth_runtime','employee_sessions','session_epoch','UPDATE')::int || ':' ||
+           has_column_privilege('aegismaint_auth_runtime','employee_sessions','last_seen_at','UPDATE')::int || ':' ||
+           has_column_privilege('aegismaint_auth_runtime','employee_sessions','token_hash','UPDATE')::int || ':' ||
+           has_column_privilege('aegismaint_auth_runtime','employee_sessions','revoked_at','UPDATE')::int")
+  if [[ "$session_grants" != '0:0:0:1:1:1' ]]; then
+    echo "FAIL: F-03 session update grants in $database: $session_grants" >&2
+    exit 1
+  fi
+  guard_count=$(psql -X -At -d "$database" -c "
+    SELECT count(*) FROM pg_trigger
+    WHERE tgrelid = 'public.employee_sessions'::regclass
+      AND tgname = 'trg_guard_employee_session_identity' AND NOT tgisinternal AND tgenabled = 'O'")
+  if [[ "$guard_count" != '1' ]]; then
+    echo "FAIL: F-03 session identity trigger missing in $database" >&2
+    exit 1
+  fi
+done
+printf 'PASS: F-03 phase 1 restricted session updates and identity trigger on both disposable databases\\n'
