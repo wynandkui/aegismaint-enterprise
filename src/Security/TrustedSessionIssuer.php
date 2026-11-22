@@ -49,11 +49,12 @@ final class TrustedSessionIssuer
         $insert = $this->database->prepare(
             "INSERT INTO employee_sessions (employee_id, token_hash, csrf_hash, expires_at, session_epoch)
              SELECT id, :token, :csrf, clock_timestamp() + (:lifetime * interval '1 second'), session_epoch
-             FROM employee_accounts WHERE id = :employee AND enabled = true
+             FROM employee_accounts WHERE id = :employee AND enabled = true AND password_hash = :verified_hash
              "
         );
         $insert->execute([
             'employee' => (int) $account['id'],
+            'verified_hash' => $account['password_hash'],
             'token' => hash('sha256', $token),
             'csrf' => hash('sha256', $csrf),
             'lifetime' => $this->lifetimeSeconds,
