@@ -93,15 +93,18 @@ final class WorkOrderController
             if ($state === '42501') {
                 return 403;
             }
-            if ($state === '23505' || $state === '23503') {
+            if ($state === '23505' || $state === '23503' || $state === '40001' || $state === '40P01') {
                 return 409;
             }
-            if (preg_match('/^22[0-9A-Z]{3}$/D', $state)) {
+            if ($state === '23502' || $state === '23514' || preg_match('/^22[0-9A-Z]{3}$/D', $state)) {
                 return 422;
             }
             return 500;
         }
-        return $error instanceof DomainException || $error instanceof JsonException ? 403 : 500;
+        if ($error instanceof JsonException) {
+            return 422;
+        }
+        return $error instanceof DomainException ? 403 : 500;
     }
 
     /** @param array<string,mixed> $data */
