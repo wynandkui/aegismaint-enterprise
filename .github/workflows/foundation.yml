@@ -15,8 +15,7 @@ jobs:
         with:
           php-version: '8.2'
           tools: phpstan, phpcs
-      - name: PHPStan static analysis (baseline audit)
-        continue-on-error: true
+      - name: PHPStan static analysis (blocking)
         run: phpstan analyse src public --level=1 --no-progress --memory-limit=512M
       - name: PSR-12 style audit (baseline audit)
         continue-on-error: true
