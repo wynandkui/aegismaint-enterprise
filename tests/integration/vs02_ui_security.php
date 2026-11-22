@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../src/Http/WorkOrderController.php';
+require_once __DIR__ . '/../../src/Domain/WorkOrderWorkflowService.php';
 
 use AegisMaint\Http\WorkOrderController;
 
@@ -25,3 +26,58 @@ foreach ($cases as $index => $case) {
     }
 }
 echo "PASS: VS-02 HTTPS, origin and content-type negative tests (5)\n";
+
+// AUD-002-N7: classify bad payload as 403 and unexpected application faults
+// as 500. This synthetic uninitialized workflow never accesses a database.
+$fakeWorkflow = (new ReflectionClass(\AegisMaint\Domain\WorkOrderWorkflowService::class))
+    ->newInstanceWithoutConstructor();
+$classifiedController = new WorkOrderController($fakeWorkflow);
+$validHeaders = [
+    'HTTPS' => 'on', 'HTTP_HOST' => 'cmms.example',
+    'HTTP_ORIGIN' => 'https://cmms.example', 'CONTENT_TYPE' => 'application/json',
+    'REQUEST_METHOD' => 'POST',
+];
+$logPath = tempnam(sys_get_temp_dir(), 'aegis_n7_');
+if ($logPath === false) {
+    throw new RuntimeException('Cannot allocate test log');
+}
+$originalLog = ini_get('error_log');
+$originalErrors = ini_get('log_errors');
+try {
+    ini_set('log_errors', '1');
+    ini_set('error_log', $logPath);
+    foreach (
+        [
+        ['body' => '{broken', 'status' => 403, 'error' => 'Work order operation denied',
+            'class' => 'JsonException'],
+        ['body' => '{}', 'status' => 403, 'error' => 'Work order operation denied',
+            'class' => 'DomainException'],
+        ['body' => '{"tenant_id":1,"property_id":1,"asset_id":1,"title":"Test"}',
+            'status' => 500, 'error' => 'Internal server error', 'class' => 'Error'],
+        ] as $case
+    ) {
+        http_response_code(200);
+        ob_start();
+        $classifiedController->dispatch('/api/work-requests', $validHeaders, [], $case['body']);
+        $result = json_decode((string) ob_get_clean(), true, 32, JSON_THROW_ON_ERROR);
+        if (http_response_code() !== $case['status'] || ($result['error'] ?? '') !== $case['error']) {
+            throw new RuntimeException('Incorrect controller error classification');
+        }
+        $log = (string) file_get_contents($logPath);
+        if (
+            !str_contains($log, 'exception=' . $case['class'])
+            || !str_contains($log, 'status=' . $case['status'])
+        ) {
+            throw new RuntimeException('Safe operational error class not logged');
+        }
+    }
+    $log = (string) file_get_contents($logPath);
+    if (str_contains($log, 'broken') || str_contains($log, 'asset_id') || str_contains($log, 'title')) {
+        throw new RuntimeException('Sensitive payload appeared in operational log');
+    }
+} finally {
+    ini_set('error_log', $originalLog === false ? '' : $originalLog);
+    ini_set('log_errors', $originalErrors === false ? '0' : $originalErrors);
+    unlink($logPath);
+}
+echo "PASS: VS-02 controller 403/500 classification and sanitized exception logging (3)\n";

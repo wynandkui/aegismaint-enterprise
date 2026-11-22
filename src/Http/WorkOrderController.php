@@ -6,6 +6,9 @@ namespace AegisMaint\Http;
 
 use AegisMaint\Domain\WorkOrderWorkflowService;
 use DomainException;
+use JsonException;
+use PDOException;
+use RuntimeException;
 use Throwable;
 
 /** HTTPS-only, fail-closed work-order write routes. */
@@ -70,9 +73,23 @@ final class WorkOrderController
             };
             http_response_code(200);
             echo json_encode(['data' => $result], JSON_THROW_ON_ERROR);
-        } catch (Throwable) {
-            http_response_code(403);
-            echo json_encode(['error' => 'Work order operation denied'], JSON_THROW_ON_ERROR);
+        } catch (Throwable $error) {
+            // Never log exception messages, SQL, request bodies, tokens or credentials.
+            // SQLSTATE 42501 and known session/scope failures are authorization denials;
+            // other SQL failures and programming faults are operational errors.
+            $denied = $error instanceof DomainException || $error instanceof JsonException
+                || ($error instanceof PDOException && (string) $error->getCode() === '42501')
+                || ($error instanceof RuntimeException && in_array($error->getMessage(), [
+                    'Invalid session', 'Invalid CSRF token', 'Work order authorization denied',
+                    'Request unavailable', 'Request already linked', 'Work order unavailable',
+                    'Stale work order transition',
+                ], true));
+            $status = $denied ? 403 : 500;
+            error_log('aegismaint.work_order_controller status=' . $status . ' exception=' . get_class($error));
+            http_response_code($status);
+            echo json_encode([
+                'error' => $denied ? 'Work order operation denied' : 'Internal server error',
+            ], JSON_THROW_ON_ERROR);
         }
     }
 
