@@ -16,4 +16,4 @@
 | 12 | Mobile, integrations, optional AI | API/mobile authorization and resilience |
 | 13 | Performance, security, backup/restore, UAT, pilot | Controlled production approval |
 
-**Current:** Phase 1 foundation only. No domain acceptance gates passed.
+**Current (2026-11-22):** Foundation schema, security components and limited synthetic A01–A10 gate evidence exist; these are not production approvals. UI-01 static browser workspace implemented with HTTPS-only authentication client, but business APIs and live browser acceptance are pending. Domain A11 and Security Gate 11 remain OPEN; A12 is design/guard stage. See `docs/DEVELOPMENT_CHECKLIST.md` for verified progress and next steps.

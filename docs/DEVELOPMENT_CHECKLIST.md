@@ -12,6 +12,14 @@
 - [~] PHP 8.2+ domain/security components and test harnesses; full web application, CI/CD, OpenAPI and deployment acceptance not established
 - [ ] Signed architecture baseline and formal Gate A11 runtime-role/key-custody decisions
 
+## User interface (parallel development)
+
+- [x] UI-01 responsive browser workspace: overview, assets, work orders, preventive maintenance, security/access
+- [x] Existing HTTPS-only login/session/logout integration in client; no fake business data and no browser token storage
+- [ ] Browser smoke test and real HTTPS employee login/logout acceptance
+- [ ] Tenant/property/record-scoped read-only asset and work-order APIs; no UI-only authorization
+- [ ] Authorized create/assign/transition work-order flows, audit and accessibility testing
+
 ## Security and audit foundation
 
 - [x] Development identity, sessions, tenant membership, property authorization and RBAC/record-scope tests (limited synthetic evidence)
