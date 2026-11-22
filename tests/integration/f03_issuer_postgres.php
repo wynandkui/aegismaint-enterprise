@@ -70,6 +70,55 @@ try {
     ) {
         throw new LogicException('Issuer did not persist hashed secrets and account epoch');
     }
+    // F-03 rotation proof: exercise an actual row under the restricted runtime role.
+    $replacementToken = hash('sha256', 'f03-new-synthetic-token');
+    $replacementCsrf = hash('sha256', 'f03-new-synthetic-csrf');
+    $oldTokenHash = hash('sha256', $tokens['token']);
+    $oldCsrfHash = hash('sha256', $tokens['csrf']);
+    $rotate = $db->prepare(
+        'SELECT public.fn_rotate_employee_session(:old_token, :old_csrf, :new_token, :new_csrf, 900)'
+    );
+    $db->exec('SET LOCAL ROLE aegismaint_auth_runtime');
+    $rotate->execute([
+        'old_token' => $oldTokenHash,
+        'old_csrf' => hash('sha256', 'wrong-csrf'),
+        'new_token' => $replacementToken,
+        'new_csrf' => $replacementCsrf,
+    ]);
+    if (!in_array($rotate->fetchColumn(), [false, 'f', '0', 0], true)) {
+        throw new LogicException('Rotation accepted incorrect CSRF proof');
+    }
+    $rotate->execute([
+        'old_token' => $oldTokenHash,
+        'old_csrf' => $oldCsrfHash,
+        'new_token' => $replacementToken,
+        'new_csrf' => $replacementCsrf,
+    ]);
+    if (!in_array($rotate->fetchColumn(), [true, 't', '1', 1], true)) {
+        throw new LogicException('Valid credential proof failed to rotate session');
+    }
+    $rotate->execute([
+        'old_token' => $oldTokenHash,
+        'old_csrf' => $oldCsrfHash,
+        'new_token' => hash('sha256', 'f03-replay-token'),
+        'new_csrf' => hash('sha256', 'f03-replay-csrf'),
+    ]);
+    if (!in_array($rotate->fetchColumn(), [false, 'f', '0', 0], true)) {
+        throw new LogicException('Replayed old credentials rotated session');
+    }
+    $db->exec('RESET ROLE');
+    $checkRotation = $db->prepare(
+        'SELECT token_hash, csrf_hash FROM employee_sessions WHERE employee_id = :id'
+    );
+    $checkRotation->execute(['id' => $id]);
+    $rotated = $checkRotation->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($rotated)
+        || !hash_equals($rotated['token_hash'], $replacementToken)
+        || !hash_equals($rotated['csrf_hash'], $replacementCsrf)) {
+        throw new LogicException('Rotation did not persist replacement credential hashes');
+    }
+    echo "PASS: F-03 restricted-role valid rotation, invalid CSRF and replay rejection\\n";
+
     // A disabled synthetic employee must never receive a session.
     $db->exec("SET LOCAL session_replication_role = 'replica'");
     $db->prepare('UPDATE employee_accounts SET enabled = false WHERE id = :id')->execute(['id' => $id]);
