@@ -23,9 +23,11 @@ final class ForensicReleaseClaimer
         if (!preg_match('/^[A-Za-z0-9_-]{8,80}$/D', $caseId)) {
             throw new DomainException('Invalid forensic case');
         }
-        $identity = $this->sessions->verify($sessionToken, $csrfToken);
         $this->database->beginTransaction();
         try {
+            // Session verification updates and locks its row until this transaction ends.
+            // Keep revocation and release claim in one transactional boundary.
+            $identity = $this->sessions->verify($sessionToken, $csrfToken);
             $statement = $this->database->prepare(
                 'SELECT tenant_id,from_id,through_id FROM public.a11_claim_forensic_release(:case_id,:executor)'
             );

@@ -32,6 +32,7 @@ final class SyntheticA11Statement extends PDOStatement
     public function execute(?array $params = null): bool
     {
         $this->params = $params ?? [];
+        if (!$this->db->inTransaction()) throw new RuntimeException('Session verification or claim executed outside transaction');
         $this->db->calls[] = ['sql' => $this->sql, 'params' => $this->params];
         return true;
     }

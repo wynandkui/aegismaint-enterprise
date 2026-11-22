@@ -16,7 +16,8 @@
 
 - [x] UI-01 responsive browser workspace: overview, assets, work orders, preventive maintenance, security/access
 - [x] Existing HTTPS-only login/session/logout integration in client; no fake business data and no browser token storage
-- [ ] Browser smoke test and real HTTPS employee login/logout acceptance
+- [x] UI-02 headless Chrome browser smoke (4/4 checks); HTTP credentials fail closed
+- [ ] Real HTTPS employee login/logout acceptance and cross-role browser testing
 - [ ] Tenant/property/record-scoped read-only asset and work-order APIs; no UI-only authorization
 - [ ] Authorized create/assign/transition work-order flows, audit and accessibility testing
 
@@ -30,7 +31,7 @@
 - [x] Isolated private request, approval and forensic-duty grant tables; no enabled approvers by default
 - [x] Live employee/tenant/forensic-duty predicates and rollback-only SQL tests
 - [x] Single-use `a11_claim_forensic_release` transaction prototype; 1 successful claim, 4 expected denials in isolated SQL
-- [x] Session-bound PHP claim orchestration; 3/3 mock-PDO tests
+- [x] Session-bound PHP claim orchestration; 3/3 mock-PDO tests, verification and claim in same transaction
 - [ ] Live restricted-login PHP/PDO end-to-end claim test without exposing database ports
 - [ ] Database-authenticated executor identity (no caller-supplied actor spoofing), verified approval writes and append-only decision audit
 - [ ] Scoped, authorized, single-use export operation and rollback/retry semantics; production export stays disabled
