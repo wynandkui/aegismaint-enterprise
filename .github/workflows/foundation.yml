@@ -27,6 +27,8 @@ jobs:
           php tests/integration/gate_a11_forensic_claimer_php.php
           php tests/integration/f03_trusted_issuer_client.php
           php tests/integration/f03_trusted_session_issuer.php
+      - name: DB-01D preventive-maintenance recurrence tests
+        run: php tests/integration/db01d_pm_schedule.php
       - name: Enforce database naming convention
         run: python3 tools/check_db_naming.py
       - name: Validate Docker Compose
@@ -111,7 +113,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pdo_pgsql, pgsql
-      - name: Apply all 0001-0027 migrations in isolated PostgreSQL 17
+      - name: Apply all numbered migrations in isolated PostgreSQL 17
         run: bash tests/integration/run_full_migrations.sh
 
   f03-mtls-transport:
