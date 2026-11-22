@@ -23,11 +23,15 @@ $login = 'f03.synthetic@example.invalid';
 $password = 'synthetic-test-password-only';
 $db->beginTransaction();
 try {
+    // Disposable superuser fixture only: avoid forging a production audit signature.
+    // Restore normal triggers before executing any issuer SQL under the restricted role.
+    $db->exec("SET LOCAL session_replication_role = 'replica'");
     $stmt = $db->prepare(
         'INSERT INTO employee_accounts (login_name, password_hash) VALUES (:login, :hash) RETURNING id'
     );
     $stmt->execute(['login' => $login, 'hash' => password_hash($password, PASSWORD_DEFAULT)]);
     $id = (int) $stmt->fetchColumn();
+    $db->exec("SET LOCAL session_replication_role = 'origin'");
     $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
     $issuer = new TrustedSessionIssuer($db);
     foreach ([$password . '-incorrect', ''] as $invalid) {
