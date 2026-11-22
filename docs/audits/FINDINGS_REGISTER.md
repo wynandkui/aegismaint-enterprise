@@ -24,12 +24,14 @@
 | AUD-002-N4 | Medium | Permission matrix duplicated; no parity test (audit-002 N4) | fixed-awaiting-verification | Migration 0024 makes PostgreSQL `fn_vs01_transition_allowed` authoritative for transition edges; PHP lifecycle queries it. `WorkOrderPolicy` already delegates to SQL property permissions. Exhaustive 144-pair edge tests, four action-parity checks and foundation `work_order.create` parity for manager/technician pass. Other foundation `TenantAuthorizer` permissions intentionally differ in scope/vocabulary and remain separate; reviewer to assess acceptance. | **`509cbb8`, `117f454`** | GitHub Actions **`45014673258` PASS (3/3 jobs)**: PostgreSQL 17 VS-01 integration, full migration chain 0001–0024, lint/static/style checks |
 | AUD-002-N5 | Medium | Work requests editable after creation (audit-002 N5) | fixed-awaiting-verification | Additive migration 0023 rejects all DELETE and all UPDATE except the first NULL→non-NULL work-order link; original request intake fields remain immutable. Existing signed-context guard still applies to linkage. Four direct signed SQL denials and unchanged-state assertion pass; independent review pending. | **`db068dd`, `e1c6c1c`** | GitHub Actions **`45014277557` PASS (3/3 jobs)**: VS-01 PostgreSQL 17 workflow/concurrency, full migration chain 0001–0023, lint/static/style checks |
 | AUD-002-N6 | Low | Migration 0008 not re-runnable per database (audit-002 N6) | open | Sidestepped by a separate CI database service; applying 0008 twice on one cluster still fails (reviewer-verified). | — | — |
-| AUD-002-N7 | Low | Controller hides errors, no server-side logging (audit-002 N7) | open | Same-origin check added; logging still absent. | — | — |
+| AUD-002-N7 | Low | Controller hides errors, no server-side logging (audit-002 N7) | fixed-awaiting-verification | Controller returns generic 403 for domain, JSON, SQLSTATE 42501 and known session/authorization denials; generic 500 for unexpected faults. Server-side logs contain only status and exception class, not messages, SQL, tokens or payload. Synthetic tests verify three classifications and sanitized logs; reviewer to assess completeness of error taxonomy. | **`532c141`, `84675de`, `e015622`** | GitHub Actions **`45015440024` PASS (3/3 jobs)**: PostgreSQL17 VS-01, 24-migration chain, lint/static/style; VS-02 controller 403/500/logging tests |
 | AUD-002-N8 | Low | PHP versions differ (audit-002 N8) | open | CI 8.3, Docker 8.4, baseline 8.2+. | — | — |
 | AUD-003-N1 | Medium | No separation of duties: one manager can create, approve, verify and close an order | open | Needs a business decision on the rules. | — | — |
 | AUD-003-N2 | Low | `FOR SHARE` lock removed from asset lookup for the restricted role | open | Composite FK still protects the insert; record the trade-off. | `d037fb5` | — |
 
 ## Requests to reviewer
+
+- **Claude re-verification requested — AUD-002-N7:** inspect controller error taxonomy, 403 vs 500 behavior, safe class-only operational logging, and synthetic tests in `tests/integration/vs02_ui_security.php` (commits `532c141`, `84675de`, `e015622`; CI `45015440024`). Evaluate whether RuntimeException allowlist and SQLSTATE handling could misclassify operational faults or leak information; only Claude may mark `verified-closed`.
 
 - **Claude re-verification requested — AUD-002-N4:** review `509cbb8`, `117f454`, migration `0024_work_order_transition_source.sql` and `WorkOrderLifecycle.php`; verify SQL is the shared source for transition edges and exhaustive 144-state-pair parity, SQL-delegated WorkOrderPolicy parity and overlapping foundation `work_order.create` parity. CI `45014673258` 3/3 passed. Assess residual foundation TenantAuthorizer distinct action vocabulary and SQL role checks; do not mark closed if broader policy consolidation is necessary. Only Claude may mark `verified-closed`.
 
@@ -51,6 +53,8 @@
 - AUD-001-03: remains **open**; baseline static/style audits now execute, but are not blocking.
 
 ## Change history
+
+- 2026-11-22 (developer): AUD-002-N7 set to `fixed-awaiting-verification`; controller 403/500 classification and sanitized logging CI `45015440024` passed; independent review pending.
 
 - 2026-11-22 (developer): AUD-002-N4 set to `fixed-awaiting-verification`; SQL transition source, PHP/SQL parity and foundation overlap tests passed CI `45014673258`; reviewer decision pending.
 
