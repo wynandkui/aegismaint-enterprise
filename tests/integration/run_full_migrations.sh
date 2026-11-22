@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All 0001-0027 migrations on a separate disposable database.
+# All numbered migrations on a separate disposable database.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=aegismaint_all_migrations_ci
@@ -26,7 +26,7 @@ for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   echo "Applying $(basename "$migration")"
   psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$migration" >/dev/null
 done
-printf 'PASS: full migration chain 0001-0027 applied on disposable PostgreSQL database\n'
+printf 'PASS: full migration chain applied on disposable PostgreSQL database\n'
 
 # AUD-002-N6: a cluster-global NOLOGIN role must not prevent an independent
 # second application's migrations on the same PostgreSQL 17 cluster.
@@ -57,8 +57,14 @@ for database in "$DB" "$DB_SECOND"; do
            has_column_privilege('aegismaint_auth_runtime','employee_sessions','last_seen_at','UPDATE')::int || ':' ||
            has_column_privilege('aegismaint_auth_runtime','employee_sessions','token_hash','UPDATE')::int || ':' ||
            has_column_privilege('aegismaint_auth_runtime','employee_sessions','revoked_at','UPDATE')::int")
-  if [[ "$session_grants" != '0:0:0:1:1:1' ]]; then
+  if [[ "$session_grants" != '0:0:0:1:0:1' ]]; then
     echo "FAIL: F-03 session update grants in $database: $session_grants" >&2
+    exit 1
+  fi
+  csrf_grant=$(psql -X -At -d "$database" -c "
+    SELECT has_column_privilege('aegismaint_auth_runtime','employee_sessions','csrf_hash','UPDATE')::int")
+  if [[ "$csrf_grant" != '0' ]]; then
+    echo "FAIL: runtime can update CSRF credential hash in $database" >&2
     exit 1
   fi
   # F-03 must not be reported as closed while direct INSERT remains.
