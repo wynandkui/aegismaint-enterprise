@@ -24,14 +24,6 @@ $insert = $db->prepare(
 );
 $insert->execute(['synthetic@example.invalid', $hash]);
 
-// This harness exercises credential verification and token creation with a
-// synthetic database. PostgreSQL-specific SQL is adapted only in the fixture.
-final class IssuerFixtureStatement extends PDOStatement
-{
-    protected function __construct()
-    {
-    }
-}
 $issuer = new TrustedSessionIssuer($db);
 foreach ([
     ['', 'synthetic-password-only'],
