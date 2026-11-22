@@ -82,14 +82,7 @@ final class EmployeeSessionManager
         }
         $replacement = ['token' => bin2hex(random_bytes(32)), 'csrf' => bin2hex(random_bytes(32))];
         $statement = $this->database->prepare(
-            "UPDATE employee_sessions s SET token_hash = :new_token, csrf_hash = :new_csrf,
-                last_seen_at = clock_timestamp()
-             FROM employee_accounts a
-             WHERE s.token_hash = :old_token AND a.id = s.employee_id
-             AND a.enabled = true AND a.session_epoch = s.session_epoch
-             AND s.revoked_at IS NULL AND s.expires_at > clock_timestamp()
-             AND s.last_seen_at > clock_timestamp() - (:idle * interval '1 second')
-             AND s.csrf_hash = :old_csrf RETURNING s.employee_id"
+            'SELECT public.rotate_employee_session(:old_token, :old_csrf, :new_token, :new_csrf, :idle)'
         );
         $statement->execute([
             'new_token' => hash('sha256', $replacement['token']),
@@ -98,7 +91,7 @@ final class EmployeeSessionManager
             'old_csrf' => hash('sha256', $csrf),
             'idle' => $this->idleSeconds,
         ]);
-        if ($statement->rowCount() !== 1) {
+        if ($statement->fetchColumn() !== true) {
             throw new InvalidSessionException('Invalid session');
         }
         return $replacement;
