@@ -8,6 +8,9 @@ use PDO;
 use DomainException;
 use RuntimeException;
 
+// Legacy integration harnesses load this class directly without Composer autoloading.
+require_once __DIR__ . '/InvalidSessionException.php';
+
 /** Server-side opaque sessions, absolute/idle expiry, atomic rotation and epoch invalidation. */
 final class EmployeeSessionManager
 {
