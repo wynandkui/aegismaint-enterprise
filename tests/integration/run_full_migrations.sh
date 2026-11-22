@@ -114,3 +114,6 @@ printf 'PASS: F-03 phase 1 restricted session updates and identity trigger on bo
 
 # This is intentionally not an F-03 closure assertion: direct INSERT still exists.
 printf 'OPEN: F-03 issuer role staged; trusted service and runtime INSERT revocation still required\\n'
+
+# F-03 issuer: synthetic account and session rolled back in disposable database.
+PGDATABASE="$DB" php tests/integration/f03_issuer_postgres.php
