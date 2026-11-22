@@ -33,6 +33,15 @@ jobs:
         env:
           DB_PASSWORD: ci_synthetic_password_only
         run: docker compose config --quiet
+      - name: Validate isolated F-03 issuer Compose overlay
+        env:
+          ISSUER_PG_DSN: pgsql:host=issuer-postgres;dbname=aegismaint_synthetic
+          ISSUER_PG_USER: synthetic_issuer
+          ISSUER_PG_PASSWORD: ci_synthetic_only
+          ISSUER_TLS_DIR: /tmp/f03-synthetic-tls
+        run: |
+          docker compose -f issuer/compose.isolated.yml config --quiet
+          docker compose -f issuer/compose.isolated.yml config --format json | python3 -c 'import json,sys; d=json.load(sys.stdin); s=d["services"]; assert set(s["issuer-php"]["networks"])=={"issuer-internal","issuer-db"}; assert set(s["issuer-tls"]["networks"])=={"issuer-internal"}; assert not s["issuer-php"].get("ports"); assert d["networks"]["issuer-internal"]["internal"] and d["networks"]["issuer-db"]["internal"]; print("PASS: issuer TLS and PHP-FPM network isolation")'
       - name: Validate Apache config in image
         run: |
           docker build -f docker/apache/Dockerfile -t aegismaint-apache:test .
