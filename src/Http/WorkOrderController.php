@@ -18,6 +18,21 @@ final class WorkOrderController
     /** @param array<string,mixed> $server @param array<string,string> $cookies */
     public function dispatch(string $path, array $server, array $cookies, string $body): void
     {
+        // Same-origin defense: cookies are not sufficient to authorize writes.
+        $host = strtolower((string) ($server['HTTP_HOST'] ?? ''));
+        $origin = (string) ($server['HTTP_ORIGIN'] ?? '');
+        $contentType = strtolower(trim(explode(';', (string) ($server['CONTENT_TYPE'] ?? ''))[0]));
+        $originParts = parse_url($origin);
+        $originHost = is_array($originParts) ? strtolower((string) ($originParts['host'] ?? '')) : '';
+        $originPort = is_array($originParts) && isset($originParts['port']) ? ':' . $originParts['port'] : '';
+        if (($server['HTTPS'] ?? '') !== 'on' || !is_array($originParts)
+            || ($originParts['scheme'] ?? '') !== 'https'
+            || $originHost . $originPort !== $host
+            || $contentType !== 'application/json') {
+            http_response_code(403);
+            echo json_encode(['error' => 'Request denied'], JSON_THROW_ON_ERROR);
+            return;
+        }
         if (($server['REQUEST_METHOD'] ?? '') !== 'POST') {
             http_response_code(405);
             echo json_encode(['error' => 'Method denied'], JSON_THROW_ON_ERROR);

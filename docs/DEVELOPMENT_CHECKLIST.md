@@ -124,3 +124,7 @@
 ## VS-01 asset-to-work-order vertical slice (2026-11-22)
 - [x] Provisional A12 matrix, signed work requests, work orders, assignments and status history passed isolated PostgreSQL 17 acceptance (run 45003294592).
 - [x] CI PostgreSQL 17 workflow, cross-tenant denial and two-transition one-winner acceptance passed (run 45003294592); business signoff, restricted runtime roles and production deployment remain OPEN.
+
+## VS-02 controlled operational UI (2026-11-22)
+- [ ] Four guarded operational forms, same-origin CSRF and HTTPS denial, and Node/PHP UI contract acceptance.
+- [ ] Keep production writes opt-in and Security Gate 11 / A12 business signoff OPEN.

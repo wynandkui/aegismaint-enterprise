@@ -50,3 +50,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: VS-01 consolidated integration and lint
         run: bash tests/integration/run_vs01.sh
+      - name: VS-02 UI contract and controller security tests
+        run: |
+          node --check public/app.js
+          node tests/integration/vs02_ui_contract.mjs
+          php tests/integration/vs02_ui_security.php
