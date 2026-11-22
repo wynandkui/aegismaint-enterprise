@@ -142,6 +142,50 @@ assertVs(
     'invalid direct SQL transition preserved submitted status'
 );
 
+// AUD-002-N5: even valid signed transactions cannot mutate intake or delete requests.
+// Work-order creation above proves the permitted one-time NULL -> order link.
+foreach (
+    [
+    ['sql' => "UPDATE work_requests SET title='Tampered' WHERE id={$request}",
+        'label' => 'signed request title tampering denied'],
+    ['sql' => "UPDATE work_requests SET work_order_id=NULL WHERE id={$request}",
+        'label' => 'signed request unlink denied'],
+    ['sql' => "UPDATE work_requests SET work_order_id={$race} WHERE id={$request}",
+        'label' => 'signed request relink denied'],
+    ['sql' => "DELETE FROM work_requests WHERE id={$request}",
+        'label' => 'signed request deletion denied'],
+    ] as $case
+) {
+    $db->beginTransaction();
+    try {
+        $tx = (string) $db->query('SELECT txid_current()')->fetchColumn();
+        $signed = (new AuditContextSigner($secret, 'vs01_key'))->sign(
+            'employee:1',
+            1,
+            'vs01_request_immutability_001',
+            $tx
+        );
+        foreach (
+            ['actor_ref' => $signed['actor'], 'tenant_id' => $signed['tenant'],
+            'request_id' => $signed['request'], 'key_name' => $signed['key'],
+            'signature' => $signed['signature']] as $setting => $value
+        ) {
+            $config = $db->prepare('SELECT set_config(:name,:value,true)');
+            $config->execute(['name' => 'aegismaint.' . $setting, 'value' => $value]);
+        }
+        deniedSql42501(fn () => $db->exec($case['sql']), $case['label']);
+    } finally {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+    }
+}
+assertVs(
+    $db->query("SELECT title FROM work_requests WHERE id={$request}")->fetchColumn() === 'Repair pump'
+    && (int) $db->query("SELECT work_order_id FROM work_requests WHERE id={$request}")->fetchColumn() === $order,
+    'request intake and original order link preserved after tamper attempts'
+);
+
 // Real controller + real synthetic employee sessions + PostgreSQL role guard.
 // Use a separate order so the concurrency race fixture stays submitted.
 $httpRequest = $workflow->request($token, $csrf, 1, 1, 1, 'HTTP acceptance request', 'vs01_http_request_001');
