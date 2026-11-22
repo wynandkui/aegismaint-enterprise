@@ -190,3 +190,10 @@ Phase 2 may be prototyped, but Phase 1 cannot be marked passed until the unresol
 - Added real HTTPS headless Chrome safe-default smoke (4/4 locally; synthetic session-denial handler, not real DB acceptance) to CI.
 - Isolated Docker Apache/PHP/PostgreSQL stack started successfully; `/health` and `/app.html` returned HTTP 200, PDO PostgreSQL extension loaded. Removed isolated test stack and volume.
 - GUI-01 remains **PARTIAL** until real HTTPS authentication, scoped PostgreSQL read/write workflow and cross-role browser negative tests pass.
+
+## 2026-11-22 — GUI-01 real browser-to-database integration
+
+- Added disposable trusted-localhost TLS Chrome → Apache → PHP-FPM → PostgreSQL 17 end-to-end test, 29 browser assertions plus closed/7-event database verification (local PASS).
+- Verified real GUI form login, work request, work order, state transitions and technician assignment; negative tests cover tenant, role, CSRF and invalid transitions.
+- Added Apache SSL module support for the isolated test overlay and a separate CI job; normal production write defaults unchanged.
+- Synthetic test database/credentials/certificate isolated and automatically destroyed; no production pilot signoff implied.

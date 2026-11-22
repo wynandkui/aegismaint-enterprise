@@ -156,3 +156,11 @@ Current mapping and test sequence: `docs/architecture/SERVER_FILE_MAPPING_AND_GU
 - [x] Disposable Apache/PHP-FPM/PostgreSQL Docker startup; HTTP `/health` and `/app.html` returned 200; synthetic stack cleaned up.
 - [x] Headless Chrome real TLS UI safe-default smoke 4/4 PASS with simulated unauthenticated response; CI integrated.
 - [ ] GUI-01 **real HTTPS browser-to-database** authenticated login, restricted DB roles, scoped reads/writes, cross-role denial and audit verification — **PARTIAL, not accepted**.
+
+## GUI-01 real browser/database milestone — 2026-11-22
+
+- [x] Trusted **temporary** localhost TLS and Chrome certificate trust in isolated NSS profile; no insecure certificate override.
+- [x] Separate least-privilege PostgreSQL auth/workflow logins, disposable three-role fixtures, 24 migrations.
+- [x] Real Chrome GUI login/request/order/transition/assignment forms; browser API manager/technician/other-tenant positive and negative tests (29 assertions).
+- [x] PostgreSQL final closed status and seven audit-history transitions; test containers and volume removed.
+- [ ] Independent audit verification, externally trusted deployment TLS, accessibility, operational signoffs and controlled hospitality pilot (separate from GUI-01 engineering acceptance).

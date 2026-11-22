@@ -29,7 +29,7 @@
 4. Repeat negative flows as manager, technician and cross-property employee; verify both UI state and HTTP 403/500 behavior. Include keyboard, mobile viewport and accessibility checks.
 5. Record results once in CI/evidence; do not promote to pilot until owner approves A12 policy, architecture/DB ADR, security and operations exit gates. A11/finance freeze remains in force.
 
-**GUI testing readiness:** static UI contract and controller-level tests already exist; real HTTPS multi-role browser acceptance has **not** passed. Start the next isolated GUI acceptance increment after runtime mapping/TLS/configuration blockers are resolved. Do not claim production or pilot approval.
+**GUI testing readiness:** real isolated HTTPS Chrome multi-role browser-to-PostgreSQL acceptance passed locally on 2026-11-22; production deployment, independent review and business pilot acceptance remain open. Start the next isolated GUI acceptance increment after runtime mapping/TLS/configuration blockers are resolved. Do not claim production or pilot approval.
 
 ## GUI-01 initial executed evidence (2026-11-22)
 
@@ -43,3 +43,13 @@
 - `GET http://127.0.0.1:18088/health` returned **HTTP 200**, `production_ready:false`; `HEAD /app.html` returned **HTTP 200**; PHP container reported `PDO_PGSQL_OK`. This validates Apache → PHP-FPM for health, static assets, PostgreSQL driver installation and container startup; it **does not prove** database-backed authentication or workflow.
 - Disposable containers and test volume removed with `docker compose -p aegismaint_gui01 down -v`. No production or existing application database was modified.
 - Real TLS Chrome test is a separate synthetic HTTPS static/session-denial harness; **neither test is a real authenticated HTTPS browser-to-PostgreSQL acceptance**. That gate remains **PARTIAL** pending trusted TLS and restricted DB credentials/fixtures.
+
+## GUI-01 real authenticated HTTPS browser-to-PostgreSQL acceptance — 2026-11-22
+
+**Local result: PASS (29 browser assertions plus database verification).** Automated reproducible runner: `python3 tests/gui/full_https_postgresql_acceptance.py`; CI job `gui01-full-https-postgresql17` added to `.github/workflows/foundation.yml` (CI result to be recorded after first run).
+
+- Temporary localhost HTTPS certificate trusted in an **isolated Chrome NSS profile**, without changing system-wide trust. No certificate verification bypass. Apache TLS terminates HTTPS directly; PHP-FPM receives server-derived `HTTPS=on`. No public ingress required.
+- Dedicated randomly named Compose project with PostgreSQL 17 and all 24 migrations; three synthetic employees (manager, technician, other tenant), synthetic properties/assets, and randomly generated passwords and signing secret. Distinct non-superuser PostgreSQL auth and workflow logins; auth role inherits the existing restricted auth group. Secrets and temporary browser test page are **not committed**.
+- Real Chrome browser loads the actual GUI and submits its **login, request, work-order, transition and assignment forms** to the PHP router. Browser also exercises secure-cookie session, full manager/technician lifecycle, invalid edge, CSRF denial, cross-tenant denial, technician unauthorized cancel/verify, other-tenant denial and logout/session revocation.
+- PostgreSQL directly confirms final work order `closed` and **seven signed status-history transitions**. Test exits nonzero on any failed assertion. Docker containers, network and PostgreSQL volume are removed even on failure.
+- Scope: **GUI-01 isolated engineering acceptance passed locally**, not production, external TLS, security signoff, full accessibility, or hospitality pilot approval. CI and independent audit review remain separate gates. The temporary test-only TLS Compose override does **not** enable workflow writes in normal `compose.yaml`.
