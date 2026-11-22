@@ -77,12 +77,12 @@ WHERE NOT EXISTS (
 )
  AND n.nspname NOT IN ('pg_catalog','information_schema')
  AND n.nspname NOT LIKE 'pg_toast%'
- AND (p.proname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' OR p.proname NOT LIKE 'fn_%')
+ AND (p.proname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' OR NOT starts_with(p.proname, 'fn_'))
 UNION ALL
 SELECT n.nspname, t.tgname, 'trigger'
 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
 JOIN pg_namespace n ON n.oid=c.relnamespace
 WHERE NOT t.tgisinternal AND n.nspname NOT IN ('pg_catalog','information_schema')
  AND n.nspname NOT LIKE 'pg_toast%'
- AND (t.tgname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' OR t.tgname NOT LIKE 'trg_%')
+ AND (t.tgname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' OR NOT starts_with(t.tgname, 'trg_'))
 ORDER BY 1,3,2;
