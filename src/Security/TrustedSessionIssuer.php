@@ -50,7 +50,7 @@ final class TrustedSessionIssuer
             "INSERT INTO employee_sessions (employee_id, token_hash, csrf_hash, expires_at, session_epoch)
              SELECT id, :token, :csrf, clock_timestamp() + (:lifetime * interval '1 second'), session_epoch
              FROM employee_accounts WHERE id = :employee AND enabled = true
-             RETURNING id"
+             "
         );
         $insert->execute([
             'employee' => (int) $account['id'],
@@ -58,7 +58,7 @@ final class TrustedSessionIssuer
             'csrf' => hash('sha256', $csrf),
             'lifetime' => $this->lifetimeSeconds,
         ]);
-        if ($insert->fetchColumn() === false) {
+        if ($insert->rowCount() !== 1) {
             throw new RuntimeException('Invalid credentials');
         }
         return ['token' => $token, 'csrf' => $csrf];
