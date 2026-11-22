@@ -36,7 +36,7 @@ if (in_array($path, ['/api/work-requests', '/api/work-orders/create', '/api/work
         if (!$dsn || !$user || !$password || !$key || !$keyName) {
             throw new RuntimeException('Workflow not configured');
         }
-        foreach (['VerifiedIdentity', 'EmployeeSessionManager', 'AuditContextSigner', 'WorkOrderPolicy'] as $class) {
+        foreach (['VerifiedIdentity', 'InvalidSessionException', 'EmployeeSessionManager', 'AuditContextSigner', 'WorkOrderPolicy'] as $class) {
             require_once __DIR__ . '/../src/Security/' . $class . '.php';
         }
         require_once __DIR__ . '/../src/Domain/WorkOrderLifecycle.php';
@@ -56,7 +56,7 @@ if (in_array($path, ['/api/work-requests', '/api/work-orders/create', '/api/work
 
 if (in_array($path, ['/auth/login', '/auth/session', '/auth/logout', '/auth/rotate'], true)) {
     // HTTPS is determined by the trusted web server; never trust client proxy headers.
-    foreach (['VerifiedIdentity', 'EmployeeAuthenticator', 'EmployeeSessionManager', 'LoginThrottle', 'EmployeeLoginService', 'AuthSecurityEvents'] as $class) {
+    foreach (['VerifiedIdentity', 'InvalidSessionException', 'EmployeeAuthenticator', 'EmployeeSessionManager', 'LoginThrottle', 'EmployeeLoginService', 'AuthSecurityEvents'] as $class) {
         require_once __DIR__ . '/../src/Security/' . $class . '.php';
     }
     require_once __DIR__ . '/../src/Http/AuthController.php';
@@ -121,7 +121,7 @@ if (in_array($path, ['/api/assets', '/api/work-orders'], true)) {
         echo json_encode(['error' => 'Valid tenant_id and property_id required'], JSON_THROW_ON_ERROR);
         exit;
     }
-    foreach (['VerifiedIdentity', 'EmployeeSessionManager', 'PropertyAuthorizer', 'TenantAuthorizer'] as $class) {
+    foreach (['VerifiedIdentity', 'InvalidSessionException', 'EmployeeSessionManager', 'PropertyAuthorizer', 'TenantAuthorizer'] as $class) {
         require_once __DIR__ . '/../src/Security/' . $class . '.php';
     }
     require_once __DIR__ . '/../src/Http/OperationsReadService.php';
