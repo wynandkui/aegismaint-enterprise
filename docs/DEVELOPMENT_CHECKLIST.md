@@ -120,3 +120,7 @@
 - [x] PHP PDO function client staged and linted, not exposed through API.
 - [ ] Dedicated restricted authenticated DB role, real PDO acceptance, concurrency, security review, Finance signoff and independent audit.
 - [ ] A11/Gate 11 remain OPEN; forensic export disabled.
+
+## VS-01 asset-to-work-order vertical slice (2026-11-22)
+- [ ] Provisional A12 matrix, signed work requests, work orders, assignments and status history require consolidated PostgreSQL acceptance.
+- [ ] CI PostgreSQL 17 workflow, cross-tenant denial and two-transition one-winner acceptance must pass before release.

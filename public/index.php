@@ -15,6 +15,42 @@ header('Cache-Control: no-store');
 // Match the path only; query parameters are not part of route identity.
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
+if (in_array($path, ['/api/work-requests', '/api/work-orders/create', '/api/work-orders/assign', '/api/work-orders/transition'], true)) {
+    header('X-Content-Type-Options: nosniff');
+    $hosts = array_values(array_filter(array_map('trim', explode(',', strtolower(getenv('AEGISMAINT_ALLOWED_HOSTS') ?: '')))));
+    if (getenv('AEGISMAINT_VS01_WRITE_ENABLED') !== '1' || ($_SERVER['HTTPS'] ?? '') !== 'on'
+        || !in_array(strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')), $hosts, true)) {
+        http_response_code(503);
+        echo json_encode(['error' => 'Workflow unavailable'], JSON_THROW_ON_ERROR);
+        exit;
+    }
+    try {
+        $dsn = getenv('AEGISMAINT_AUTH_DSN');
+        $user = getenv('AEGISMAINT_VS01_DB_USER');
+        $password = getenv('AEGISMAINT_VS01_DB_PASSWORD');
+        $key = getenv('AEGISMAINT_AUDIT_SIGNING_SECRET');
+        $keyName = getenv('AEGISMAINT_AUDIT_SIGNING_KEY_NAME');
+        if (!$dsn || !$user || !$password || !$key || !$keyName) {
+            throw new RuntimeException('Workflow not configured');
+        }
+        foreach (['VerifiedIdentity', 'EmployeeSessionManager', 'AuditContextSigner', 'WorkOrderPolicy'] as $class) {
+            require_once __DIR__ . '/../src/Security/' . $class . '.php';
+        }
+        require_once __DIR__ . '/../src/Domain/WorkOrderLifecycle.php';
+        require_once __DIR__ . '/../src/Persistence/WorkOrderRepository.php';
+        require_once __DIR__ . '/../src/Domain/WorkOrderWorkflowService.php';
+        require_once __DIR__ . '/../src/Http/WorkOrderController.php';
+        $pdo = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
+        $signer = new \AegisMaint\Security\AuditContextSigner($key, $keyName);
+        $workflow = new \AegisMaint\Domain\WorkOrderWorkflowService($pdo, $signer);
+        (new \AegisMaint\Http\WorkOrderController($workflow))->dispatch((string) $path, $_SERVER, $_COOKIE, file_get_contents('php://input') ?: '');
+    } catch (Throwable) {
+        http_response_code(503);
+        echo json_encode(['error' => 'Workflow unavailable'], JSON_THROW_ON_ERROR);
+    }
+    exit;
+}
+
 if (in_array($path, ['/auth/login', '/auth/session', '/auth/logout', '/auth/rotate'], true)) {
     // HTTPS is determined by the trusted web server; never trust client proxy headers.
     foreach (['VerifiedIdentity', 'EmployeeAuthenticator', 'EmployeeSessionManager', 'LoginThrottle', 'EmployeeLoginService', 'AuthSecurityEvents'] as $class) {

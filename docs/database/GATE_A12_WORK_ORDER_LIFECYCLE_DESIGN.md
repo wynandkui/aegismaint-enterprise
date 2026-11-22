@@ -36,3 +36,6 @@
 - What evidence, permit and closeout fields are mandatory by job type?
 
 **Exit criteria:** Decisions approved, additive migration reviewed, isolated tests and security regression passed, A11 dependencies resolved, evidence committed. Until then A12 is preparation, not a passed gate.
+
+## VS-01 provisional implementation matrix — not business-approved
+`draft→submitted/cancelled; submitted→approved/rejected/cancelled; approved→assigned/cancelled; assigned→in_progress/on_hold/cancelled; in_progress→on_hold/completed/cancelled; on_hold→in_progress/cancelled; completed→verified/reopened; verified→closed/reopened; reopened→assigned/cancelled`. `closed`, `rejected`, `cancelled` terminal. The 12 statuses are unchanged; this is a provisional engineering policy only. Migration 0021 replaces migration 0016's blanket denial after signed context verification, with a database trigger and PHP policy. Final transition/role/SoD rules require business signoff; restricted runtime-role and independent audit custody remain outside this slice.
