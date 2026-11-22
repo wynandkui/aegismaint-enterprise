@@ -36,21 +36,17 @@ final class ServiceMockStatement extends PDOStatement
 }
 $db = new ServiceMockPdo();
 $client = new ForensicApprovalServiceClient($db);
-$token = str_repeat('a', 64);
-$csrf = str_repeat('b', 64);
-$client->approve($token, $csrf, 'CASE-SVC-PHP-01', 'security');
-if ($db->params['token_hash'] !== hash('sha256', $token)
-    || $db->params['csrf_hash'] !== hash('sha256', $csrf)
-    || $db->commits !== 1 || $db->active) throw new RuntimeException('Hash/commit mismatch');
-echo "PASS: exact EmployeeSessionManager hashing and function-only SQL committed\n";
-$before = $db->commits;
-try { $client->approve($token, $csrf, 'CASE-SVC-PHP-02', 'admin'); throw new RuntimeException('Invalid duty accepted'); }
-catch (DomainException $e) {}
-if ($db->commits !== $before) throw new RuntimeException('Invalid duty committed');
-echo "PASS: invalid duty denied before SQL\n";
-$db->fail = true;
-try { $client->approve($token, $csrf, 'CASE-SVC-PHP-03', 'privacy'); throw new RuntimeException('Failure accepted'); }
-catch (RuntimeException $e) { if ($e->getMessage() !== 'Simulated revoked session') throw $e; }
-if ($db->rollbacks !== 1 || $db->active) throw new RuntimeException('Failure did not roll back');
-echo "PASS: function failure rolled back\n";
-echo "RESULT: 3/3 PASS (mock PDO only)\n";
+foreach ([['CASE-SVC-PHP-01', 'security'], ['CASE-SVC-PHP-02', 'privacy']] as [$case, $duty]) {
+    try {
+        $client->approve(str_repeat('a', 64), str_repeat('b', 64), $case, $duty);
+        throw new RuntimeException('Unsafe credential submission accepted');
+    } catch (DomainException $e) {
+        if ($e->getMessage() !== 'Approval service disabled pending credential redesign') throw $e;
+    }
+}
+if ($db->active || $db->commits || $db->rollbacks || $db->params) {
+    throw new RuntimeException('Disabled service touched database');
+}
+echo "PASS: unsafe session-hash approval interface is fail-closed for both duties\n";
+echo "PASS: disabled approval client performs no SQL or transaction\n";
+echo "RESULT: 2/2 PASS (mock PDO; live service remains disabled)\n";
