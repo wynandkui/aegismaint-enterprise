@@ -24,6 +24,17 @@ final class FinancialDatabaseAuthorizer
 
     public function check(string $token, string $csrf, int $tenantId, int $caseId, string $duty): string
     {
+        return $this->evaluate($token, $csrf, $tenantId, $caseId, $duty, false);
+    }
+
+    /** Isolated writer prototype. Never expose until restricted DB role and Finance sign-off. */
+    public function approve(string $token, string $csrf, int $tenantId, int $caseId, string $duty): string
+    {
+        return $this->evaluate($token, $csrf, $tenantId, $caseId, $duty, true);
+    }
+
+    private function evaluate(string $token, string $csrf, int $tenantId, int $caseId, string $duty, bool $write): string
+    {
         if ($tenantId < 1 || $caseId < 1 || !isset($this->duties->dutyRoles()[$duty]) || $this->database->inTransaction()) {
             throw new DomainException('Financial authorization denied');
         }
@@ -66,6 +77,18 @@ final class FinancialDatabaseAuthorizer
                 $this->limits->authorize($duty, (int) $row['amount_cents'], (string) $row['currency'],
                     [$duty=>(int) $row['max_amount_cents']], true,
                     $row['budget_available'] === true || $row['budget_available'] === 't' || $row['budget_available'] === '1');
+            }
+            if ($write) {
+                // The case row was locked above: concurrent approvals serialize here.
+                $insert = $this->database->prepare(
+                    'INSERT INTO finance_authorization_decisions (tenant_id,case_id,policy_id,employee_id,duty)
+                     VALUES (:tenant,:case_id,:policy,:employee,:duty) RETURNING id'
+                );
+                $insert->execute(['tenant'=>$tenantId,'case_id'=>$caseId,'policy'=>(int)$row['policy_id'],
+                    'employee'=>$identity->employeeId,'duty'=>$duty]);
+                if (!$insert->fetchColumn()) {
+                    throw new DomainException('Financial approval not persisted');
+                }
             }
             $this->database->commit();
             return $actor;

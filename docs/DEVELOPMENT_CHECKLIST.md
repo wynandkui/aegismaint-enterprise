@@ -94,3 +94,9 @@
 - [x] Read-only same-PDO session-bound finance authorization service staged; PHP lint PASS; finance facts read from locked database rows.
 - [ ] Restricted-role positive and negative database acceptance, concurrency, trusted atomic financial approval writer, Finance policy approval and audit provenance.
 - [ ] A11 independent non-replayable approval, concurrent revocation and WORM/key custody still OPEN.
+
+## Finance atomic approval writer prototype (2026-11-22)
+
+- [x] Finance authorization and decision INSERT share one PDO transaction and locked tenant-scoped case; 4/4 mock writer tests PASS.
+- [ ] Real PostgreSQL restricted-role positive/negative tests, concurrency, append-only audit enforcement, Finance-approved grants and deployment acceptance.
+- [ ] A11 non-replayable forensic approval, independent WORM/key custody and Gate 11 acceptance remain OPEN.
