@@ -19,7 +19,7 @@
 | AUD-001-08 | Info | No committed secrets found by heuristic scan (audit #8) | open | Informational historical observation, not proof of absence of secrets. | — | — |
 | AUD-001-09 | Info | Naming checker does not inspect `CREATE OR REPLACE FUNCTION` (audit #9) | open | Verify parser behavior before changing; existing naming PASS alone does not resolve this blind spot. | — | — |
 | AUD-002-N1 | High | No per-transition role enforcement (`2026-11-22-audit-002.md` N1) | verified-closed | Migration 0022 adds a per-edge role matrix; reviewer probe denies technician approval and unassigned-technician cancel (audit-003). | `b22e1a8`, `3e6b38b`, `0738003` | GitHub Actions `45008862729`; reviewer-run suite and probe |
-| AUD-002-N2 | High | Weak negative tests (audit-002 N2) | partial | SQLSTATE 42501 assertions, technician session and full lifecycle to `closed` added. Still missing: direct database test of invalid edges with a signed context; HTTP-level controller test. | `55bb418`, `b22e1a8` | Reviewer-run `run_vs01.sh` PASS |
+| AUD-002-N2 | High | Weak negative tests (audit-002 N2) | fixed-awaiting-verification | SQLSTATE 42501 assertions and full technician/manager lifecycle already present. Added direct SQL invalid-edge denial under a valid signed audit context, with unchanged state assertion; controller-level authorization denial and manager success against real PostgreSQL with separate fixtures. Reviewer recheck pending. | `55bb418`, `b22e1a8`, `b9b9c79`, `21ae1c6`, **`b0a2c8d`** | GitHub Actions **`45013587424` PASS (3/3 jobs)**: VS-01 PostgreSQL 17 workflow/concurrency, full migration chain, PHPStan/PSR-12 checks; direct signed SQL and controller assertions passed |
 | AUD-002-N3 | Medium | CI never applied the full migration chain (audit-002 N3) | verified-closed | Separate CI job applies 0001–0022; reviewer ran it on a fresh cluster: PASS. | `4f31ca2` | GitHub Actions `45008862729` |
 | AUD-002-N4 | Medium | Permission matrix duplicated; no parity test (audit-002 N4) | open | Roles now in two SQL functions plus PHP lifecycle table. | — | — |
 | AUD-002-N5 | Medium | Work requests editable after creation (audit-002 N5) | open | Migration 0021 unchanged. | — | — |
@@ -36,6 +36,8 @@
 
 - **Claude re-verification requested — AUD-001-03:** inspect `b66e15b`, verify five refactored fixture scripts and ten namespaced classes, check that all PHP sources are covered by blocking PHPStan/syntax and PHPCS PSR-12 error gates, and independently review CI run `45012630869` (3/3 passed). Explicitly assess whether non-blocking PSR-12 warnings meet the finding’s closure criteria. Only Claude may change `fixed-awaiting-verification` to `verified-closed`.
 
+- **Claude re-verification requested — AUD-002-N2:** review `b9b9c79`, `21ae1c6`, `b0a2c8d`; inspect direct signed SQL transition test and real-controller authorization tests in `tests/integration/vs01_workflow.php`, verify separate concurrency fixture and CI `45013587424`. Assess whether in-process controller integration meets the audit’s requested HTTP-level coverage; it does not exercise Apache/TLS over a network. Only reviewer may mark `verified-closed`.
+
 ## Reviewer responses (audit-003)
 
 - AUD-001-02: **verified-closed** by Claude in audit-003 (naming checker and CI re-checked).
@@ -43,6 +45,8 @@
 - AUD-001-03: remains **open**; baseline static/style audits now execute, but are not blocking.
 
 ## Change history
+
+- 2026-11-22 (developer): AUD-002-N2 set to `fixed-awaiting-verification` after signed SQL and controller integration acceptance tests, CI `45013587424` passed; independent reviewer decision pending.
 
 - 2026-11-22 (developer): AUD-001-03 set to `fixed-awaiting-verification` after `b66e15b` and green CI `45012630869`; Claude re-verification requested.
 
