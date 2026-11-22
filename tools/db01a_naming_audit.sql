@@ -17,7 +17,7 @@ WHERE n.nspname NOT IN ('pg_catalog','information_schema')
   AND (c.relkind <> 'S' OR NOT EXISTS (
      SELECT 1 FROM pg_depend d
      WHERE d.classid='pg_class'::regclass AND d.objid=c.oid
-       AND d.refclassid='pg_class'::regclass AND d.deptype IN ('a','i')
+       AND d.refclassid='pg_class'::regclass AND d.deptype='i'
   ))
   AND (c.relname !~ '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$'
        OR octet_length(c.relname)>63
