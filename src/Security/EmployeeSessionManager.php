@@ -62,7 +62,7 @@ final class EmployeeSessionManager
         $statement->execute(['hash' => hash('sha256', $token), 'idle' => $this->idleSeconds]);
         $session = $statement->fetch(PDO::FETCH_ASSOC);
         if (!is_array($session)) {
-            throw new DomainException('Invalid session');
+            throw new InvalidSessionException('Invalid session');
         }
         if ($csrf !== null && !hash_equals($session['csrf_hash'], hash('sha256', $csrf))) {
             throw new DomainException('Invalid CSRF token');
@@ -96,7 +96,7 @@ final class EmployeeSessionManager
             'idle' => $this->idleSeconds,
         ]);
         if ($statement->rowCount() !== 1) {
-            throw new DomainException('Invalid session');
+            throw new InvalidSessionException('Invalid session');
         }
         return $replacement;
     }
@@ -116,7 +116,7 @@ final class EmployeeSessionManager
     private static function validateToken(string $token): void
     {
         if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
-            throw new DomainException('Invalid session');
+            throw new InvalidSessionException('Invalid session');
         }
     }
 }
