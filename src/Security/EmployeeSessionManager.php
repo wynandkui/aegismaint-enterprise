@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AegisMaint\Security;
 
 use PDO;
+use DomainException;
 use RuntimeException;
 
 /** Server-side opaque sessions, absolute/idle expiry, atomic rotation and epoch invalidation. */
@@ -46,7 +47,7 @@ final class EmployeeSessionManager
     {
         self::validateToken($token);
         if ($csrf !== null && !preg_match('/^[a-f0-9]{64}$/D', $csrf)) {
-            throw new RuntimeException('Invalid CSRF token');
+            throw new DomainException('Invalid CSRF token');
         }
         // Atomic touch prevents a session from being accepted after idle expiry or revocation.
         $statement = $this->database->prepare(
@@ -61,10 +62,10 @@ final class EmployeeSessionManager
         $statement->execute(['hash' => hash('sha256', $token), 'idle' => $this->idleSeconds]);
         $session = $statement->fetch(PDO::FETCH_ASSOC);
         if (!is_array($session)) {
-            throw new RuntimeException('Invalid session');
+            throw new DomainException('Invalid session');
         }
         if ($csrf !== null && !hash_equals($session['csrf_hash'], hash('sha256', $csrf))) {
-            throw new RuntimeException('Invalid CSRF token');
+            throw new DomainException('Invalid CSRF token');
         }
         return VerifiedIdentity::fromVerifiedPassword((int) $session['employee_id'], true);
     }
@@ -74,7 +75,7 @@ final class EmployeeSessionManager
     {
         self::validateToken($token);
         if (!preg_match('/^[a-f0-9]{64}$/D', $csrf)) {
-            throw new RuntimeException('Invalid CSRF token');
+            throw new DomainException('Invalid CSRF token');
         }
         $replacement = ['token' => bin2hex(random_bytes(32)), 'csrf' => bin2hex(random_bytes(32))];
         $statement = $this->database->prepare(
@@ -95,7 +96,7 @@ final class EmployeeSessionManager
             'idle' => $this->idleSeconds,
         ]);
         if ($statement->rowCount() !== 1) {
-            throw new RuntimeException('Invalid session');
+            throw new DomainException('Invalid session');
         }
         return $replacement;
     }
@@ -115,7 +116,7 @@ final class EmployeeSessionManager
     private static function validateToken(string $token): void
     {
         if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
-            throw new RuntimeException('Invalid session');
+            throw new DomainException('Invalid session');
         }
     }
 }
