@@ -26,6 +26,7 @@ jobs:
           php tests/integration/gate_a11_forensic_approval_writer_php.php
           php tests/integration/gate_a11_forensic_claimer_php.php
           php tests/integration/f03_trusted_issuer_client.php
+          php tests/integration/f03_trusted_session_issuer.php
       - name: Enforce database naming convention
         run: python3 tools/check_db_naming.py
       - name: Validate Docker Compose
