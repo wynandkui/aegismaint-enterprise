@@ -1,5 +1,5 @@
 # DB-01A exact legacy naming findings after migrations 0001-0028, PostgreSQL 17.
-# 33 constraint names and one index name; scoped exceptions, not the naming standard.
+# 33 constraint names, one index name and nine legacy trigger names; scoped exceptions.
 # Auto-named FK from 0008, abbreviated finance names from 0017.
 # Adding any other audit finding FAILS the DB-01A catalog gate.
 # Removing/renaming an entry requires this baseline to be reviewed and amended.
@@ -38,3 +38,14 @@ constraint|public|finance_authorization_policies|pk_fin_policies
 constraint|public|finance_authorization_policies|uq_fin_policies_1
 constraint|public|finance_authorization_policies|uq_fin_policies_2
 index|public|finance_authorization_grants|ix_finance_grant_scope
+
+# Legacy trigger names predating strict trg_<table>_<purpose> enforcement.
+routine|public|trg_membership_session_invalidate|trigger
+routine|public|trg_account_session_invalidate|trigger
+routine|public|trg_finance_decision_no_update_delete|trigger
+routine|public|trg_finance_decision_insert_guard|trigger
+routine|public|trg_vs01_request_guard|trigger
+routine|public|trg_vs01_order_insert_guard|trigger
+routine|public|trg_vs01_assignment_guard|trigger
+routine|public|trg_vs01_request_immutable_guard|trigger
+routine|public|trg_guard_employee_session_identity|trigger
