@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../src/Security/TrustedSessionIssuer.php';
+
+use AegisMaint\Security\TrustedSessionIssuer;
+
+$databaseName = getenv('PGDATABASE');
+if (!is_string($databaseName) || !str_starts_with($databaseName, 'aegismaint_all_migrations_ci')) {
+    throw new RuntimeException('F-03 PostgreSQL test requires the isolated migration database');
+}
+$dsn = sprintf(
+    'pgsql:host=%s;port=%s;dbname=%s',
+    getenv('PGHOST') ?: '127.0.0.1',
+    getenv('PGPORT') ?: '5432',
+    $databaseName
+);
+$db = new PDO($dsn, getenv('PGUSER') ?: 'postgres', getenv('PGPASSWORD') ?: '', [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+$login = 'f03.synthetic@example.invalid';
+$password = 'synthetic-test-password-only';
+$db->beginTransaction();
+try {
+    $stmt = $db->prepare(
+        'INSERT INTO employee_accounts (login_name, password_hash) VALUES (:login, :hash) RETURNING id'
+    );
+    $stmt->execute(['login' => $login, 'hash' => password_hash($password, PASSWORD_DEFAULT)]);
+    $id = (int) $stmt->fetchColumn();
+    $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
+    $issuer = new TrustedSessionIssuer($db);
+    foreach ([$password . '-incorrect', ''] as $invalid) {
+        try {
+            $issuer->issue($login, $invalid);
+            throw new LogicException('Issuer accepted invalid password');
+        } catch (RuntimeException $error) {
+            if ($error instanceof LogicException) {
+                throw $error;
+            }
+        }
+    }
+    $tokens = $issuer->issue($login, $password);
+    foreach (['token', 'csrf'] as $field) {
+        if (preg_match('/^[a-f0-9]{64}$/D', $tokens[$field]) !== 1) {
+            throw new LogicException('Issuer returned malformed session secret');
+        }
+    }
+    $db->exec('RESET ROLE');
+    $stmt = $db->prepare(
+        'SELECT token_hash, csrf_hash, session_epoch FROM employee_sessions WHERE employee_id = :id'
+    );
+    $stmt->execute(['id' => $id]);
+    $sessions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    if (count($sessions) !== 1) {
+        throw new LogicException('Expected exactly one synthetic session');
+    }
+    if (
+        !hash_equals($sessions[0]['token_hash'], hash('sha256', $tokens['token']))
+        || !hash_equals($sessions[0]['csrf_hash'], hash('sha256', $tokens['csrf']))
+        || (int) $sessions[0]['session_epoch'] !== 0
+    ) {
+        throw new LogicException('Issuer did not persist hashed secrets and account epoch');
+    }
+    $db->exec('SET LOCAL ROLE aegismaint_session_issuer');
+    try {
+        $db->exec('UPDATE employee_sessions SET revoked_at = clock_timestamp() WHERE false');
+        throw new LogicException('Issuer UPDATE privilege unexpectedly granted');
+    } catch (PDOException $error) {
+        if ($error->getCode() !== '42501') {
+            throw $error;
+        }
+    }
+    $db->exec('RESET ROLE');
+    $db->rollBack();
+    echo "PASS: F-03 PostgreSQL issuer role verifies password, rejects invalid credentials, stores hashed tokens and denies UPDATE\n";
+} catch (Throwable $error) {
+    if ($db->inTransaction()) {
+        $db->rollBack();
+    }
+    throw $error;
+}
