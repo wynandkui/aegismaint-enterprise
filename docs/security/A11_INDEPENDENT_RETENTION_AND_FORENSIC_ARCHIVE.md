@@ -41,6 +41,7 @@
 | Live employee/tenant/approver duty checks at claim time | 1 success, 4 denials, rollback-only fixture | PASS (isolated SQL) |
 | Isolated request/approval immutability guards | 5 prohibited mutations denied, cancellation allowed, rollback-only fixture | PASS (local trigger prototype; not WORM) |
 | Isolated approval insert duty eligibility | Two synthetic approvals accepted; three invalid insertions denied | PASS (local; actor string not authenticated) |
+| Authenticated approval-service TCP LOGIN | Real LOGIN identity and function-only privileges verified; invalid session denied | PASS (negative; positive authenticated submission pending) |
 | Approval-service transaction acceptance | Session-derived approval success and sequential revoked-session denial; rollback-only SET ROLE | PARTIAL (authenticated service login and concurrency pending) |
 | Dedicated approval service role and DB-derived session actor prototype | Function-only permission verified; invalid session rejected | PARTIAL (positive login and race tests pending) |
 | Restricted PostgreSQL TCP LOGIN negative privileges | 7/7 forbidden forensic/audit/session privileges absent | PASS (negative only; positive service role pending) |
