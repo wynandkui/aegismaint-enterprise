@@ -40,6 +40,7 @@
 | Transactional single-use release claim | One approved claim; three denials; rollback-only fixture | PASS (isolated SQL only) |
 | Live employee/tenant/approver duty checks at claim time | 1 success, 4 denials, rollback-only fixture | PASS (isolated SQL) |
 | Isolated request/approval immutability guards | 5 prohibited mutations denied, cancellation allowed, rollback-only fixture | PASS (local trigger prototype; not WORM) |
+| Isolated approval insert duty eligibility | Two synthetic approvals accepted; three invalid insertions denied | PASS (local; actor string not authenticated) |
 | Session-bound PHP claim orchestration | 3/3 mock PDO regression tests; same-connection construction enforced; live restricted-login integration pending | PARTIAL |
 | Production authenticated export service, enforced case scope and independent infrastructure restore | Not implemented | OPEN |
 | External WORM/object-lock retention and delete denial | No independent service provisioned | OPEN |

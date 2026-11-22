@@ -6,6 +6,7 @@ BEGIN
  IF current_database()<>'aegismaint_a11' THEN RAISE EXCEPTION 'Disposable A11 database required'; END IF;
  INSERT INTO public.a11_forensic_release_requests(case_id,tenant_id,from_id,through_id,requester,reason,expires_at)
  VALUES('CASE-FROZEN-01',1,1,41,'employee:3','Synthetic immutable scope test',clock_timestamp()+interval '1 hour');
+ INSERT INTO public.a11_forensic_approver_grants(employee_id,tenant_id,approval_role,enabled) VALUES(1,1,'security',true);
  INSERT INTO public.a11_forensic_release_approvals(case_id,approval_role,approver,decision)
  VALUES('CASE-FROZEN-01','security','employee:1','approve');
  BEGIN
