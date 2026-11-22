@@ -122,5 +122,5 @@
 - [ ] A11/Gate 11 remain OPEN; forensic export disabled.
 
 ## VS-01 asset-to-work-order vertical slice (2026-11-22)
-- [ ] Provisional A12 matrix, signed work requests, work orders, assignments and status history require consolidated PostgreSQL acceptance.
-- [ ] CI PostgreSQL 17 workflow, cross-tenant denial and two-transition one-winner acceptance must pass before release.
+- [x] Provisional A12 matrix, signed work requests, work orders, assignments and status history passed isolated PostgreSQL 17 acceptance (run 45003294592).
+- [x] CI PostgreSQL 17 workflow, cross-tenant denial and two-transition one-winner acceptance passed (run 45003294592); business signoff, restricted runtime roles and production deployment remain OPEN.
