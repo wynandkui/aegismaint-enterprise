@@ -30,6 +30,7 @@
 - [x] 14/14 pure PHP dual-approval policy tests
 - [x] Fail-closed forensic export role and disabled legacy synthetic forensic login
 - [x] Isolated private request, approval and forensic-duty grant tables; no enabled approvers by default
+- [x] A11 isolated request scope/approval immutability guards; 5 expected mutation denials PASS (not WORM)
 - [x] Live employee/tenant/forensic-duty predicates and rollback-only SQL tests
 - [x] Single-use `a11_claim_forensic_release` transaction prototype; 1 successful claim, 4 expected denials in isolated SQL
 - [x] Session-bound PHP claim orchestration; 3/3 mock-PDO tests, verification and claim in same transaction and same PDO connection
