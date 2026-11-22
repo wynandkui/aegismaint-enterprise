@@ -1,0 +1,50 @@
+name: Security Audit (PHP lint and Semgrep)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    name: PHP syntax (8.2)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_pgsql, pgsql, mbstring
+          coverage: none
+      - name: Lint all tracked PHP sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z '*.php' | xargs -0 -r -n1 php -l
+
+  semgrep:
+    name: Semgrep PHP / SQL / secrets
+    runs-on: ubuntu-24.04
+    container:
+      image: semgrep/semgrep:1.144.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan with maintained registry rules
+        shell: sh
+        run: |
+          semgrep scan --config p/php --config p/sql-injection --config p/secrets \
+            --exclude vendor --sarif --output semgrep.sarif --error
+      - name: Preserve SARIF report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          if-no-files-found: warn
