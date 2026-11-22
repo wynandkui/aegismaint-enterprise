@@ -100,3 +100,10 @@
 - [x] Finance authorization and decision INSERT share one PDO transaction and locked tenant-scoped case; 4/4 mock writer tests PASS.
 - [ ] Real PostgreSQL restricted-role positive/negative tests, concurrency, append-only audit enforcement, Finance-approved grants and deployment acceptance.
 - [ ] A11 non-replayable forensic approval, independent WORM/key custody and Gate 11 acceptance remain OPEN.
+
+## Finance migration 0017/0018 restricted immutability acceptance (2026-11-22)
+
+- [x] Combined 0017/0018 PostgreSQL 17 rollback-only acceptance PASS: restricted test role, synthetic INSERT, UPDATE/DELETE trigger denial, decision preservation, no persistent schema/test role.
+- [x] PHP writer mock regression 4/4 PASS.
+- [ ] Real authenticated restricted-login PHP/PDO positive approval, concurrent approval/revocation, independent finance audit custody and Finance signoff.
+- [ ] A11 and Security Gate 11 remain OPEN; no forensic export.
