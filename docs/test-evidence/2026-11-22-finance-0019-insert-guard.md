@@ -1,0 +1,7 @@
+# Finance 0019 database INSERT guard — 2026-11-22
+
+Migration 0019 adds a BEFORE INSERT trigger on financial decisions. It requires a tenant/case/policy match, active approved policy, enabled employee and tenant membership, enabled valid finance duty grant, open accounting period, available budget and sufficient approval ceiling. It also denies an employee approving the same case twice. The trigger complements, but does not replace, PHP verified-session and SoD checks.
+
+**Isolated PostgreSQL 17:** migrations 0017/0018/0019 created in one rollback-only transaction in `aegismaint_a11`. `tests/integration/finance_0019_insert_guard_acceptance.sql`: PASS ungranted approval rejected, PASS valid grant approval inserted, PASS second ungranted duty rejected; transaction ROLLBACK. No persistent test schema or finance records.
+
+**Limitations:** SQL test used privileged fixture insertion, not a separately authenticated restricted LOGIN or live PHP/PDO session. The trigger is SECURITY INVOKER, and a restricted runtime role needs carefully scoped underlying SELECT permissions or a vetted SECURITY DEFINER interface; no production privileges were granted. A malicious direct INSERT with another employee ID could impersonate an actor if the role were granted INSERT: do **not** grant direct decision INSERT to a business login. Trigger does not provide full cross-duty SoD across different employees, independent immutable retention or race-proof authorization. Further design and acceptance required before any API activation. A11/Gate 11 OPEN.

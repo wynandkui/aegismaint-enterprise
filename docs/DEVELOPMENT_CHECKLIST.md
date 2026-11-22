@@ -107,3 +107,9 @@
 - [x] PHP writer mock regression 4/4 PASS.
 - [ ] Real authenticated restricted-login PHP/PDO positive approval, concurrent approval/revocation, independent finance audit custody and Finance signoff.
 - [ ] A11 and Security Gate 11 remain OPEN; no forensic export.
+
+## Finance 0019 INSERT guard (2026-11-22)
+
+- [x] Finance decision INSERT guard validates database grants, policy, case, employee membership and limits; 3/3 isolated PostgreSQL rollback-only cases PASS.
+- [ ] Design and test non-spoofable restricted finance writer: no direct INSERT privilege for runtime identity; live PHP/PDO, concurrency and independent audit acceptance.
+- [ ] A11/Gate 11 forensic approval and immutable custody remain OPEN.
