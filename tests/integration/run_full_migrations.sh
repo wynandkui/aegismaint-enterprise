@@ -66,24 +66,23 @@ for database in "$DB" "$DB_SECOND"; do
     echo "FAIL: unexpected session issuance privilege change in $database; verify trusted issuer rollout" >&2
     exit 1
   fi
-  # Exercise the real restricted role, not only metadata: identity reassignment
-  # must fail before a row can be changed. No fixture or production data touched.
-  if psql -X -v ON_ERROR_STOP=1 -q -d "$database" -c "
-    BEGIN;
-    SET LOCAL ROLE aegismaint_auth_runtime;
-    UPDATE public.employee_sessions SET employee_id = employee_id WHERE false;
-    ROLLBACK;" >/dev/null 2>&1; then
-    echo "FAIL: F-03 restricted role could update employee_id in $database" >&2
-    exit 1
-  fi
-  if psql -X -v ON_ERROR_STOP=1 -q -d "$database" -c "
-    BEGIN;
-    SET LOCAL ROLE aegismaint_auth_runtime;
-    UPDATE public.employee_sessions SET expires_at = expires_at WHERE false;
-    ROLLBACK;" >/dev/null 2>&1; then
-    echo "FAIL: F-03 restricted role could extend session lifetime in $database" >&2
-    exit 1
-  fi
+  # Exercise actual PostgreSQL role privileges. Fail if an unrelated SQL error
+  # caused the rejection: only an insufficient-privilege error proves the guard.
+  for forbidden_column in employee_id expires_at session_epoch; do
+    denial_output=$(psql -X -v ON_ERROR_STOP=1 -q -d "$database" -c "
+      BEGIN;
+      SET LOCAL ROLE aegismaint_auth_runtime;
+      UPDATE public.employee_sessions SET $forbidden_column = $forbidden_column WHERE false;
+      ROLLBACK;" 2>&1) && {
+      echo "FAIL: F-03 restricted role could UPDATE $forbidden_column in $database" >&2
+      exit 1
+    }
+    if [[ "$denial_output" != *'permission denied'* ]]; then
+      echo "FAIL: F-03 negative privilege test errored unexpectedly for $forbidden_column in $database" >&2
+      echo "$denial_output" >&2
+      exit 1
+    fi
+  done
   guard_count=$(psql -X -At -d "$database" -c "
     SELECT count(*) FROM pg_trigger
     WHERE tgrelid = 'public.employee_sessions'::regclass
