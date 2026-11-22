@@ -14,7 +14,13 @@ CREATE INDEX ix_auth_security_events_time ON auth_security_events(occurred_at);
 REVOKE ALL ON auth_security_events FROM PUBLIC;
 -- Provision a dedicated NOLOGIN group for production runtime grants.
 -- LOGIN role/password creation belongs to deployment secrets management.
-CREATE ROLE aegismaint_auth_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+DO $role$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'aegismaint_auth_runtime') THEN
+    CREATE ROLE aegismaint_auth_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+  END IF;
+END
+$role$;
 GRANT USAGE ON SCHEMA public TO aegismaint_auth_runtime;
 GRANT SELECT ON employee_accounts TO aegismaint_auth_runtime;
 GRANT SELECT, INSERT, UPDATE ON employee_sessions TO aegismaint_auth_runtime;
