@@ -39,4 +39,8 @@ without="$("${base[@]}" https://issuer.internal:18443/internal/v1/sessions)"
 if [[ "$without" == 204 ]]; then echo 'FAIL: client certificate not required' >&2; exit 1; fi
 with="$("${base[@]}" --cert "$tmp/client.crt" --key "$tmp/client.key" https://issuer.internal:18443/internal/v1/sessions)"
 if [[ "$with" != 204 ]]; then echo "FAIL: trusted client certificate rejected: $with" >&2; exit 1; fi
-printf 'PASS: nginx requires a client certificate and accepts a trusted synthetic client certificate\n'
+# A client signed by an unrelated CA must not be admitted.
+openssl req -x509 -newkey rsa:2048 -nodes -keyout "$tmp/untrusted.key" -out "$tmp/untrusted.crt" -days 1 -subj '/CN=untrusted synthetic client' >/dev/null 2>&1
+untrusted="$("${base[@]}" --cert "$tmp/untrusted.crt" --key "$tmp/untrusted.key" https://issuer.internal:18443/internal/v1/sessions || true)"
+if [[ "$untrusted" == 204 ]]; then echo 'FAIL: untrusted client certificate accepted' >&2; exit 1; fi
+printf 'PASS: nginx rejects missing and untrusted certificates and accepts a trusted synthetic client certificate\n'
