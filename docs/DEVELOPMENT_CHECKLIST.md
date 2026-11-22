@@ -130,5 +130,5 @@
 - [x] Production writes remain opt-in; Security Gate 11, A12 business signoff and live browser acceptance remain OPEN.
 
 ## VS-03 restricted PostgreSQL runtime proof
-- [ ] CI restricted LOGIN positive/negative tests, no superuser operations, with disposable synthetic credentials.
+- [x] CI restricted LOGIN positive/negative tests, no superuser operations, with disposable synthetic credentials (run 45008020592).
 - [ ] Production role provisioning, independent signing-key custody, revocation-race proof and Security Gate 11 remain OPEN pending architecture approval.

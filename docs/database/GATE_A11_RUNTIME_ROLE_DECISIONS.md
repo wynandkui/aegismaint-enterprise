@@ -16,3 +16,6 @@ A11 may proceed only in an isolated environment after the role and secret-custod
 
 ## VS-03 disposable restricted-login proof (not production approval)
 The VS-03 acceptance harness creates a real `LOGIN` role with no owner, DDL, signing-key or audit-event privileges. It grants only narrowly scoped table/column access and runs signed request/order/transition operations through PHP. Negative checks cover secret reads, audit/history edits, schema creation, role escalation and cross-tenant requests. This **does not** resolve the open production secret-custody, independent audit, role-ownership, assignment revocation or business policy decisions. Synthetic CI password and signing key are confined to disposable test fixtures; never reuse them.
+
+### VS-03 CI evidence
+GitHub Actions run `45008020592` passed restricted PostgreSQL 17 LOGIN checks alongside the VS-01/VS-02 suites. The test harness is **not a deployable privilege migration**. It does not prove protected production HMAC custody, restricted ownership of SECURITY DEFINER functions, secure runtime provisioning, or independent audit export. A11 approval and Security Gate 11 remain OPEN.
