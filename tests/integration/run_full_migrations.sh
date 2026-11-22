@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All 0001-0026 migrations on a separate disposable database.
+# All 0001-0027 migrations on a separate disposable database.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=aegismaint_all_migrations_ci
@@ -24,7 +24,7 @@ for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   echo "Applying $(basename "$migration")"
   psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$migration" >/dev/null
 done
-printf 'PASS: full migration chain 0001-0026 applied on disposable PostgreSQL database\n'
+printf 'PASS: full migration chain 0001-0027 applied on disposable PostgreSQL database\n'
 
 # AUD-002-N6: a cluster-global NOLOGIN role must not prevent an independent
 # second application's migrations on the same PostgreSQL 17 cluster.
@@ -117,3 +117,25 @@ printf 'OPEN: F-03 issuer role staged; trusted service and runtime INSERT revoca
 
 # F-03 issuer: synthetic account and session rolled back in disposable database.
 PGDATABASE="$DB" php tests/integration/f03_issuer_postgres.php
+
+# F-03 controlled-cutover rehearsal: transaction rolls back all privilege changes.
+for database in "$DB" "$DB_SECOND"; do
+  psql -X -v ON_ERROR_STOP=1 -q -d "$database" <<'SQL'
+BEGIN;
+REVOKE INSERT ON public.employee_sessions FROM aegismaint_auth_runtime;
+DO $guard$
+BEGIN
+  IF has_table_privilege('aegismaint_auth_runtime','public.employee_sessions','INSERT')
+    OR has_column_privilege('aegismaint_auth_runtime','public.employee_sessions','token_hash','INSERT')
+  THEN
+    RAISE EXCEPTION 'Runtime issuance still permitted';
+  END IF;
+  IF NOT has_column_privilege('aegismaint_session_issuer','public.employee_sessions','token_hash','INSERT') THEN
+    RAISE EXCEPTION 'Issuer issuance lost';
+  END IF;
+END
+$guard$;
+ROLLBACK;
+SQL
+done
+printf 'PASS: F-03 runtime INSERT revocation rehearsed and rolled back in two disposable databases\\n'
