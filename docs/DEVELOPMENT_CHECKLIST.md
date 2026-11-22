@@ -65,3 +65,11 @@
 5. Obtain external custody/privacy/retention and architecture approvals; only then reconsider A11 acceptance and pilot readiness.
 
 **Operational rule:** avoid repetitive microchecks; keep synthetic fixtures rollback-only; record test scope and limitations accurately; commit/push changes and evidence to GitHub after each coherent checkpoint.
+
+## South African finance, tax, ITGC and privacy assurance baseline (2026-11-22)
+
+- [x] Pre-implementation high-risk gap analysis and 10-test audit program documented in `docs/compliance/SA_FINANCE_TAX_ITGC_PRIVACY_BASELINE.md`.
+- [ ] Obtain Finance/Tax/Information Officer/IT sign-off on accounting, VAT, SoD, POPIA/PAIA and retention requirements before further financial-module acceptance testing.
+- [ ] Implement and independently test financial posting, P2P, inventory costing, VAT, production ITGC, privacy requests and disaster recovery controls.
+- [ ] Reconcile PostgreSQL-primary ADR with earlier MariaDB-primary architecture requirement.
+- [ ] Keep A11 and Security Gate 11 OPEN until independent retention, key custody and release controls accepted.
