@@ -75,12 +75,17 @@ for database in "$DB" "$DB_SECOND"; do
     echo "FAIL: restricted runtime cannot execute credential-proof rotation in $database" >&2
     exit 1
   fi
-  rotation_reject=$(psql -X -At -d "$database" -c "
+  rotation_reject=$(psql -X -v ON_ERROR_STOP=1 -At -d "$database" -c "
     BEGIN;
     SET LOCAL ROLE aegismaint_auth_runtime;
     SELECT public.fn_rotate_employee_session(
       repeat('a',64),repeat('b',64),repeat('c',64),repeat('d',64),900)::int;
-    ROLLBACK;" | grep -E '^[01]
+    ROLLBACK;")
+  if [[ "$rotation_reject" != *"0"* ]]; then
+    echo "FAIL: credential-proof rotation accepted nonexistent credentials in $database" >&2
+    exit 1
+  fi
+  # F-03 must not be reported as closed while direct INSERT remains.
   issuance_grant=$(psql -X -At -d "$database" -c "
     SELECT has_table_privilege('aegismaint_auth_runtime','employee_sessions','INSERT')::int")
   if [[ "$issuance_grant" != '1' ]]; then
