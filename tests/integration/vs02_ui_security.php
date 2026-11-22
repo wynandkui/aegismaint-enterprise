@@ -7,6 +7,9 @@ require_once __DIR__ . '/../../src/Domain/WorkOrderWorkflowService.php';
 
 use AegisMaint\Http\WorkOrderController;
 
+// Prevent CLI diagnostic output from locking HTTP status headers.
+ob_start();
+
 $controller = (new ReflectionClass(WorkOrderController::class))->newInstanceWithoutConstructor();
 $cases = [
     ['HTTPS' => 'off', 'HTTP_HOST' => 'cmms.example', 'HTTP_ORIGIN' => 'https://cmms.example', 'CONTENT_TYPE' => 'application/json'],
