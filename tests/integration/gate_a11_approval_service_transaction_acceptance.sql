@@ -9,6 +9,22 @@ INSERT INTO public.employee_sessions(employee_id,token_hash,csrf_hash,expires_at
 SELECT id,repeat('a',64),repeat('b',64),clock_timestamp()+interval '30 minutes',session_epoch FROM public.employee_accounts WHERE id=1;
 SET LOCAL ROLE a11_approval_service_probe;
 SELECT public.a11_submit_approval_authenticated(repeat('a',64),repeat('b',64),'CASE-SVC-TX-01','security');
+DO $test$ BEGIN
+ BEGIN
+  PERFORM public.a11_submit_approval_authenticated(repeat('a',64),repeat('e',64),'CASE-SVC-TX-01','privacy');
+  RAISE EXCEPTION 'FAIL: incorrect CSRF accepted';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM<>'Approval unavailable' THEN RAISE; END IF;
+ END;
+ RAISE NOTICE 'PASS: mismatched CSRF rejected';
+ BEGIN
+  PERFORM public.a11_submit_approval_authenticated(repeat('a',64),repeat('b',64),'CASE-SVC-TX-01','security');
+  RAISE EXCEPTION 'FAIL: duplicate approval accepted';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM<>'Forensic approval insert denied' THEN RAISE; END IF;
+ END;
+ RAISE NOTICE 'PASS: duplicate approval rejected';
+END $test$;
 RESET ROLE;
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM public.a11_forensic_release_approvals
  WHERE case_id='CASE-SVC-TX-01' AND approval_role='security' AND approver='employee:1') THEN
