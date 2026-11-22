@@ -24,7 +24,7 @@ jobs:
           php tests/integration/financial_database_writer_php.php
           php tests/integration/gate_a11_approval_service_client_php.php
           php tests/integration/gate_a11_forensic_approval_writer_php.php
-          php tests/integration/gate_a11_forensic_claimer_php
+          php tests/integration/gate_a11_forensic_claimer_php.php
           php tests/integration/f03_trusted_issuer_client.php
       - name: Enforce database naming convention
         run: python3 tools/check_db_naming.py
