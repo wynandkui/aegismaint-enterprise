@@ -107,7 +107,7 @@ try {
         try {
             $policy->requirePermission(2, 1, 1, $action);
             $phpAllows = true;
-        } catch (RuntimeException) {
+        } catch (DomainException) {
             $phpAllows = false;
         }
         if ($sqlAllows !== $phpAllows) {

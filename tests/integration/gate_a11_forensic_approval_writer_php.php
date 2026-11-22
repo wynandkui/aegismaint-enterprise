@@ -39,7 +39,7 @@ $before = count($db->calls);
 try {
     $writer->approve($token, $csrf, 'CASE-2026-003', 'privacy');
     throw new RuntimeException('Revoked session accepted');
-} catch (RuntimeException $e) {
+} catch (DomainException $e) {
     if ($e->getMessage() !== 'Invalid session') {
         throw $e;
     }
