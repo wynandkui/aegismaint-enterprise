@@ -16,7 +16,9 @@ cleanup() {
 }
 trap cleanup EXIT
 createdb "$DB"
-for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
+# VS-01 depends on foundation migrations 0001-0016, not independent
+# finance migrations 0017-0020 (which currently have separate migration debt).
+for migration in database/migrations/00{01..16}_*.sql database/migrations/0021_work_request_lifecycle.sql; do
   psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$migration" >/dev/null
 done
 export VS01_DSN="pgsql:host=$PGHOST;port=$PGPORT;dbname=$DB"
