@@ -113,3 +113,10 @@
 - [x] Finance decision INSERT guard validates database grants, policy, case, employee membership and limits; 3/3 isolated PostgreSQL rollback-only cases PASS.
 - [ ] Design and test non-spoofable restricted finance writer: no direct INSERT privilege for runtime identity; live PHP/PDO, concurrency and independent audit acceptance.
 - [ ] A11/Gate 11 forensic approval and immutable custody remain OPEN.
+
+## Finance function-only approval (2026-11-22)
+
+- [x] Migration 0020 session+CSRF-bound function, no public EXECUTE, 4/4 isolated PostgreSQL rollback-only checks PASS.
+- [x] PHP PDO function client staged and linted, not exposed through API.
+- [ ] Dedicated restricted authenticated DB role, real PDO acceptance, concurrency, security review, Finance signoff and independent audit.
+- [ ] A11/Gate 11 remain OPEN; forensic export disabled.
