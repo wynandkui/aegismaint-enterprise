@@ -91,7 +91,7 @@ final class EmployeeSessionManager
             'old_csrf' => hash('sha256', $csrf),
             'idle' => $this->idleSeconds,
         ]);
-        if ($statement->fetchColumn() !== true) {
+        if (!in_array($statement->fetchColumn(), [true, 't', '1', 1], true)) {
             throw new InvalidSessionException('Invalid session');
         }
         return $replacement;
