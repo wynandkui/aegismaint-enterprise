@@ -54,7 +54,7 @@ final class FinancialDatabaseAuthorizer
                  WHERE c.tenant_id=:tenant AND c.id=:case_id AND p.enabled=true
                  FOR UPDATE OF c,p,g,m,a'
             );
-            $statement->execute(['employee'=>$identity->employeeId,'duty'=>$duty,'tenant'=>$tenantId,'case_id'=>$caseId]);
+            $statement->execute(['employee' => $identity->employeeId,'duty' => $duty,'tenant' => $tenantId,'case_id' => $caseId]);
             $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
             if (count($rows) !== 1) {
                 throw new DomainException('Financial authorization denied');
@@ -64,19 +64,30 @@ final class FinancialDatabaseAuthorizer
                 'SELECT d.duty, d.employee_id FROM finance_authorization_decisions d
                  WHERE d.tenant_id=:tenant AND d.case_id=:case_id FOR UPDATE'
             );
-            $prior->execute(['tenant'=>$tenantId,'case_id'=>$caseId]);
+            $prior->execute(['tenant' => $tenantId,'case_id' => $caseId]);
             $actors = [];
             foreach ($prior->fetchAll(PDO::FETCH_ASSOC) as $decision) {
                 $actors[$decision['duty']] = 'employee:' . (int) $decision['employee_id'];
             }
             $actor = 'employee:' . $identity->employeeId;
-            $this->duties->authorize($duty, $actor, [$this->duties->dutyRoles()[$duty]], $actors, true,
+            $this->duties->authorize(
+                $duty,
+                $actor,
+                [$this->duties->dutyRoles()[$duty]],
+                $actors,
+                true,
                 $row['period_open'] === true || $row['period_open'] === 't' || $row['period_open'] === '1',
-                $row['policy_enabled'] === true || $row['policy_enabled'] === 't' || $row['policy_enabled'] === '1');
+                $row['policy_enabled'] === true || $row['policy_enabled'] === 't' || $row['policy_enabled'] === '1'
+            );
             if (in_array($duty, ['po.approve','invoice.approve','payment.release'], true)) {
-                $this->limits->authorize($duty, (int) $row['amount_cents'], (string) $row['currency'],
-                    [$duty=>(int) $row['max_amount_cents']], true,
-                    $row['budget_available'] === true || $row['budget_available'] === 't' || $row['budget_available'] === '1');
+                $this->limits->authorize(
+                    $duty,
+                    (int) $row['amount_cents'],
+                    (string) $row['currency'],
+                    [$duty => (int) $row['max_amount_cents']],
+                    true,
+                    $row['budget_available'] === true || $row['budget_available'] === 't' || $row['budget_available'] === '1'
+                );
             }
             if ($write) {
                 // The case row was locked above: concurrent approvals serialize here.
@@ -84,8 +95,8 @@ final class FinancialDatabaseAuthorizer
                     'INSERT INTO finance_authorization_decisions (tenant_id,case_id,policy_id,employee_id,duty)
                      VALUES (:tenant,:case_id,:policy,:employee,:duty) RETURNING id'
                 );
-                $insert->execute(['tenant'=>$tenantId,'case_id'=>$caseId,'policy'=>(int)$row['policy_id'],
-                    'employee'=>$identity->employeeId,'duty'=>$duty]);
+                $insert->execute(['tenant' => $tenantId,'case_id' => $caseId,'policy' => (int)$row['policy_id'],
+                    'employee' => $identity->employeeId,'duty' => $duty]);
                 if (!$insert->fetchColumn()) {
                     throw new DomainException('Financial approval not persisted');
                 }
@@ -93,7 +104,9 @@ final class FinancialDatabaseAuthorizer
             $this->database->commit();
             return $actor;
         } catch (Throwable $error) {
-            if ($this->database->inTransaction()) $this->database->rollBack();
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
             throw $error;
         }
     }

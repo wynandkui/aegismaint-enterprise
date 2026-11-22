@@ -7,6 +7,7 @@
  * not establish database connectivity, authentication, or production readiness.
  * Replace with the framework router once the application foundation is selected.
  */
+
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
@@ -18,8 +19,10 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if (in_array($path, ['/api/work-requests', '/api/work-orders/create', '/api/work-orders/assign', '/api/work-orders/transition'], true)) {
     header('X-Content-Type-Options: nosniff');
     $hosts = array_values(array_filter(array_map('trim', explode(',', strtolower(getenv('AEGISMAINT_ALLOWED_HOSTS') ?: '')))));
-    if (getenv('AEGISMAINT_VS01_WRITE_ENABLED') !== '1' || ($_SERVER['HTTPS'] ?? '') !== 'on'
-        || !in_array(strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')), $hosts, true)) {
+    if (
+        getenv('AEGISMAINT_VS01_WRITE_ENABLED') !== '1' || ($_SERVER['HTTPS'] ?? '') !== 'on'
+        || !in_array(strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')), $hosts, true)
+    ) {
         http_response_code(503);
         echo json_encode(['error' => 'Workflow unavailable'], JSON_THROW_ON_ERROR);
         exit;
@@ -77,7 +80,10 @@ if (in_array($path, ['/auth/login', '/auth/session', '/auth/logout', '/auth/rota
             $events
         );
         (new \AegisMaint\Http\AuthController($login, $sessions, $events, $allowedHosts))->dispatch(
-            (string) $path, $_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER, $_COOKIE,
+            (string) $path,
+            $_SERVER['REQUEST_METHOD'] ?? 'GET',
+            $_SERVER,
+            $_COOKIE,
             file_get_contents('php://input') ?: ''
         );
     } catch (Throwable) {
@@ -133,8 +139,12 @@ if (in_array($path, ['/api/assets', '/api/work-orders'], true)) {
             new \AegisMaint\Security\PropertyAuthorizer($pdo),
             new \AegisMaint\Security\TenantAuthorizer($pdo)
         );
-        $rows = $service->list($_COOKIE['__Host-aegismaint'] ?? '', $tenant, $property,
-            $path === '/api/assets' ? 'assets' : 'work-orders');
+        $rows = $service->list(
+            $_COOKIE['__Host-aegismaint'] ?? '',
+            $tenant,
+            $property,
+            $path === '/api/assets' ? 'assets' : 'work-orders'
+        );
         echo json_encode(['data' => $rows, 'tenant_id' => $tenant, 'property_id' => $property], JSON_THROW_ON_ERROR);
     } catch (Throwable) {
         http_response_code(403);

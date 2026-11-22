@@ -25,10 +25,12 @@ final class WorkOrderController
         $originParts = parse_url($origin);
         $originHost = is_array($originParts) ? strtolower((string) ($originParts['host'] ?? '')) : '';
         $originPort = is_array($originParts) && isset($originParts['port']) ? ':' . $originParts['port'] : '';
-        if (($server['HTTPS'] ?? '') !== 'on' || !is_array($originParts)
+        if (
+            ($server['HTTPS'] ?? '') !== 'on' || !is_array($originParts)
             || ($originParts['scheme'] ?? '') !== 'https'
             || $originHost . $originPort !== $host
-            || $contentType !== 'application/json') {
+            || $contentType !== 'application/json'
+        ) {
             http_response_code(403);
             echo json_encode(['error' => 'Request denied'], JSON_THROW_ON_ERROR);
             return;
@@ -53,11 +55,15 @@ final class WorkOrderController
             }
             $result = match ($path) {
                 '/api/work-requests' => ['id' => $this->workflow->request(
-                    $token, $csrf, $tenant, $property, (int) ($data['asset_id'] ?? 0),
-                    (string) ($data['title'] ?? ''), $requestId)],
+                    $token,
+                    $csrf, $tenant, $property, (int) ($data['asset_id'] ?? 0),
+                    (string) ($data['title'] ?? ''), $requestId
+                )],
                 '/api/work-orders/create' => ['id' => $this->workflow->create(
-                    $token, $csrf, $tenant, $property, (int) ($data['request_id'] ?? 0),
-                    (string) ($data['number'] ?? ''), (string) ($data['title'] ?? ''), $requestId)],
+                    $token,
+                    $csrf, $tenant, $property, (int) ($data['request_id'] ?? 0),
+                    (string) ($data['number'] ?? ''), (string) ($data['title'] ?? ''), $requestId
+                )],
                 '/api/work-orders/assign' => $this->assign($token, $csrf, $tenant, $property, $data, $requestId),
                 '/api/work-orders/transition' => $this->transition($token, $csrf, $tenant, $property, $data, $requestId),
                 default => throw new DomainException('Unknown operation'),
@@ -73,16 +79,31 @@ final class WorkOrderController
     /** @param array<string,mixed> $data */
     private function assign(string $token, string $csrf, int $tenant, int $property, array $data, string $requestId): array
     {
-        $this->workflow->assign($token, $csrf, $tenant, $property, (int) ($data['work_order_id'] ?? 0),
-            (int) ($data['employee_id'] ?? 0), $requestId);
+        $this->workflow->assign(
+            $token,
+            $csrf,
+            $tenant,
+            $property,
+            (int) ($data['work_order_id'] ?? 0),
+            (int) ($data['employee_id'] ?? 0),
+            $requestId
+        );
         return ['accepted' => true];
     }
 
     /** @param array<string,mixed> $data */
     private function transition(string $token, string $csrf, int $tenant, int $property, array $data, string $requestId): array
     {
-        $this->workflow->transition($token, $csrf, $tenant, $property, (int) ($data['work_order_id'] ?? 0),
-            (string) ($data['expected_status'] ?? ''), (string) ($data['next_status'] ?? ''), $requestId);
+        $this->workflow->transition(
+            $token,
+            $csrf,
+            $tenant,
+            $property,
+            (int) ($data['work_order_id'] ?? 0),
+            (string) ($data['expected_status'] ?? ''),
+            (string) ($data['next_status'] ?? ''),
+            $requestId
+        );
         return ['accepted' => true];
     }
 }

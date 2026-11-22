@@ -36,13 +36,15 @@ final class AuditedTransaction
             // txid_current() must be obtained inside the same transaction that writes.
             $transactionId = (string) $this->database->query('SELECT txid_current()')->fetchColumn();
             $context = $this->signer->sign($verifiedActor, $authorizedTenantId, $requestId, $transactionId);
-            foreach ([
+            foreach (
+                [
                 'actor_ref' => $context['actor'],
                 'tenant_id' => $context['tenant'],
                 'request_id' => $context['request'],
                 'key_name' => $context['key'],
                 'signature' => $context['signature'],
-            ] as $setting => $value) {
+                ] as $setting => $value
+            ) {
                 // set_config(..., true) is transaction-local and cannot leak via pooled sessions.
                 $statement = $this->database->prepare('SELECT set_config(:setting, :value, true)');
                 $statement->execute(['setting' => 'aegismaint.' . $setting, 'value' => $value]);

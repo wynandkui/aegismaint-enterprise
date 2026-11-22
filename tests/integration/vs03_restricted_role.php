@@ -40,17 +40,25 @@ denied(fn () => $db->exec('CREATE TABLE vs03_escalation_test(id int)'), 'schema 
 denied(fn () => $db->exec('ALTER ROLE vs03_runtime SUPERUSER'), 'role escalation');
 $service = new WorkOrderWorkflowService($db, new AuditContextSigner($fixture['secret'], 'vs01_key'));
 $request = $service->request($fixture['token'], $fixture['csrf'], 1, 1, 1, 'Restricted login request', 'vs03_request_001');
-if ($request < 1) throw new RuntimeException('Restricted request failed');
+if ($request < 1) {
+    throw new RuntimeException('Restricted request failed');
+}
 echo "PASS: signed request created with restricted LOGIN\n";
 $order = $service->create($fixture['token'], $fixture['csrf'], 1, 1, $request, 'VS03-001', 'Restricted work order', 'vs03_create_001');
-if ($order < 1) throw new RuntimeException('Restricted order failed');
+if ($order < 1) {
+    throw new RuntimeException('Restricted order failed');
+}
 $service->transition($fixture['token'], $fixture['csrf'], 1, 1, $order, 'draft', 'submitted', 'vs03_transition_001');
-if ($db->query("SELECT status FROM work_orders WHERE id={$order}")->fetchColumn() !== 'submitted') throw new RuntimeException('Restricted transition failed');
+if ($db->query("SELECT status FROM work_orders WHERE id={$order}")->fetchColumn() !== 'submitted') {
+    throw new RuntimeException('Restricted transition failed');
+}
 echo "PASS: signed work order and transition with restricted LOGIN\n";
 try {
     $service->request($fixture['token'], $fixture['csrf'], 2, 2, 2, 'Cross-tenant', 'vs03_denied_001');
     throw new RuntimeException('Cross-tenant request unexpectedly accepted');
-} catch (PDOException|DomainException|RuntimeException $error) {
-    if ($error->getMessage() === 'Cross-tenant request unexpectedly accepted') throw $error;
+} catch (PDOException | DomainException | RuntimeException $error) {
+    if ($error->getMessage() === 'Cross-tenant request unexpectedly accepted') {
+        throw $error;
+    }
 }
 echo "PASS: cross-tenant workflow rejected\n";

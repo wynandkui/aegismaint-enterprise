@@ -23,9 +23,13 @@ foreach ($cases as $case) {
     [$allowed, $duty, $amount, $currency, $delegated, $budget] = $case;
     try {
         $p->authorize($duty, $amount, $currency, $limits, $delegated, $budget);
-        if (!$allowed) throw new RuntimeException('Forbidden financial limit accepted');
+        if (!$allowed) {
+            throw new RuntimeException('Forbidden financial limit accepted');
+        }
     } catch (DomainException $e) {
-        if ($allowed) throw $e;
+        if ($allowed) {
+            throw $e;
+        }
     }
 }
 echo 'PASS: ' . count($cases) . '/' . count($cases) . " synthetic financial limit policy tests (pure PHP)\n";

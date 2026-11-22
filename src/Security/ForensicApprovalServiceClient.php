@@ -20,5 +20,4 @@ final class ForensicApprovalServiceClient
         // No approval submission until the DB interface uses non-replayable proof.
         throw new DomainException('Approval service disabled pending credential redesign');
     }
-
 }

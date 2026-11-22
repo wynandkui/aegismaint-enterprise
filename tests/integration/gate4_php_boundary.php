@@ -26,7 +26,9 @@ try {
     });
     throw new RuntimeException('Expected exception missing');
 } catch (RuntimeException $e) {
-    if ($e->getMessage() !== 'Synthetic business failure') { throw $e; }
+    if ($e->getMessage() !== 'Synthetic business failure') {
+        throw $e;
+    }
 }
 if ((int) $db->query("SELECT count(*) FROM tenants WHERE code='gateway-tenant' AND name='Rolled Back'")->fetchColumn() !== 0) {
     throw new RuntimeException('Rollback failed');

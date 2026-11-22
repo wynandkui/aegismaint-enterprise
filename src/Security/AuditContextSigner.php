@@ -25,8 +25,10 @@ final class AuditContextSigner
     /** @return array{actor:string,tenant:string,request:string,key:string,signature:string} */
     public function sign(string $verifiedActor, int $authorizedTenantId, string $requestId, string $transactionId): array
     {
-        if ($verifiedActor === '' || $authorizedTenantId < 1 || $requestId === '' ||
-            !ctype_digit($transactionId)) {
+        if (
+            $verifiedActor === '' || $authorizedTenantId < 1 || $requestId === '' ||
+            !ctype_digit($transactionId)
+        ) {
             throw new InvalidArgumentException('Invalid verified audit identity or transaction');
         }
         $tenant = (string) $authorizedTenantId;

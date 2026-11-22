@@ -21,8 +21,10 @@ final class ForensicApprovalWriter
 
     public function approve(string $sessionToken, string $csrfToken, string $caseId, string $duty): void
     {
-        if (!preg_match('/^[A-Za-z0-9_-]{8,80}$/D', $caseId)
-            || !in_array($duty, ['security', 'privacy'], true)) {
+        if (
+            !preg_match('/^[A-Za-z0-9_-]{8,80}$/D', $caseId)
+            || !in_array($duty, ['security', 'privacy'], true)
+        ) {
             throw new DomainException('Invalid forensic approval request');
         }
         $this->database->beginTransaction();

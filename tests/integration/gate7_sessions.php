@@ -30,14 +30,18 @@ for ($i = 0; $i < 5; $i++) {
         $service->login('gate7.employee', 'incorrect');
         throw new RuntimeException('Wrong password accepted');
     } catch (RuntimeException $e) {
-        if ($e->getMessage() !== 'Invalid credentials') { throw $e; }
+        if ($e->getMessage() !== 'Invalid credentials') {
+            throw $e;
+        }
     }
 }
 try {
     $service->login('gate7.employee', 'synthetic-test-password');
     throw new RuntimeException('Throttle bypassed');
 } catch (RuntimeException $e) {
-    if ($e->getMessage() !== 'Login temporarily unavailable') { throw $e; }
+    if ($e->getMessage() !== 'Login temporarily unavailable') {
+        throw $e;
+    }
 }
 echo "PASS five failed logins enforce throttle even for correct password\n";
 $db->exec('DELETE FROM login_throttles');
@@ -56,7 +60,9 @@ try {
     $sessionManager->verify($session['token'], str_repeat('0', 64));
     throw new RuntimeException('CSRF mismatch accepted');
 } catch (RuntimeException $e) {
-    if ($e->getMessage() !== 'Invalid CSRF token') { throw $e; }
+    if ($e->getMessage() !== 'Invalid CSRF token') {
+        throw $e;
+    }
 }
 echo "PASS invalid CSRF token rejected\n";
 $db->exec("UPDATE employee_sessions SET expires_at = clock_timestamp() - interval '1 second'");
@@ -64,7 +70,9 @@ try {
     $sessionManager->verify($session['token']);
     throw new RuntimeException('Expired session accepted');
 } catch (RuntimeException $e) {
-    if ($e->getMessage() !== 'Invalid session') { throw $e; }
+    if ($e->getMessage() !== 'Invalid session') {
+        throw $e;
+    }
 }
 echo "PASS expired session rejected\n";
 $session = $service->login('gate7.employee', 'synthetic-test-password');
@@ -73,6 +81,8 @@ try {
     $sessionManager->verify($session['token']);
     throw new RuntimeException('Revoked session accepted');
 } catch (RuntimeException $e) {
-    if ($e->getMessage() !== 'Invalid session') { throw $e; }
+    if ($e->getMessage() !== 'Invalid session') {
+        throw $e;
+    }
 }
 echo "PASS revoked session rejected\n";

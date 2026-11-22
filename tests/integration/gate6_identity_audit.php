@@ -25,7 +25,9 @@ $bootstrap->execute('system:fixture', 1, 'gate6-setup', static function (PDO $db
     $db->exec("INSERT INTO employee_tenant_memberships (employee_id, tenant_id, role_name) VALUES (1, 1, 'supervisor')");
 });
 $events = $owner->query("SELECT entity_table, coalesce(before_data::text, '') || coalesce(after_data::text, '') AS payload FROM audit_events WHERE entity_table IN ('employee_accounts','employee_tenant_memberships')")->fetchAll(PDO::FETCH_ASSOC);
-if (count($events) !== 2) { throw new RuntimeException('Expected two identity audit events'); }
+if (count($events) !== 2) {
+    throw new RuntimeException('Expected two identity audit events');
+}
 foreach ($events as $event) {
     if (str_contains($event['payload'], 'password_hash') || str_contains($event['payload'], '$2y$')) {
         throw new RuntimeException('Password hash leaked into audit');

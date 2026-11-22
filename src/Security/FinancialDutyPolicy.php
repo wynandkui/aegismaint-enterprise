@@ -43,19 +43,25 @@ final class FinancialDutyPolicy
         bool $periodOpen,
         bool $policyApproved
     ): void {
-        if (!isset(self::DUTIES[$duty]) || !preg_match('/^employee:[1-9][0-9]*$/D', $actor)
+        if (
+            !isset(self::DUTIES[$duty]) || !preg_match('/^employee:[1-9][0-9]*$/D', $actor)
             || !in_array(self::DUTIES[$duty], $roles, true)
-            || !$tenantActive || !$periodOpen || !$policyApproved) {
+            || !$tenantActive || !$periodOpen || !$policyApproved
+        ) {
             throw new DomainException('Financial authorization denied');
         }
         foreach ($priorActors as $previousDuty => $previousActor) {
-            if (!isset(self::DUTIES[$previousDuty]) || !is_string($previousActor)
-                || !preg_match('/^employee:[1-9][0-9]*$/D', $previousActor)) {
+            if (
+                !isset(self::DUTIES[$previousDuty]) || !is_string($previousActor)
+                || !preg_match('/^employee:[1-9][0-9]*$/D', $previousActor)
+            ) {
                 throw new DomainException('Invalid financial provenance');
             }
-            if ($previousActor === $actor && ($previousDuty === $duty
+            if (
+                $previousActor === $actor && ($previousDuty === $duty
                 || in_array($previousDuty, self::CONFLICTS[$duty] ?? [], true)
-                || in_array($duty, self::CONFLICTS[$previousDuty] ?? [], true))) {
+                || in_array($duty, self::CONFLICTS[$previousDuty] ?? [], true))
+            ) {
                 throw new DomainException('Financial segregation of duties violation');
             }
         }

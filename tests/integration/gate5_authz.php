@@ -37,7 +37,9 @@ try {
     $authenticator->authenticate('gate5.employee', 'wrong-password');
     throw new RuntimeException('Wrong password accepted');
 } catch (RuntimeException $error) {
-    if ($error->getMessage() !== 'Invalid credentials') { throw $error; }
+    if ($error->getMessage() !== 'Invalid credentials') {
+        throw $error;
+    }
 }
 echo "PASS wrong password rejected\n";
 $identity = $authenticator->authenticate('gate5.employee', 'synthetic-test-password');
@@ -45,10 +47,14 @@ $authorizer = new TenantAuthorizer($runtime);
 foreach ([[2, 'work_order.create'], [1, 'work_order.create']] as [$tenantId, $permission]) {
     try {
         $authorizer->requirePermission($identity, $tenantId, $permission);
-        if ($tenantId === 1) { continue; }
+        if ($tenantId === 1) {
+            continue;
+        }
         throw new RuntimeException('Cross-tenant permission accepted');
     } catch (RuntimeException $error) {
-        if ($tenantId === 1 || $error->getMessage() !== 'Permission denied') { throw $error; }
+        if ($tenantId === 1 || $error->getMessage() !== 'Permission denied') {
+            throw $error;
+        }
     }
 }
 echo "PASS unauthorized tenant rejected; authorized supervisor role resolved\n";
@@ -66,7 +72,9 @@ try {
     });
     throw new RuntimeException('Unauthorized operation succeeded');
 } catch (RuntimeException $error) {
-    if ($error->getMessage() !== 'Permission denied') { throw $error; }
+    if ($error->getMessage() !== 'Permission denied') {
+        throw $error;
+    }
 }
 echo "PASS unauthorized operation blocked before transaction\n";
 try {

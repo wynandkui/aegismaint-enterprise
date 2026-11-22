@@ -18,12 +18,14 @@ final class FinancialApprovalLimitPolicy
         bool $delegationActive,
         bool $budgetAvailable
     ): void {
-        if (!in_array($duty, ['po.approve', 'invoice.approve', 'payment.release'], true)
+        if (
+            !in_array($duty, ['po.approve', 'invoice.approve', 'payment.release'], true)
             || $amountCents <= 0 || $currency !== 'ZAR'
             || !array_key_exists($duty, $approvedLimitsCents)
             || !is_int($approvedLimitsCents[$duty])
             || $approvedLimitsCents[$duty] < $amountCents
-            || !$delegationActive || !$budgetAvailable) {
+            || !$delegationActive || !$budgetAvailable
+        ) {
             throw new DomainException('Financial approval limit denied');
         }
     }

@@ -29,10 +29,19 @@ final class FinancialAuthorizationTransaction
      * @return string Verified actor reference; does NOT authorize persistence or payment.
      */
     public function check(
-        string $token, string $csrf, string $duty, array $roles,
-        array $priorActors, bool $tenantActive, bool $periodOpen, bool $policyApproved,
-        int $amountCents, string $currency, array $approvedLimitsCents,
-        bool $delegationActive, bool $budgetAvailable
+        string $token,
+        string $csrf,
+        string $duty,
+        array $roles,
+        array $priorActors,
+        bool $tenantActive,
+        bool $periodOpen,
+        bool $policyApproved,
+        int $amountCents,
+        string $currency,
+        array $approvedLimitsCents,
+        bool $delegationActive,
+        bool $budgetAvailable
     ): string {
         if ($this->database->inTransaction()) {
             throw new DomainException('Independent financial authorization transaction required');

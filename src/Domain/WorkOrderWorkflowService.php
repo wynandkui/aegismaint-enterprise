@@ -34,14 +34,20 @@ final class WorkOrderWorkflowService
         if ($title === '' || strlen($title) > 255 || $asset < 1) {
             throw new DomainException('Invalid work request');
         }
-        return $this->execute($token, $csrf, $tenant, $property, $requestId,
+        return $this->execute(
+            $token,
+            $csrf,
+            $tenant,
+            $property,
+            $requestId,
             function (int $employee) use ($tenant, $property, $asset, $title): int {
                 $this->policy->requirePermission($employee, $tenant, $property, 'request.create');
                 if (!$this->orders->assetExists($tenant, $property, $asset)) {
                     throw new DomainException('Asset unavailable');
                 }
                 return $this->orders->createRequest($tenant, $property, $asset, $employee, $title);
-            });
+            }
+        );
     }
 
     public function create(string $token, string $csrf, int $tenant, int $property, int $request, string $number, string $title, string $requestId): int
@@ -49,11 +55,17 @@ final class WorkOrderWorkflowService
         if ($request < 1 || !preg_match('/^[A-Za-z0-9-]{3,64}$/D', $number) || trim($title) === '') {
             throw new DomainException('Invalid work order');
         }
-        return $this->execute($token, $csrf, $tenant, $property, $requestId,
+        return $this->execute(
+            $token,
+            $csrf,
+            $tenant,
+            $property,
+            $requestId,
             function (int $employee) use ($tenant, $property, $request, $number, $title): int {
                 $this->policy->requirePermission($employee, $tenant, $property, 'work_order.create');
                 return $this->orders->createOrder($tenant, $property, $request, $number, $title);
-            });
+            }
+        );
     }
 
     public function assign(string $token, string $csrf, int $tenant, int $property, int $order, int $technician, string $requestId): void
@@ -61,7 +73,12 @@ final class WorkOrderWorkflowService
         if ($technician < 1) {
             throw new DomainException('Invalid technician');
         }
-        $this->execute($token, $csrf, $tenant, $property, $requestId,
+        $this->execute(
+            $token,
+            $csrf,
+            $tenant,
+            $property,
+            $requestId,
             function (int $employee) use ($tenant, $property, $order, $technician): void {
                 $this->policy->requirePermission($employee, $tenant, $property, 'work_order.assign');
                 $this->policy->requirePermission($technician, $tenant, $property, 'work_order.transition');
@@ -69,12 +86,18 @@ final class WorkOrderWorkflowService
                     throw new DomainException('Work order not approved');
                 }
                 $this->orders->assign($tenant, $property, $order, $technician);
-            });
+            }
+        );
     }
 
     public function transition(string $token, string $csrf, int $tenant, int $property, int $order, string $expected, string $next, string $requestId): void
     {
-        $this->execute($token, $csrf, $tenant, $property, $requestId,
+        $this->execute(
+            $token,
+            $csrf,
+            $tenant,
+            $property,
+            $requestId,
             function (int $employee) use ($tenant, $property, $order, $expected, $next): void {
                 $this->policy->requirePermission($employee, $tenant, $property, 'work_order.transition');
                 $this->lifecycle->requireTransition($expected, $next);
@@ -82,7 +105,8 @@ final class WorkOrderWorkflowService
                     throw new DomainException('Stale work order transition');
                 }
                 $this->orders->transition($tenant, $property, $order, $expected, $next);
-            });
+            }
+        );
     }
 
     private function execute(string $token, string $csrf, int $tenant, int $property, string $requestId, callable $work): mixed
@@ -95,13 +119,15 @@ final class WorkOrderWorkflowService
             $identity = $this->sessions->verify($token, $csrf);
             $transactionId = (string) $this->database->query('SELECT txid_current()')->fetchColumn();
             $context = $this->signer->sign('employee:' . $identity->employeeId, $tenant, $requestId, $transactionId);
-            foreach ([
+            foreach (
+                [
                 'actor_ref' => $context['actor'],
                 'tenant_id' => $context['tenant'],
                 'request_id' => $context['request'],
                 'key_name' => $context['key'],
                 'signature' => $context['signature'],
-            ] as $setting => $value) {
+                ] as $setting => $value
+            ) {
                 $statement = $this->database->prepare('SELECT set_config(:setting,:value,true)');
                 $statement->execute(['setting' => 'aegismaint.' . $setting, 'value' => $value]);
             }

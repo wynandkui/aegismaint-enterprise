@@ -12,9 +12,13 @@ function check(bool $allow, string $duty, string $actor, array $roles, array $pr
     global $policy, $passed;
     try {
         $policy->authorize($duty, $actor, $roles, $prior, $tenant, $period, $approved);
-        if (!$allow) throw new RuntimeException('Forbidden duty allowed: ' . $duty);
+        if (!$allow) {
+            throw new RuntimeException('Forbidden duty allowed: ' . $duty);
+        }
     } catch (DomainException $e) {
-        if ($allow) throw $e;
+        if ($allow) {
+            throw $e;
+        }
     }
     ++$passed;
 }
