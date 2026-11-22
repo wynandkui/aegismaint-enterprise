@@ -40,3 +40,11 @@ This document is a release-blocker register, not a declaration of completion.
 - Distinct PostgreSQL LOGIN-role credentials, certificate provisioning, full live mTLS transport E2E, failure/race testing, and application login-route cutover remain unverified. The staged service is **not production ready**.
 - Do not expose issuer-php's FPM port; do not attach the issuer's database secrets to the normal application.
 - Status: **F-03 OPEN; NO PRODUCTION DEPLOYMENT**.
+
+## 2026-11-22 CI continuation and handoff
+
+- Previous F-03 code and database tests passed at `a8aabeb` and `34642fef`.
+- Transport job at `82ea37c8` failed **before network checks**: nginx could not open `/run/nginx.pid` on the unprivileged CI runner. This is a test harness environment error, not evidence that mutual TLS accepted or rejected certificates.
+- Commit `0078fcee` directs synthetic nginx PID and error log to the disposable test directory. GitHub Actions should rerun automatically; inspect its actual conclusion before marking transport accepted.
+- F-03 remains OPEN. Outstanding: end-to-end FastCGI issuer + PostgreSQL using distinct LOGIN credentials, untrusted-client certificate test, negative/race throttling tests, cutover wiring, and verified runtime INSERT removal.
+- Production and real user credentials unchanged; manual cutover SQL not executed.
