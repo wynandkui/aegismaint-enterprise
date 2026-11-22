@@ -41,7 +41,7 @@ $db->revoked = true;
 try {
     $run();
     throw new RuntimeException('Revoked accepted');
-} catch (RuntimeException $e) {
+} catch (DomainException $e) {
     if ($e->getMessage() !== 'Invalid session') {
         throw $e;
     }
