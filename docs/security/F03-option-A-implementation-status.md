@@ -48,3 +48,11 @@ This document is a release-blocker register, not a declaration of completion.
 - Commit `0078fcee` directs synthetic nginx PID and error log to the disposable test directory. GitHub Actions should rerun automatically; inspect its actual conclusion before marking transport accepted.
 - F-03 remains OPEN. Outstanding: end-to-end FastCGI issuer + PostgreSQL using distinct LOGIN credentials, untrusted-client certificate test, negative/race throttling tests, cutover wiring, and verified runtime INSERT removal.
 - Production and real user credentials unchanged; manual cutover SQL not executed.
+
+## 2026-11-22 distinct database credential acceptance gate
+
+- Added `tests/integration/f03_separate_login_role.php` and integrated it into `run_full_migrations.sh`.
+- Test creates a synthetic PostgreSQL LOGIN role, grants membership in the NOLOGIN issuer group, authenticates using a separate PDO connection and exercises failed logins, lockout, security events, successful issuance, and denied account updates.
+- CI creates and removes the synthetic cluster role; cleanup also runs after a test failure. No real secrets are stored or changed.
+- **Pending CI evidence:** this gate must not be marked passed until the PostgreSQL 17 full-migration-chain job succeeds.
+- This is a direct database-level E2E test, **not** yet a live nginx-to-PHP-FPM-to-PostgreSQL mTLS end-to-end test. Runtime INSERT cutover remains manual-only and not executed.
