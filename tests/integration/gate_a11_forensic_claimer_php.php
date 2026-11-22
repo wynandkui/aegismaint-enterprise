@@ -6,7 +6,6 @@ require_once __DIR__ . '/../../src/Security/VerifiedIdentity.php';
 require_once __DIR__ . '/../../src/Security/EmployeeSessionManager.php';
 require_once __DIR__ . '/../../src/Security/ForensicReleaseClaimer.php';
 
-use AegisMaint\Security\EmployeeSessionManager;
 use AegisMaint\Security\ForensicReleaseClaimer;
 
 final class SyntheticA11Pdo extends PDO
@@ -48,7 +47,7 @@ final class SyntheticA11Statement extends PDOStatement
     }
 }
 $db = new SyntheticA11Pdo();
-$claimer = new ForensicReleaseClaimer($db, new EmployeeSessionManager($db));
+$claimer = new ForensicReleaseClaimer($db);
 $token = str_repeat('a', 64);
 $csrf = str_repeat('b', 64);
 $result = $claimer->claim($token, $csrf, 'CASE-2026-001');

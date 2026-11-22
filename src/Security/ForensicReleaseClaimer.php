@@ -11,10 +11,13 @@ use Throwable;
 /** Isolated orchestration only; database EXECUTE remains withheld from runtime roles. */
 final class ForensicReleaseClaimer
 {
-    public function __construct(
-        private readonly PDO $database,
-        private readonly EmployeeSessionManager $sessions
-    ) {
+    private readonly EmployeeSessionManager $sessions;
+
+    public function __construct(private readonly PDO $database)
+    {
+        // Never accept a session manager backed by another connection: the
+        // session lock and claim MUST share this exact PostgreSQL transaction.
+        $this->sessions = new EmployeeSessionManager($database);
     }
 
     /** @return array{tenant_id:int,from_id:int,through_id:int} */
