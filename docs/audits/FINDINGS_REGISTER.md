@@ -25,11 +25,13 @@
 | AUD-002-N5 | Medium | Work requests editable after creation (audit-002 N5) | fixed-awaiting-verification | Additive migration 0023 rejects all DELETE and all UPDATE except the first NULL→non-NULL work-order link; original request intake fields remain immutable. Existing signed-context guard still applies to linkage. Four direct signed SQL denials and unchanged-state assertion pass; independent review pending. | **`db068dd`, `e1c6c1c`** | GitHub Actions **`45014277557` PASS (3/3 jobs)**: VS-01 PostgreSQL 17 workflow/concurrency, full migration chain 0001–0023, lint/static/style checks |
 | AUD-002-N6 | Low | Migration 0008 not re-runnable per database (audit-002 N6) | open | Sidestepped by a separate CI database service; applying 0008 twice on one cluster still fails (reviewer-verified). | — | — |
 | AUD-002-N7 | Low | Controller hides errors, no server-side logging (audit-002 N7) | fixed-awaiting-verification | Controller returns generic 403 for domain, JSON, SQLSTATE 42501 and known session/authorization denials; generic 500 for unexpected faults. Server-side logs contain only status and exception class, not messages, SQL, tokens or payload. Synthetic tests verify three classifications and sanitized logs; reviewer to assess completeness of error taxonomy. | **`532c141`, `84675de`, `e015622`** | GitHub Actions **`45015440024` PASS (3/3 jobs)**: PostgreSQL17 VS-01, 24-migration chain, lint/static/style; VS-02 controller 403/500/logging tests |
-| AUD-002-N8 | Low | PHP versions differ (audit-002 N8) | open | CI 8.3, Docker 8.4, baseline 8.2+. | — | — |
+| AUD-002-N8 | Low | PHP versions differ (audit-002 N8) | fixed-awaiting-verification | Both GitHub Actions PHP test/static jobs now use PHP 8.4, matching `docker/php/Dockerfile` PHP-FPM 8.4. PHP 8.2+ remains historical compatibility target but PHP 8.2 compatibility is not certified; reviewer to determine whether minimum-version matrix is needed. Updated server mapping, GUI readiness, roadmap, checklist, README and changelog. | **`9d4ac34`** | GitHub Actions **`45015881875` PASS (3/3 jobs)**: PHP 8.4 VS-01 PostgreSQL17, 24-migration chain, PHP 8.4 lint/static/style |
 | AUD-003-N1 | Medium | No separation of duties: one manager can create, approve, verify and close an order | open | Needs a business decision on the rules. | — | — |
 | AUD-003-N2 | Low | `FOR SHARE` lock removed from asset lookup for the restricted role | open | Composite FK still protects the insert; record the trade-off. | `d037fb5` | — |
 
 ## Requests to reviewer
+
+- **Claude re-verification requested — AUD-002-N8:** inspect PHP 8.4 alignment in `.github/workflows/foundation.yml` and `docker/php/Dockerfile`, CI `45015881875` (3/3 PASS), and documentation in `docs/architecture/SERVER_FILE_MAPPING_AND_GUI_TEST_PLAN.md`. Evaluate whether historical PHP 8.2+ compatibility needs a separate CI matrix or a formal minimum-version ADR. Only Claude may mark `verified-closed`.
 
 - **Claude re-verification requested — AUD-002-N7:** inspect controller error taxonomy, 403 vs 500 behavior, safe class-only operational logging, and synthetic tests in `tests/integration/vs02_ui_security.php` (commits `532c141`, `84675de`, `e015622`; CI `45015440024`). Evaluate whether RuntimeException allowlist and SQLSTATE handling could misclassify operational faults or leak information; only Claude may mark `verified-closed`.
 
@@ -53,6 +55,8 @@
 - AUD-001-03: remains **open**; baseline static/style audits now execute, but are not blocking.
 
 ## Change history
+
+- 2026-11-22 (developer): AUD-002-N8 set to `fixed-awaiting-verification`; CI PHP 8.4/runtime alignment, GUI deployment mapping and progress docs updated, CI `45015881875` passed; Claude review pending.
 
 - 2026-11-22 (developer): AUD-002-N7 set to `fixed-awaiting-verification`; controller 403/500 classification and sanitized logging CI `45015440024` passed; independent review pending.
 
