@@ -112,5 +112,70 @@ $workflow->transition($token, $csrf, 1, 1, $race, 'draft', 'submitted', 'vs01_tr
 deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $race, 'submitted', 'approved', 'vs01_role_denied_006'), 'technician cannot approve work');
 deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $race, 'submitted', 'rejected', 'vs01_role_denied_007'), 'technician cannot reject work');
 deniedSql42501(fn () => $workflow->transition($techToken, $techCsrf, 1, 1, $race, 'submitted', 'cancelled', 'vs01_role_denied_008'), 'technician cannot cancel work');
+// Direct SQL tests the database trigger, bypassing PHP transition validation.
+$db->beginTransaction();
+try {
+    $tx = (string) $db->query('SELECT txid_current()')->fetchColumn();
+    $signed = (new AuditContextSigner($secret, 'vs01_key'))->sign('employee:1', 1, 'vs01_direct_invalid_001', $tx);
+    foreach (
+        ['actor_ref' => $signed['actor'], 'tenant_id' => $signed['tenant'],
+        'request_id' => $signed['request'], 'key_name' => $signed['key'],
+        'signature' => $signed['signature']] as $setting => $value
+    ) {
+        $config = $db->prepare('SELECT set_config(:name,:value,true)');
+        $config->execute(['name' => 'aegismaint.' . $setting, 'value' => $value]);
+    }
+    deniedSql42501(
+        fn () => $db->exec("UPDATE work_orders SET status='closed' WHERE id={$race}"),
+        'signed direct SQL invalid submitted-to-closed transition denied'
+    );
+} finally {
+    if ($db->inTransaction()) {
+        $db->rollBack();
+    }
+}
+assertVs(
+    $db->query("SELECT status FROM work_orders WHERE id={$race}")->fetchColumn() === 'submitted',
+    'invalid direct SQL transition preserved submitted status'
+);
+
+// Real controller + real synthetic employee sessions + PostgreSQL role guard.
+require_once __DIR__ . '/../../src/Http/WorkOrderController.php';
+$controller = new \AegisMaint\Http\WorkOrderController($workflow);
+$headers = [
+    'HTTPS' => 'on', 'HTTP_HOST' => 'cmms.example', 'HTTP_ORIGIN' => 'https://cmms.example',
+    'CONTENT_TYPE' => 'application/json', 'REQUEST_METHOD' => 'POST',
+    'HTTP_X_CSRF_TOKEN' => $techCsrf, 'HTTP_X_REQUEST_ID' => 'vs01_http_denied_001',
+];
+$payload = json_encode([
+    'tenant_id' => 1, 'property_id' => 1, 'work_order_id' => $race,
+    'expected_status' => 'submitted', 'next_status' => 'approved',
+], JSON_THROW_ON_ERROR);
+http_response_code(200);
+ob_start();
+$controller->dispatch('/api/work-orders/transition', $headers, ['__Host-aegismaint' => $techToken], $payload);
+$deniedBody = json_decode((string) ob_get_clean(), true, 32, JSON_THROW_ON_ERROR);
+assertVs(
+    http_response_code() === 403 && ($deniedBody['error'] ?? '') === 'Work order operation denied',
+    'controller denies technician approval with real PostgreSQL guard'
+);
+assertVs(
+    $db->query("SELECT status FROM work_orders WHERE id={$race}")->fetchColumn() === 'submitted',
+    'controller denial preserves work order state'
+);
+$headers['HTTP_X_CSRF_TOKEN'] = $csrf;
+$headers['HTTP_X_REQUEST_ID'] = 'vs01_http_allowed_001';
+http_response_code(200);
+ob_start();
+$controller->dispatch('/api/work-orders/transition', $headers, ['__Host-aegismaint' => $token], $payload);
+$allowedBody = json_decode((string) ob_get_clean(), true, 32, JSON_THROW_ON_ERROR);
+assertVs(
+    http_response_code() === 200 && ($allowedBody['data']['accepted'] ?? false) === true,
+    'controller accepts manager approval with real PostgreSQL guard'
+);
+assertVs(
+    $db->query("SELECT status FROM work_orders WHERE id={$race}")->fetchColumn() === 'approved',
+    'controller approval persists approved status'
+);
 file_put_contents('/tmp/aegismaint_vs01_fixture.json', json_encode(['race' => $race, 'token' => $token, 'csrf' => $csrf, 'secret' => $secret], JSON_THROW_ON_ERROR));
 echo "RESULT: workflow acceptance PASS (synthetic disposable database)\n";
