@@ -8,7 +8,7 @@ services:
       ISSUER_PG_DSN: ${ISSUER_PG_DSN:?dedicated issuer DSN required}
       ISSUER_PG_USER: ${ISSUER_PG_USER:?dedicated issuer LOGIN required}
       ISSUER_PG_PASSWORD: ${ISSUER_PG_PASSWORD:?dedicated issuer secret required}
-    networks: [issuer-internal]
+    networks: [issuer-internal, issuer-db]
     restart: "no"
     read_only: true
     security_opt: [no-new-privileges:true]
@@ -27,4 +27,8 @@ services:
     tmpfs: [/var/cache/nginx, /var/run, /tmp]
 networks:
   issuer-internal:
+    internal: true
+  # Dedicated database-side bridge. PostgreSQL must be explicitly attached to
+  # this network; do not connect the ordinary CMMS runtime or publish FPM.
+  issuer-db:
     internal: true
