@@ -145,6 +145,8 @@ if (in_array($path, ['/api/assets', '/api/work-orders'], true)) {
             $property,
             $path === '/api/assets' ? 'assets' : 'work-orders'
         );
+        // JSON-only endpoint with nosniff and HTML metacharacter escaping; not HTML rendering.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode(['data' => $rows, 'tenant_id' => $tenant, 'property_id' => $property], JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     } catch (Throwable) {
         http_response_code(403);
