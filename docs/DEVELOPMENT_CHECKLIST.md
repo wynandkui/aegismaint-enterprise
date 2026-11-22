@@ -39,6 +39,7 @@
 - [x] A11 real approval-service TCP LOGIN identity, function-only privilege boundary, and invalid-session denial PASS (positive authenticated approval and concurrency pending)
 - [x] A11 isolated approval CSRF mismatch and duplicate approval rejection regression PASS (rollback-only, not TCP positive or concurrent)
 - [x] A11 experimental PHP approval client fail-closed against replayable session/CSRF hashes; 2/2 regression PASS (secure redesign and live PDO pending)
+- [x] A11 isolated service role EXECUTE on replayable SQL approval function revoked; real TCP LOGIN privilege check PASS
 - [x] Live employee/tenant/forensic-duty predicates and rollback-only SQL tests
 - [x] Single-use `a11_claim_forensic_release` transaction prototype; 1 successful claim, 4 expected denials in isolated SQL
 - [x] Session-bound PHP claim orchestration; 3/3 mock-PDO tests, verification and claim in same transaction and same PDO connection

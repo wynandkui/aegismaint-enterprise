@@ -16,3 +16,7 @@ The isolated `a11_submit_approval_authenticated(token_hash,csrf_hash,...)` funct
 ## Status
 
 A11 and Security Gate 11 **OPEN**. Isolated SQL function research and earlier tests are preserved as evidence, not authorization to deploy. No public approval endpoint or production forensic export is enabled.
+
+## Containment update (2026-11-22)
+
+The isolated `a11_approval_service_probe` role has had EXECUTE on the replayable approval function explicitly revoked. Real authenticated TCP privilege check confirmed `EXECUTE=false` and direct approvals `INSERT=false`. See `docs/test-evidence/2026-11-22-a11-replayable-function-privilege-revocation.md`. The function still exists for isolated research; prior positive role tests predate the revocation.
