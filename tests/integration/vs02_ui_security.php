@@ -91,7 +91,8 @@ foreach ([
     ['42501', 403], ['23505', 409], ['23503', 409], ['22001', 422],
     ['22P02', 422], ['08006', 500], ['42P01', 500],
 ] as [$sqlstate, $expected]) {
-    $exception = new PDOException('synthetic SQL failure', $sqlstate);
+    $exception = new PDOException('synthetic SQL failure');
+    $exception->errorInfo = [$sqlstate, null, null];
     if ($statusMethod->invoke(null, $exception) !== $expected) {
         throw new RuntimeException('SQLSTATE classification regression: ' . $sqlstate);
     }
