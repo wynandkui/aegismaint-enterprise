@@ -84,3 +84,22 @@ try {
     unlink($logPath);
 }
 echo "PASS: VS-02 controller 403/500 classification and sanitized exception logging (3)\n";
+
+// AUD-002-N7: classify SQLSTATE by machine-readable code, not message strings.
+$statusMethod = (new ReflectionClass(WorkOrderController::class))->getMethod('errorStatus');
+foreach ([
+    ['42501', 403], ['23505', 409], ['23503', 409], ['22001', 422],
+    ['22P02', 422], ['08006', 500], ['42P01', 500],
+] as [$sqlstate, $expected]) {
+    $exception = new PDOException('synthetic SQL failure', $sqlstate);
+    if ($statusMethod->invoke(null, $exception) !== $expected) {
+        throw new RuntimeException('SQLSTATE classification regression: ' . $sqlstate);
+    }
+}
+if ($statusMethod->invoke(null, new RuntimeException('Invalid session')) !== 500) {
+    throw new RuntimeException('Message-based authorization bypass regression');
+}
+if ($statusMethod->invoke(null, new DomainException('Invalid session')) !== 403) {
+    throw new RuntimeException('Typed authorization regression');
+}
+echo "PASS: AUD-002-N7 SQLSTATE 403/409/422/500 and typed authorization classification (9)\\n";
