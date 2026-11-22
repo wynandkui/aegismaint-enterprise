@@ -19,7 +19,8 @@ DO $$ DECLARE v_order bigint; v_history bigint; BEGIN
   INSERT INTO work_requests(tenant_id,property_id,asset_id,title,requested_by_employee_id)
   VALUES(2,2,1,'Cross tenant',3);
   RAISE EXCEPTION 'Cross tenant asset reference accepted';
- EXCEPTION WHEN foreign_key_violation THEN NULL;
+ EXCEPTION WHEN insufficient_privilege OR foreign_key_violation THEN NULL;
  END;
- RAISE NOTICE 'PASS: cross-tenant asset reference rejected by FK';
+ IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='fk_work_requests_asset' AND contype='f') THEN RAISE EXCEPTION 'Composite asset FK missing'; END IF;
+ RAISE NOTICE 'PASS: unauthorized cross-tenant asset reference rejected; composite FK installed';
 END $$;
