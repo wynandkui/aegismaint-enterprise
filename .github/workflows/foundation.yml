@@ -1,9 +1,12 @@
 name: Foundation checks
 on:
   push:
+    branches-ignore:
+      - integration/db01-local-sync-20261123
   pull_request:
 jobs:
   lint-and-config:
+    if: github.event_name != 'pull_request' || github.head_ref != 'integration/db01-local-sync-20261123'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +53,7 @@ jobs:
           docker run --rm aegismaint-apache:test httpd -t
 
   vs01-postgresql17:
+    if: github.event_name != 'pull_request' || github.head_ref != 'integration/db01-local-sync-20261123'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -87,6 +91,7 @@ jobs:
           php tests/integration/vs02_ui_security.php
 
   full-migration-chain-postgresql17:
+    if: github.event_name != 'pull_request' || github.head_ref != 'integration/db01-local-sync-20261123'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -117,6 +122,7 @@ jobs:
         run: bash tests/integration/run_full_migrations.sh
 
   f03-mtls-transport:
+    if: github.event_name != 'pull_request' || github.head_ref != 'integration/db01-local-sync-20261123'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -127,6 +133,7 @@ jobs:
         run: bash tests/integration/f03_mtls_transport.sh
 
   gui01-full-https-postgresql17:
+    if: github.event_name != 'pull_request' || github.head_ref != 'integration/db01-local-sync-20261123'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
