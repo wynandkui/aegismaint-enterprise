@@ -25,8 +25,8 @@ done
 sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d "$DB" -P pager=off <<'SQL'
 DO $$
 BEGIN
- IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r') <> 39 THEN
-  RAISE EXCEPTION 'Expected 39 application tables after 0026';
+ IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r') <> 42 THEN
+  RAISE EXCEPTION 'Expected 42 application tables after 0031';
  END IF;
  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='fk_work_execution_logs_task') THEN
   RAISE EXCEPTION 'Missing work execution task scope FK';
@@ -38,6 +38,6 @@ BEGIN
   RAISE EXCEPTION 'Missing immutable movement trigger';
  END IF;
 END $$;
-SELECT 'PASS: 26 migrations, 39 application tables, required scope and inventory guards' AS acceptance;
+SELECT 'PASS: 31 migrations, 42 application tables, required scope and inventory guards' AS acceptance;
 SQL
 python3 tools/check_db_naming.py
