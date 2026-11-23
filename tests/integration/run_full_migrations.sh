@@ -4,6 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=aegismaint_all_migrations_ci
 DB_SECOND=aegismaint_n6_second_ci
+# Fail closed before creating databases or modifying cluster-global roles.
+# A pre-existing CI login must never be dropped by this test runner.
+psql -X -v ON_ERROR_STOP=1 -At -d postgres -c 'SELECT 1' >/dev/null
+if [[ "$(psql -X -v ON_ERROR_STOP=1 -At -d postgres -c "SELECT count(*) FROM pg_roles WHERE rolname='aegismaint_issuer_ci_login'")" != '0' ]]; then
+  echo 'FAIL: CI issuer login already exists; refusing unsafe cleanup' >&2
+  exit 1
+fi
 if psql -X -At -d postgres -c "SELECT 1 FROM pg_database WHERE datname='$DB'" | grep -qx 1; then
   echo 'FAIL: full-chain test database already exists' >&2
   exit 1
