@@ -1,6 +1,6 @@
 # DB-01B — Physical schema inventory and functional gap assessment
 
-Status: **catalog evidence collected, domain schema expansion pending**. PostgreSQL 17 only. Captured 2026-11-23 from a disposable PostgreSQL 17 database after migrations 0001–0028; excludes three synthetic DB-01A negative-test objects.
+Status: **historical pre-0029 catalog snapshot; domain schema expansion pending**. PostgreSQL 17 only. Captured 2026-11-23 from a disposable PostgreSQL 17 database after migrations 0001–0028; excludes three synthetic DB-01A negative-test objects.
 
 ## Verified PostgreSQL catalog counts
 
@@ -35,11 +35,11 @@ These counts are database catalog evidence, **not** evidence of completed applic
 - Work order tasks and assignments exist, but there are **no physical tables yet** for work order labor/material consumption, checklists, attachments, failure codes or downtime.
 - The current catalog does not yet implement full preventive maintenance scheduling, stores/procurement, plant operations, safety permits/LOTO, contractor qualifications, hospitality service windows, integrations or analytics read models.
 
-## Next additive migration candidates (not yet applied)
+## Domain expansion backlog (snapshot captured before migration 0029)
 
 | Domain | Proposed first entities | Acceptance criteria |
 | --- | --- | --- |
-| Preventive maintenance | pm_plans, pm_plan_assets, pm_tasks, pm_schedule_rules, pm_occurrences | Cross-tenant FK rejection; due-date generation idempotency; no duplicate WO |
+| Preventive maintenance | Migration 0029 now introduces pm_plans, pm_plan_assets and pm_occurrences; pm_tasks and pm_schedule_rules remain candidates | Cross-tenant FK rejection; due-date generation idempotency; no duplicate WO |
 | Stores | suppliers, warehouses, stock_items, stock_movements, stock_reservations | Immutable posted stock ledger; tenant isolation; no unauthorized negative stock |
 | Work-order execution | work_order_labor, work_order_materials, work_order_checklists, work_order_attachments | Scoped technician access; immutable approved time; attachment least privilege |
 | Plant and utilities | generator_sets, generator_runs, fuel_movements, utility_tariffs, consumption_periods | Monotonic meter checks with rollover rules; fuel reconciliation; safe tariff versioning |
@@ -58,4 +58,4 @@ These counts are database catalog evidence, **not** evidence of completed applic
 
 ## Implementation safeguards
 
-Use additive migration numbers starting at 0029; schema migrations should be atomic and deterministic, tenant-aware with composite foreign keys, and covered by PostgreSQL 17 isolated acceptance tests. Do not merge security PRs, revoke runtime session INSERT, or deploy without completing the relevant gates. PostgreSQL-only remains the architectural decision.
+Migration 0029 is already allocated to the preventive-maintenance foundation. Inspect the current migration directory and use the next available number (0030 at the time of this update); schema migrations should be atomic and deterministic, tenant-aware with composite foreign keys, and covered by PostgreSQL 17 isolated acceptance tests. Do not merge security PRs, revoke runtime session INSERT, or deploy without completing the relevant gates. PostgreSQL-only remains the architectural decision.
