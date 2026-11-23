@@ -112,9 +112,11 @@ try {
     );
     $checkRotation->execute(['id' => $id]);
     $rotated = $checkRotation->fetch(PDO::FETCH_ASSOC);
-    if (!is_array($rotated)
+    if (
+        !is_array($rotated)
         || !hash_equals($rotated['token_hash'], $replacementToken)
-        || !hash_equals($rotated['csrf_hash'], $replacementCsrf)) {
+        || !hash_equals($rotated['csrf_hash'], $replacementCsrf)
+    ) {
         throw new LogicException('Rotation did not persist replacement credential hashes');
     }
     echo "PASS: F-03 restricted-role valid rotation, invalid CSRF and replay rejection\\n";
