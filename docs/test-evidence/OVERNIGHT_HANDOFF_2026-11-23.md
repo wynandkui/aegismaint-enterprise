@@ -77,3 +77,6 @@
 - [ ] Create PostgreSQL 17 catalog-derived full schema reference (per-column dictionary, constraints, indexes, views, functions, triggers, privileges, FK relationships and migration provenance), not just historical table counts.
 - [ ] Add and verify nonconflicting migrations for the remaining DB-01B domains, using number 0030 onward only after inspecting the current directory.
 - [ ] Provision the requested standalone logical local test database only after PostgreSQL 16 compatibility and authorized local administrative access are resolved.
+
+### CI alert — Run 3
+- GitHub Actions [run 45092200819](https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45092200819) for `aa11779f` reports **failure on all five jobs**, including lint and PostgreSQL 17 migration chain. GitHub returned no job steps and its job-log download returned a BlobNotFound/404 error; root cause **not verified**. This must not be presented as a successful or even executed migration test. [Run 45092217655](https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45092217655) for handoff commit `f7724d60` also reports failure. Check GitHub Actions run UI for workflow-level billing/quota/runner/permissions errors before changing source code; do not rerun repeatedly without diagnosis.
