@@ -18,7 +18,7 @@ SECTIONS = {
     "DB01A: column identifiers": ("column", 4),
     "DB01A: named constraints": ("constraint", 5),
     "DB01A: index identifiers (exclude constraint-backed indexes)": ("index", 4),
-    "DB01A: user-defined functions and triggers": ("routine", 3),
+    "DB01A: user-defined functions and triggers": ("routine", 4),
 }
 
 
