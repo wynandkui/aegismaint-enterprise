@@ -54,8 +54,8 @@ try {
         [
         ['body' => '{broken', 'status' => 422, 'error' => 'Invalid work order data',
             'class' => 'JsonException'],
-        ['body' => '{}', 'status' => 403, 'error' => 'Work order operation denied',
-            'class' => 'DomainException'],
+        ['body' => '{}', 'status' => 422, 'error' => 'Invalid work order data',
+            'class' => 'AegisMaint\Domain\InvalidWorkOrderDataException'],
         ['body' => '{"tenant_id":1,"property_id":1,"asset_id":1,"title":"Test"}',
             'status' => 500, 'error' => 'Internal server error', 'class' => 'Error'],
         ] as $case
@@ -85,6 +85,36 @@ try {
     unlink($logPath);
 }
 echo "PASS: VS-02 controller 403/422/500 classification and sanitized exception logging (3)\n";
+
+// Strict work-order identifier regression: only positive, in-range integers or
+// canonical decimal integer strings are accepted. No unsafe casts are allowed.
+$overflow = (string) ((int) 0 - 1);
+if (PHP_INT_MAX === 9223372036854775807) {
+    $overflow = '9223372036854775808';
+} else {
+    $overflow = '2147483648';
+}
+$identifierCases = [
+    ['/api/work-requests', ['tenant_id' => 1, 'property_id' => 1, 'asset_id' => '2abc', 'title' => 'Test']],
+    ['/api/work-orders/create', ['tenant_id' => 1, 'property_id' => 1, 'request_id' => 1.5, 'number' => 'WO-1', 'title' => 'Test']],
+    ['/api/work-orders/assign', ['tenant_id' => 1, 'property_id' => 1, 'work_order_id' => true, 'employee_id' => 2]],
+    ['/api/work-orders/assign', ['tenant_id' => 1, 'property_id' => 1, 'work_order_id' => 1, 'employee_id' => $overflow]],
+    ['/api/work-orders/transition', ['tenant_id' => 1, 'property_id' => 1, 'work_order_id' => 0, 'expected_status' => 'draft', 'next_status' => 'submitted']],
+    ['/api/work-orders/transition', ['tenant_id' => $overflow, 'property_id' => 1, 'work_order_id' => 1, 'expected_status' => 'draft', 'next_status' => 'submitted']],
+    ['/api/work-orders/transition', ['tenant_id' => 1, 'property_id' => '01', 'work_order_id' => 1, 'expected_status' => 'draft', 'next_status' => 'submitted']],
+    ['/api/work-orders/transition', '{"tenant_id":1,"property_id":1,"work_order_id":1.0,"expected_status":"draft","next_status":"submitted"}'],
+];
+foreach ($identifierCases as $index => [$path, $payload]) {
+    http_response_code(200);
+    ob_start();
+    $body = is_string($payload) ? $payload : json_encode($payload, JSON_THROW_ON_ERROR);
+    $classifiedController->dispatch($path, $validHeaders, [], $body);
+    $result = json_decode((string) ob_get_clean(), true, 32, JSON_THROW_ON_ERROR);
+    if (http_response_code() !== 422 || ($result['error'] ?? '') !== 'Invalid work order data') {
+        throw new RuntimeException('Malformed work-order identifier case ' . $index . ' was not rejected as 422');
+    }
+}
+echo "PASS: strict work-order identifier validation rejects malformed, zero, fractional, boolean and overflow IDs\n";
 
 // AUD-002-N7: classify SQLSTATE by machine-readable code, not message strings.
 $statusMethod = (new ReflectionClass(WorkOrderController::class))->getMethod('errorStatus');
