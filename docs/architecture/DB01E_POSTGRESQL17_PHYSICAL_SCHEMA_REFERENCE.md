@@ -112,6 +112,62 @@ WHERE c.relkind IN ('r','p','v','m','S','f')
 ORDER BY object_type, object_name;
 ```
 
+
+### Row-level security, policies and forced-RLS posture
+
+```sql
+SELECT n.nspname AS schema_name, c.relname AS table_name,
+       c.relrowsecurity AS rls_enabled, c.relforcerowsecurity AS rls_forced,
+       p.polname AS policy_name, p.polcmd AS command,
+       p.polpermissive AS permissive, p.polroles::text AS roles,
+       pg_get_expr(p.polqual, p.polrelid) AS using_expression,
+       pg_get_expr(p.polwithcheck, p.polrelid) AS check_expression
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+LEFT JOIN pg_policy p ON p.polrelid = c.oid
+WHERE c.relkind IN ('r','p')
+  AND n.nspname NOT IN ('pg_catalog','information_schema')
+ORDER BY n.nspname, c.relname, p.polname;
+```
+
+A null policy name is **not** proof of tenant isolation. Review every application query's tenant/property predicates and composite foreign keys, and distinguish application-enforced scoping from database-enforced RLS. Test cross-tenant reads, writes and updates with ordinary runtime credentials, not database-owner credentials.
+
+### Default privileges and role membership
+
+```sql
+SELECT pg_get_userbyid(d.defaclrole) AS grantor_role,
+       COALESCE(n.nspname, '<all schemas>') AS schema_name,
+       d.defaclobjtype AS object_type,
+       d.defaclacl::text AS default_acl
+FROM pg_default_acl d
+LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace
+ORDER BY grantor_role, schema_name, object_type;
+
+SELECT parent.rolname AS granted_role, member.rolname AS member_role,
+       am.admin_option, am.inherit_option, am.set_option
+FROM pg_auth_members am
+JOIN pg_roles parent ON parent.oid = am.roleid
+JOIN pg_roles member ON member.oid = am.member
+ORDER BY parent.rolname, member.rolname;
+```
+
+Role membership is cluster-level metadata: **redact unrelated roles** before publishing an export. Compare runtime, migration, issuer and testing identities separately; confirm that database ownership does not imply PostgreSQL cluster superuser. Default ACLs can grant privileges to future tables even when current object ACLs look restricted.
+
+### Security-definer routine and search-path review
+
+```sql
+SELECT n.nspname AS schema_name, p.proname AS routine_name,
+       pg_get_function_identity_arguments(p.oid) AS arguments,
+       pg_get_userbyid(p.proowner) AS owner,
+       p.prosecdef AS security_definer, p.proconfig AS function_settings,
+       p.proacl::text AS routine_acl
+FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname NOT IN ('pg_catalog','information_schema')
+ORDER BY n.nspname, p.proname, arguments;
+```
+
+For each SECURITY DEFINER routine, verify a safe fixed search path, controlled EXECUTE privileges, tenant/property scope, audit provenance and negative tests. A catalog listing alone cannot certify safe authorization.
+
 ### Foreign-key relationship edges (for ERD)
 
 ```sql
