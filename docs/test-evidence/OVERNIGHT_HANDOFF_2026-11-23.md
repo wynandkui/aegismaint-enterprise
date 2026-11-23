@@ -80,3 +80,16 @@
 
 ### CI alert — Run 3
 - GitHub Actions [run 45092200819](https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45092200819) for `aa11779f` reports **failure on all five jobs**, including lint and PostgreSQL 17 migration chain. GitHub returned no job steps and its job-log download returned a BlobNotFound/404 error; root cause **not verified**. This must not be presented as a successful or even executed migration test. [Run 45092217655](https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45092217655) for handoff commit `f7724d60` also reports failure. Check GitHub Actions run UI for workflow-level billing/quota/runner/permissions errors before changing source code; do not rerun repeatedly without diagnosis.
+
+
+### Run 4 — 03:57–04:xx SAST
+- Verified PR #16 remains open and unmerged; branch HEAD before this run was `b96d6f03bfec7cdc0bfe31061d4f908d11dd56a0`. Its GitHub Actions workflow run [45092243992](https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45092243992) completed **failure**. Earlier [45092200819](https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45092200819) reported all five jobs failed; neither result is a passing gate. The GitHub connector returned job conclusions but no actionable failure logs; root cause remains **unverified**. Do not rerun all jobs blindly or claim tests pass.
+- Desktop Commander successfully executed a read-only command on the Lenovo: the local repository checkout was at `e1c8f53` (not current PR HEAD), and the existing PostgreSQL cluster is **16/main, online, localhost port 5432**. A `gh run view ... --log-failed` attempt returned no diagnostic output. No local database, role, service or networking change occurred.
+- Commit `74a52fbc375c81eaad045c0904cfe1a26949e9db` adds [DB-01E PostgreSQL 17 schema reference](../architecture/DB01E_POSTGRESQL17_PHYSICAL_SCHEMA_REFERENCE.md) with read-only catalog extraction SQL for tables/columns, constraints, indexes, views, triggers, functions, grants and FK relationships, plus an explicit domain completion gate. This is a reproducible extraction framework, **not yet the populated full catalog**.
+- CodeRabbit's latest review timeline contained earlier findings already addressed in commits `06627317`, `fae24729`, `aa11779f`; there is no verified new approval. No Copilot involvement.
+- DB-01D transactional occurrence issuance and concurrency tests were **not** implemented during this run. Do not declare DB design/testing complete.
+
+### Tomorrow: user assistance required — additional items from Run 4
+- [ ] Open [failing Actions run 45092243992](https://github.com/wynandkui/aegismaint-enterprise/actions/runs/45092243992) and inspect the first failing step / job log; share the error if the GitHub connector cannot retrieve logs. Distinguish infrastructure outage from code regression before rerunning.
+- [ ] Decide whether to keep local PostgreSQL 16 for compatibility-only DBeaver testing while PostgreSQL 17 CI remains authoritative. Approve authorized local role/database provisioning only after confirming that localhost-only authentication is enforced.
+- [ ] The laptop checkout is behind the review branch; do not run local migrations on it until the intended branch and target database have been verified.
