@@ -51,7 +51,7 @@ def main():
     exists = sql("SELECT to_regclass('public.local_test_migration_history') IS NOT NULL")
     if exists == 'f':
         # Initial baseline only for the already installed 24-migration schema.
-        if len(files) != 24 or files[0].name != '0001_foundation.sql' or files[-1].name != '0024_work_order_transition_source.sql':
+        if len(files) < 24 or files[0].name != '0001_foundation.sql' or files[23].name != '0024_work_order_transition_source.sql':
             raise RuntimeError('Unexpected migration set: baseline must be reviewed')
         count = sql("SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r'")
         if count != '33':
@@ -59,7 +59,7 @@ def main():
         sql('CREATE TABLE public.local_test_migration_history ('
             'filename text PRIMARY KEY, sha256 char(64) NOT NULL, '
             'applied_at timestamptz NOT NULL DEFAULT clock_timestamp())')
-        for path in files:
+        for path in files[:24]:
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             sql("INSERT INTO public.local_test_migration_history(filename,sha256) "
                 "VALUES ('%s','%s')" % (path.name, digest))

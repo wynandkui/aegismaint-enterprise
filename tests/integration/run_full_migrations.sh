@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All 0001-0024 migrations on a separate disposable database.
+# All numbered migrations on a separate disposable database.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=aegismaint_all_migrations_ci
@@ -17,4 +17,4 @@ for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   echo "Applying $(basename "$migration")"
   python3 tools/apply_test_migration.py "$DB" "$migration" >/dev/null
 done
-printf 'PASS: full migration chain 0001-0024 applied on disposable PostgreSQL database\n'
+printf 'PASS: full numbered migration chain applied on disposable PostgreSQL database\n'
