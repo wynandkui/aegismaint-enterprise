@@ -8,6 +8,8 @@ use AegisMaint\Security\EmployeeLoginService;
 use AegisMaint\Security\AuthSecurityEvents;
 use AegisMaint\Security\EmployeeSessionManager;
 use RuntimeException;
+use DomainException;
+use PDOException;
 
 /** HTTPS-only authentication boundary; trusted web-server must set HTTPS=on. */
 final class AuthController
@@ -49,7 +51,11 @@ final class AuthController
             }
             try {
                 $tokens = $this->login->login($payload['login'], $payload['password']);
-            } catch (RuntimeException) {
+            } catch (PDOException $error) {
+                error_log('AegisMaint authentication database failure sqlstate=' . (string) $error->getCode());
+                $this->respond(503, ['error' => 'Authentication temporarily unavailable']);
+                return;
+            } catch (RuntimeException | DomainException) {
                 $this->respond(401, ['error' => 'Invalid credentials or temporarily unavailable']);
                 return;
             }
@@ -61,7 +67,11 @@ final class AuthController
             try {
                 $identity = $this->sessions->verify($cookies['__Host-aegismaint'] ?? '');
                 $this->respond(200, ['authenticated' => true, 'employee_id' => $identity->employeeId]);
-            } catch (RuntimeException) {
+            } catch (PDOException $error) {
+                error_log('AegisMaint authentication database failure sqlstate=' . (string) $error->getCode());
+                $this->respond(503, ['error' => 'Authentication temporarily unavailable']);
+                return;
+            } catch (RuntimeException | DomainException) {
                 $this->events->record('session_denied');
                 $this->respond(401, ['error' => 'Unauthorized']);
             }
@@ -77,7 +87,11 @@ final class AuthController
                     $cookies['__Host-aegismaint'] ?? '',
                     (string) ($server['HTTP_X_CSRF_TOKEN'] ?? '')
                 );
-            } catch (RuntimeException) {
+            } catch (PDOException $error) {
+                error_log('AegisMaint authentication database failure sqlstate=' . (string) $error->getCode());
+                $this->respond(503, ['error' => 'Authentication temporarily unavailable']);
+                return;
+            } catch (RuntimeException | DomainException) {
                 $this->events->record('csrf_denied');
                 $this->respond(403, ['error' => 'Request denied']);
                 return;
@@ -97,7 +111,11 @@ final class AuthController
                 $this->sessions->verify($token, is_string($csrf) ? $csrf : '');
                 $this->sessions->revoke($token);
                 $this->events->record('logout');
-            } catch (RuntimeException) {
+            } catch (PDOException $error) {
+                error_log('AegisMaint authentication database failure sqlstate=' . (string) $error->getCode());
+                $this->respond(503, ['error' => 'Authentication temporarily unavailable']);
+                return;
+            } catch (RuntimeException | DomainException) {
                 $this->events->record('csrf_denied');
                 $this->respond(403, ['error' => 'Request denied']);
                 return;

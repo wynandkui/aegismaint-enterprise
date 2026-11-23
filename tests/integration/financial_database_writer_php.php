@@ -34,7 +34,7 @@ $db->revoked = true;
 try {
     $writer->approve($token, $csrf, 1, 8, 'po.approve');
     throw new RuntimeException('Revoked allowed');
-} catch (RuntimeException $e) {
+} catch (DomainException $e) {
     if ($e->getMessage() !== 'Invalid session') {
         throw $e;
     }

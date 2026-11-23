@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace AegisMaint\Security;
 
 use PDO;
+use DomainException;
 use RuntimeException;
+
+// Legacy integration harnesses load this class directly without Composer autoloading.
+require_once __DIR__ . '/InvalidSessionException.php';
 
 /** Server-side opaque sessions, absolute/idle expiry, atomic rotation and epoch invalidation. */
 final class EmployeeSessionManager
@@ -46,7 +50,7 @@ final class EmployeeSessionManager
     {
         self::validateToken($token);
         if ($csrf !== null && !preg_match('/^[a-f0-9]{64}$/D', $csrf)) {
-            throw new RuntimeException('Invalid CSRF token');
+            throw new DomainException('Invalid CSRF token');
         }
         // Atomic touch prevents a session from being accepted after idle expiry or revocation.
         $statement = $this->database->prepare(
@@ -61,10 +65,10 @@ final class EmployeeSessionManager
         $statement->execute(['hash' => hash('sha256', $token), 'idle' => $this->idleSeconds]);
         $session = $statement->fetch(PDO::FETCH_ASSOC);
         if (!is_array($session)) {
-            throw new RuntimeException('Invalid session');
+            throw new InvalidSessionException('Invalid session');
         }
         if ($csrf !== null && !hash_equals($session['csrf_hash'], hash('sha256', $csrf))) {
-            throw new RuntimeException('Invalid CSRF token');
+            throw new DomainException('Invalid CSRF token');
         }
         return VerifiedIdentity::fromVerifiedPassword((int) $session['employee_id'], true);
     }
@@ -74,18 +78,11 @@ final class EmployeeSessionManager
     {
         self::validateToken($token);
         if (!preg_match('/^[a-f0-9]{64}$/D', $csrf)) {
-            throw new RuntimeException('Invalid CSRF token');
+            throw new DomainException('Invalid CSRF token');
         }
         $replacement = ['token' => bin2hex(random_bytes(32)), 'csrf' => bin2hex(random_bytes(32))];
         $statement = $this->database->prepare(
-            "UPDATE employee_sessions s SET token_hash = :new_token, csrf_hash = :new_csrf,
-                last_seen_at = clock_timestamp()
-             FROM employee_accounts a
-             WHERE s.token_hash = :old_token AND a.id = s.employee_id
-             AND a.enabled = true AND a.session_epoch = s.session_epoch
-             AND s.revoked_at IS NULL AND s.expires_at > clock_timestamp()
-             AND s.last_seen_at > clock_timestamp() - (:idle * interval '1 second')
-             AND s.csrf_hash = :old_csrf RETURNING s.employee_id"
+            'SELECT public.fn_rotate_employee_session(:old_token, :old_csrf, :new_token, :new_csrf, :idle)'
         );
         $statement->execute([
             'new_token' => hash('sha256', $replacement['token']),
@@ -94,8 +91,8 @@ final class EmployeeSessionManager
             'old_csrf' => hash('sha256', $csrf),
             'idle' => $this->idleSeconds,
         ]);
-        if ($statement->rowCount() !== 1) {
-            throw new RuntimeException('Invalid session');
+        if (!in_array($statement->fetchColumn(), [true, 't', '1', 1], true)) {
+            throw new InvalidSessionException('Invalid session');
         }
         return $replacement;
     }
@@ -115,7 +112,7 @@ final class EmployeeSessionManager
     private static function validateToken(string $token): void
     {
         if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
-            throw new RuntimeException('Invalid session');
+            throw new InvalidSessionException('Invalid session');
         }
     }
 }

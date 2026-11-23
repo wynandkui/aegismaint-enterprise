@@ -19,7 +19,7 @@ def main():
     if len(sys.argv) != 3:
         raise ValueError('Usage: apply_test_migration.py DATABASE MIGRATION_FILE')
     db, filename = sys.argv[1:]
-    if db not in ('aegismaint_vs01_test', 'aegismaint_all_migrations_ci'):
+    if db not in ('aegismaint_vs01_test', 'aegismaint_all_migrations_ci', 'aegismaint_n6_second_ci'):
         raise ValueError('Refusing non-disposable database')
     path = Path(filename)
     sql = path.read_text()

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AegisMaint\Persistence;
 
 use PDO;
+use DomainException;
 use RuntimeException;
 
 /** All reads and writes are scoped by both tenant and property. */
@@ -47,7 +48,7 @@ final class WorkOrderRepository
         ]);
         $id = $statement->fetchColumn();
         if (!$id) {
-            throw new RuntimeException('Request unavailable');
+            throw new DomainException('Request unavailable');
         }
         $link = $this->database->prepare(
             'UPDATE work_requests SET work_order_id=:order WHERE id=:request
@@ -55,7 +56,7 @@ final class WorkOrderRepository
         );
         $link->execute(['order' => $id, 'request' => $request, 'tenant' => $tenant, 'property' => $property]);
         if ($link->rowCount() !== 1) {
-            throw new RuntimeException('Request already linked');
+            throw new DomainException('Request already linked');
         }
         return (int) $id;
     }
@@ -68,7 +69,7 @@ final class WorkOrderRepository
         $statement->execute(compact('tenant', 'property', 'order'));
         $status = $statement->fetchColumn();
         if (!is_string($status)) {
-            throw new RuntimeException('Work order unavailable');
+            throw new DomainException('Work order unavailable');
         }
         return $status;
     }
@@ -90,7 +91,7 @@ final class WorkOrderRepository
         );
         $statement->execute(compact('tenant', 'property', 'order', 'expected', 'next'));
         if ($statement->rowCount() !== 1) {
-            throw new RuntimeException('Stale work order transition');
+            throw new DomainException('Stale work order transition');
         }
     }
 }
