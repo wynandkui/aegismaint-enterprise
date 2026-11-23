@@ -88,6 +88,16 @@ try {
     if (!in_array($rotate->fetchColumn(), [false, 'f', '0', 0], true)) {
         throw new LogicException('Rotation accepted incorrect CSRF proof');
     }
+    // A leaked stored SHA-256 digest is not a bearer credential.
+    $rotate->execute([
+        'old_token' => hash('sha256', $tokens['token']),
+        'old_csrf' => hash('sha256', $tokens['csrf']),
+        'new_token' => str_repeat('f', 64),
+        'new_csrf' => str_repeat('e', 64),
+    ]);
+    if (!in_array($rotate->fetchColumn(), [false, 'f', '0', 0], true)) {
+        throw new LogicException('Stored credential hashes improperly authorized rotation');
+    }
     $rotate->execute([
         'old_token' => $oldTokenHash,
         'old_csrf' => $oldCsrfHash,
