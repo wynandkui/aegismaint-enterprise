@@ -21,9 +21,14 @@ BEGIN
     RAISE EXCEPTION 'DB01C missing occurrence idempotency constraint';
   END IF;
   IF NOT EXISTS (
-    SELECT 1 FROM pg_indexes WHERE schemaname='public'
-      AND tablename='pm_occurrences' AND indexname='ix_pm_occurrences_work_order_unique'
-      AND indexdef LIKE '%WHERE (work_order_id IS NOT NULL)%'
+    SELECT 1 FROM pg_index x
+      JOIN pg_class i ON i.oid=x.indexrelid
+      JOIN pg_class t ON t.oid=x.indrelid
+      JOIN pg_namespace n ON n.oid=t.relnamespace
+    WHERE n.nspname='public' AND t.relname='pm_occurrences'
+      AND i.relname='ix_pm_occurrences_work_order_unique'
+      AND x.indisunique AND x.indisvalid
+      AND pg_get_expr(x.indpred,x.indrelid)='(work_order_id IS NOT NULL)'
   ) THEN
     RAISE EXCEPTION 'DB01C missing partial unique work order index';
   END IF;
