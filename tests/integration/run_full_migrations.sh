@@ -34,6 +34,9 @@ for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   python3 tools/apply_test_migration.py "$DB" "$migration" >/dev/null
 done
 printf 'PASS: full migration chain applied on disposable PostgreSQL database\n'
+# AUD-INV-01: assert real composite-key stock balance audit across all operations.
+psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f tests/integration/db01_inventory_audit_identity.sql
+printf 'PASS: AUD-INV-01 composite stock balance audit identity\n'
 
 # AUD-002-N6: a cluster-global NOLOGIN role must not prevent an independent
 # second application's migrations on the same PostgreSQL 17 cluster.
