@@ -1,0 +1,18 @@
+name: Local isolated smoke (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lightweight-checks:
+    if: github.repository == 'wynandkui/aegismaint-enterprise' && github.ref == 'refs/heads/integration/db01-local-sync-20261123'
+    runs-on: [self-hosted, linux, x64, aegis-local-isolated]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: SQL migration naming check
+        run: python3 tools/check_db_naming.py
+      - name: JavaScript syntax
+        run: node --check public/app.js

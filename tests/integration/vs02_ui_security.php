@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../src/Security/InvalidSessionException.php';
 require_once __DIR__ . '/../../src/Http/WorkOrderController.php';
 require_once __DIR__ . '/../../src/Domain/WorkOrderWorkflowService.php';
 
@@ -30,7 +31,7 @@ foreach ($cases as $index => $case) {
 }
 echo "PASS: VS-02 HTTPS, origin and content-type negative tests (5)\n";
 
-// AUD-002-N7: classify bad payload as 403 and unexpected application faults
+// AUD-002-N7: classify malformed JSON as 422 and unexpected application faults
 // as 500. This synthetic uninitialized workflow never accesses a database.
 $fakeWorkflow = (new ReflectionClass(\AegisMaint\Domain\WorkOrderWorkflowService::class))
     ->newInstanceWithoutConstructor();
@@ -51,7 +52,7 @@ try {
     ini_set('error_log', $logPath);
     foreach (
         [
-        ['body' => '{broken', 'status' => 403, 'error' => 'Work order operation denied',
+        ['body' => '{broken', 'status' => 422, 'error' => 'Invalid work order data',
             'class' => 'JsonException'],
         ['body' => '{}', 'status' => 403, 'error' => 'Work order operation denied',
             'class' => 'DomainException'],
@@ -83,13 +84,14 @@ try {
     ini_set('log_errors', $originalErrors === false ? '0' : $originalErrors);
     unlink($logPath);
 }
-echo "PASS: VS-02 controller 403/500 classification and sanitized exception logging (3)\n";
+echo "PASS: VS-02 controller 403/422/500 classification and sanitized exception logging (3)\n";
 
 // AUD-002-N7: classify SQLSTATE by machine-readable code, not message strings.
 $statusMethod = (new ReflectionClass(WorkOrderController::class))->getMethod('errorStatus');
 foreach (
     [
-        ['42501', 403], ['23505', 409], ['23503', 409], ['22001', 422],
+        ['42501', 403], ['23505', 409], ['23503', 409], ['23502', 422], ['23514', 422],
+        ['40001', 409], ['40P01', 409], ['22001', 422],
         ['22P02', 422], ['08006', 500], ['42P01', 500],
     ] as [$sqlstate, $expected]
 ) {
@@ -101,6 +103,9 @@ foreach (
 }
 if ($statusMethod->invoke(null, new RuntimeException('Invalid session')) !== 500) {
     throw new RuntimeException('Message-based authorization bypass regression');
+}
+if ($statusMethod->invoke(null, new \AegisMaint\Security\InvalidSessionException('Invalid session')) !== 401) {
+    throw new RuntimeException('Typed authentication 401 regression');
 }
 if ($statusMethod->invoke(null, new DomainException('Invalid session')) !== 403) {
     throw new RuntimeException('Typed authorization regression');

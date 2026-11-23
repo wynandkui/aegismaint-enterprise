@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AegisMaint\Http;
 
 use AegisMaint\Domain\WorkOrderWorkflowService;
+use AegisMaint\Security\InvalidSessionException;
 use DomainException;
 use JsonException;
 use PDOException;
@@ -80,7 +81,7 @@ final class WorkOrderController
             error_log('aegismaint.work_order_controller status=' . $status . ' exception=' . get_class($error));
             http_response_code($status);
             echo json_encode([
-                'error' => $status === 403 ? 'Work order operation denied' : ($status === 409 ? 'Work order conflict' : ($status === 422 ? 'Invalid work order data' : 'Internal server error')),
+                'error' => $status === 403 ? 'Work order operation denied' : ($status === 401 ? 'Unauthorized' : ($status === 409 ? 'Work order conflict' : ($status === 422 ? 'Invalid work order data' : 'Internal server error'))),
             ], JSON_THROW_ON_ERROR);
         }
     }
@@ -93,15 +94,21 @@ final class WorkOrderController
             if ($state === '42501') {
                 return 403;
             }
-            if ($state === '23505' || $state === '23503') {
+            if ($state === '23505' || $state === '23503' || $state === '40001' || $state === '40P01') {
                 return 409;
             }
-            if (preg_match('/^22[0-9A-Z]{3}$/D', $state)) {
+            if ($state === '23502' || $state === '23514' || preg_match('/^22[0-9A-Z]{3}$/D', $state)) {
                 return 422;
             }
             return 500;
         }
-        return $error instanceof DomainException || $error instanceof JsonException ? 403 : 500;
+        if ($error instanceof InvalidSessionException) {
+            return 401;
+        }
+        if ($error instanceof JsonException) {
+            return 422;
+        }
+        return $error instanceof DomainException ? 403 : 500;
     }
 
     /** @param array<string,mixed> $data */

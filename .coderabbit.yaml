@@ -1,0 +1,19 @@
+# AegisMaint: advisory AI review; never auto-merge or deploy.
+language: en-US
+reviews:
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "src/Security/**"
+      instructions: "Prioritize authentication bypass, authorization scope, credential exposure, CSRF, token/session lifecycle, timing/race conditions, denial-of-service and clear non-sensitive user-facing errors. Verify exploitability and cite exact code paths. Do not suggest weakening controls to make tests pass."
+    - path: "issuer/**"
+      instructions: "Check mutual TLS certificate enforcement, isolation of PHP-FPM, Docker network connectivity, restricted database credentials, fail-closed behavior, TLS hostname validation and private-key handling. Never propose publishing the FPM port."
+    - path: "database/**"
+      instructions: "Review PostgreSQL 17 migration idempotence, role memberships, column-level grants, RLS, trigger integrity, transaction safety and reversible synthetic tests. Treat ordinary runtime session INSERT as an unresolved F-03 cutover risk; never execute production cutover."
+    - path: "tests/**"
+      instructions: "Detect false-positive tests, missing negative cases, cleanup failures, unsafe fixture assumptions, test-only credentials leaking into production, and assertions that could pass without exercising the real component."
+    - path: ".github/workflows/**"
+      instructions: "Review least-privilege CI permissions, untrusted PR execution, shell injection, secret handling, test coverage and reproducibility. No automatic production deployments."
+    - path: "public/**"
+      instructions: "Check input validation, output escaping, accessibility, authorization, plain-language error messages and avoidance of sensitive data in UI errors."
