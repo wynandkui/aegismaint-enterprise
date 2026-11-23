@@ -37,3 +37,29 @@
 - [ ] No immediate user action is needed for the local PostgreSQL role error: use the existing GitHub Actions isolated PostgreSQL 17 tests rather than changing laptop cluster credentials.
 - [ ] Decide whether to retain the nine documented legacy trigger exceptions for a later dedicated rename migration, or authorize a compatibility-reviewed renaming effort after DB-01D is stable.
 
+
+### Run 2 — 02:02 SAST
+- Verified CodeRabbit's latest PR #16 review: two actionable findings (migration inventory still presenting 0029 as available; PM partial work-order index acceptance omitted `pg_index.indisunique`). A third outside-diff recommendation concerns trigger finding identity; not yet addressed.
+- Commit `06627317` adds catalog checks for a valid, unique partial work-order index, rather than trusting its name and predicate alone. **CI verification pending**.
+- Commit `fae24729` labels DB-01B as a pre-0029 snapshot, marks existing PM entities, and reserves migration number 0029. **CI verification pending**.
+- Desktop Commander verified the Lenovo is online. Its **existing PostgreSQL server is version 16**, cluster `16/main`, listening on **127.0.0.1:5432**. This differs from the target PostgreSQL 17 CI/database design requirement. The previously confirmed local role `wynand` is missing. No local database, role, cluster configuration or network settings were changed; **`aegismaint_test` was not created**. Do not claim a PostgreSQL 17 local test environment or working DBeaver connection.
+- The separate GitHub Copilot issue #17 is not part of this execution; per updated user instruction do not assign, invoke or wait for Copilot.
+
+### Database completion matrix (verified scope, not module completion)
+| Domain | Migration status | Functional/integration status | Remaining |
+| --- | --- | --- | --- |
+| Core tenant/property/assets | Existing migrations 0001–0028 | Prior CI migration chain passed | Full data dictionary and broader application acceptance |
+| Work orders/identity/finance authorization | Existing migrations 0001–0028 | Prior CI migration chain passed | Expanded functional and negative acceptance |
+| Preventive maintenance | 0029 schema foundation; 3 entities | Prior CI passed; recurrence calculator nine tests previously reported | Transactional issuance, concurrency and RBAC tests |
+| Stores, procurement, safety, workforce, utilities, hospitality, integrations, analytics | Design backlog | Not verified | Additive migrations, tenant-safe tests and CodeRabbit review |
+
+### DBeaver local testing connection — blocked, not provisioned
+- Existing host: `127.0.0.1`; existing port: `5432`; server: PostgreSQL **16**, not 17.
+- Requested database: `aegismaint_test`; requested case-sensitive login: `aegis-Admin` (quote identifier in SQL). Neither is verified as created.
+- Requested password is intentionally omitted from this GitHub document. Since the existing server is shared, database ownership must be scoped and cluster-wide superuser/CREATEDB/CREATEROLE privileges forbidden.
+- Do not install PostgreSQL 17, change the existing server/port or relax network authentication without explicit user direction. Determine whether PostgreSQL 16 is acceptable for a local functional test database while PostgreSQL 17 remains the CI acceptance target.
+
+### Tomorrow: additional user assistance
+- [ ] Decide whether the existing local PostgreSQL **16** may host `aegismaint_test` while PostgreSQL **17** remains the project acceptance standard; the user explicitly requested no new server.
+- [ ] Provide/approve authorized local PostgreSQL administrative access if database and scoped role creation is required; do not bypass local authentication.
+- [ ] Review pending CI for commits `06627317` and `fae24729` and remaining CodeRabbit trigger finding identity suggestion.
