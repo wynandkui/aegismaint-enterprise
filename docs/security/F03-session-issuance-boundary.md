@@ -49,3 +49,7 @@ security boundary; an attacker with the DB credential bypasses PHP entirely.
 F-03 stays **OPEN** until the runtime no longer has arbitrary session INSERT,
 a trusted issuer is implemented, and the negative and positive PostgreSQL 17
 tests pass. No pilot with real operational data before this gate is closed.
+
+## Manual cutover membership preflight (2026-11-23)
+
+The cutover script now requires the operator to set `aegismaint.expected_issuer_login` to the separately provisioned, non-privileged dedicated LOGIN role **in the same database session** before invoking `\i database/cutover/f03_revoke_runtime_issuance.sql`. It rejects any other LOGIN role with a direct or transitive PostgreSQL 17 `SET ROLE` path to `aegismaint_session_issuer`, and fails if the designated role lacks that path. This is a cutover design guard, not authorization to run cutover or a claim that F-03 is complete. Production deployment must additionally validate privileged role membership and operational separation; a database superuser cannot be constrained by SQL grants.
