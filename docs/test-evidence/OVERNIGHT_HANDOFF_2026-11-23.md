@@ -63,3 +63,17 @@
 - [ ] Decide whether the existing local PostgreSQL **16** may host `aegismaint_test` while PostgreSQL **17** remains the project acceptance standard; the user explicitly requested no new server.
 - [ ] Provide/approve authorized local PostgreSQL administrative access if database and scoped role creation is required; do not bypass local authentication.
 - [ ] Review pending CI for commits `06627317` and `fae24729` and remaining CodeRabbit trigger finding identity suggestion.
+
+### Run 3 — 03:01 SAST
+- Re-read PR #16, the DB-01B historical 33-table catalog inventory, the latest handoff, and CodeRabbit's review timeline. CodeRabbit's additional actionable recommendation was to identify the owning table in trigger naming findings, to distinguish identically named triggers on different relations.
+- Commit `aa11779f` updates `tools/db01a_naming_audit.sql` so the combined function/trigger findings now return `schema_name, table_name, object_name, object_type`. Function rows use a typed NULL for the non-applicable table; trigger rows include the owning `pg_class.relname`. The output order was updated accordingly. **New CI and CodeRabbit verification pending**; no unexecuted test is described as passing.
+- Remote Desktop Commander reports the Lenovo online, but the remote shell command remains pending and produced no output; do not infer local test or database creation from device connectivity. Continue using GitHub CI for PostgreSQL 17 verification.
+- Existing PostgreSQL 16 localhost:5432 remains unchanged; `aegismaint_test` and `"aegis-Admin"` remain unprovisioned pending authorized local admin access and version compatibility decision.
+- No Copilot delegation, merge, deployment, production/development database modification, or credentials committed.
+
+### Outstanding acceptance gates after Run 3
+- [ ] Verify CI for commit `aa11779f` and reconcile CodeRabbit comments against current HEAD.
+- [ ] Implement DB-01D transactional idempotent occurrence issuance and property-scoped negative/concurrency tests.
+- [ ] Create PostgreSQL 17 catalog-derived full schema reference (per-column dictionary, constraints, indexes, views, functions, triggers, privileges, FK relationships and migration provenance), not just historical table counts.
+- [ ] Add and verify nonconflicting migrations for the remaining DB-01B domains, using number 0030 onward only after inspecting the current directory.
+- [ ] Provision the requested standalone logical local test database only after PostgreSQL 16 compatibility and authorized local administrative access are resolved.
