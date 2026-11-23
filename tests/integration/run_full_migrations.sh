@@ -15,6 +15,6 @@ trap cleanup EXIT
 createdb "$DB"
 for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   echo "Applying $(basename "$migration")"
-  psql -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$migration" >/dev/null
+  python3 tools/apply_test_migration.py "$DB" "$migration" >/dev/null
 done
 printf 'PASS: full migration chain 0001-0024 applied on disposable PostgreSQL database\n'
