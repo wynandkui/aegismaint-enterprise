@@ -46,26 +46,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Isolated PostgreSQL 17 full migration and security acceptance
+      - name: PostgreSQL 17 full migration and security acceptance (private runner cluster)
         shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v docker >/dev/null 2>&1; then
-            echo "BLOCKED: PostgreSQL 17 acceptance requires a dedicated isolated database runner; Docker socket access is deliberately unavailable" >&2
-            exit 1
-          fi
-          container="aegis-ci-pg17-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          port=55439
-          password="$(openssl rand -hex 24)"
-          cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
-          trap cleanup EXIT
-          docker run -d --name "$container" --memory 768m --cpus 1 \
-            -e POSTGRES_PASSWORD="$password" -p "127.0.0.1:${port}:5432" postgres:17-alpine >/dev/null
-          export PGHOST=127.0.0.1 PGPORT="$port" PGUSER=postgres PGPASSWORD="$password"
-          ready=0
-          for i in $(seq 1 40); do
-            if pg_isready -q; then ready=1; break; fi
-            sleep 1
-          done
-          test "$ready" -eq 1
-          bash tests/integration/run_full_migrations.sh
+        run: bash tools/ci/run_pg17_isolated.sh
