@@ -37,3 +37,31 @@ jobs:
           php tests/integration/vs02_ui_security.php
       - name: VS-02 UI contract
         run: node tests/integration/vs02_ui_contract.mjs
+
+  full-migration-chain-postgresql17:
+    if: github.repository == 'wynandkui/aegismaint-enterprise' && github.ref == 'refs/heads/integration/db01-local-sync-20261123' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, linux, x64, aegis-local-isolated]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Isolated PostgreSQL 17 full migration and security acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          container="aegis-ci-pg17-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          port=55439
+          password="$(openssl rand -hex 24)"
+          cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker run -d --name "$container" --memory 768m --cpus 1 \
+            -e POSTGRES_PASSWORD="$password" -p "127.0.0.1:${port}:5432" postgres:17-alpine >/dev/null
+          export PGHOST=127.0.0.1 PGPORT="$port" PGUSER=postgres PGPASSWORD="$password"
+          ready=0
+          for i in $(seq 1 40); do
+            if pg_isready -q; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          bash tests/integration/run_full_migrations.sh
