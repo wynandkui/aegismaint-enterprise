@@ -55,7 +55,10 @@ def parse_report(output: str) -> set[str]:
         fields = line.split("|")
         if len(fields) != field_count:
             raise ValueError(f"Malformed {category} finding: {line}")
-        findings.append("|".join([category] + fields[:3]))
+        # Routine SQL includes an optional table column; the reviewed baseline
+        # identifies routines by schema, object name and object type.
+        identity = [fields[0], fields[2], fields[3]] if category == "routine" else fields[:3]
+        findings.append("|".join([category] + identity))
     if seen_sections != set(SECTIONS):
         raise ValueError(f"Missing audit sections: {sorted(set(SECTIONS) - seen_sections)}")
     if len(findings) != len(set(findings)):
