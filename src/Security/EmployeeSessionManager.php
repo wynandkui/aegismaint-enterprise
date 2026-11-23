@@ -52,23 +52,22 @@ final class EmployeeSessionManager
         if ($csrf !== null && !preg_match('/^[a-f0-9]{64}$/D', $csrf)) {
             throw new DomainException('Invalid CSRF token');
         }
-        // Atomic touch prevents a session from being accepted after idle expiry or revocation.
         $statement = $this->database->prepare(
-            "UPDATE employee_sessions s SET last_seen_at = clock_timestamp()
-             FROM employee_accounts a
-             WHERE s.token_hash = :hash AND a.id = s.employee_id
-             AND a.enabled = true AND a.session_epoch = s.session_epoch
-             AND s.revoked_at IS NULL AND s.expires_at > clock_timestamp()
-             AND s.last_seen_at > clock_timestamp() - (:idle * interval '1 second')
-             RETURNING s.employee_id, s.csrf_hash"
+            'SELECT employee_id FROM public.fn_verify_employee_session(:token, :csrf, :idle)'
         );
-        $statement->execute(['hash' => hash('sha256', $token), 'idle' => $this->idleSeconds]);
+        $statement->execute(['token' => $token, 'csrf' => $csrf, 'idle' => $this->idleSeconds]);
         $session = $statement->fetch(PDO::FETCH_ASSOC);
         if (!is_array($session)) {
+            if ($csrf !== null) {
+                $check = $this->database->prepare(
+                    'SELECT employee_id FROM public.fn_verify_employee_session(:token, NULL, :idle)'
+                );
+                $check->execute(['token' => $token, 'idle' => $this->idleSeconds]);
+                if ($check->fetch(PDO::FETCH_ASSOC) !== false) {
+                    throw new DomainException('Invalid CSRF token');
+                }
+            }
             throw new InvalidSessionException('Invalid session');
-        }
-        if ($csrf !== null && !hash_equals($session['csrf_hash'], hash('sha256', $csrf))) {
-            throw new DomainException('Invalid CSRF token');
         }
         return VerifiedIdentity::fromVerifiedPassword((int) $session['employee_id'], true);
     }
@@ -85,10 +84,10 @@ final class EmployeeSessionManager
             'SELECT public.fn_rotate_employee_session(:old_token, :old_csrf, :new_token, :new_csrf, :idle)'
         );
         $statement->execute([
-            'new_token' => hash('sha256', $replacement['token']),
-            'new_csrf' => hash('sha256', $replacement['csrf']),
-            'old_token' => hash('sha256', $token),
-            'old_csrf' => hash('sha256', $csrf),
+            'new_token' => $replacement['token'],
+            'new_csrf' => $replacement['csrf'],
+            'old_token' => $token,
+            'old_csrf' => $csrf,
             'idle' => $this->idleSeconds,
         ]);
         if (!in_array($statement->fetchColumn(), [true, 't', '1', 1], true)) {
@@ -102,11 +101,8 @@ final class EmployeeSessionManager
         if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
             return;
         }
-        $statement = $this->database->prepare(
-            'UPDATE employee_sessions SET revoked_at = clock_timestamp()
-             WHERE token_hash = :hash AND revoked_at IS NULL'
-        );
-        $statement->execute(['hash' => hash('sha256', $token)]);
+        $statement = $this->database->prepare('SELECT public.fn_revoke_employee_session(:token)');
+        $statement->execute(['token' => $token]);
     }
 
     private static function validateToken(string $token): void

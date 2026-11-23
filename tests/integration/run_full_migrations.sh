@@ -75,7 +75,7 @@ for database in "$DB" "$DB_SECOND"; do
            has_column_privilege('aegismaint_auth_runtime','employee_sessions','last_seen_at','UPDATE')::int || ':' ||
            has_column_privilege('aegismaint_auth_runtime','employee_sessions','token_hash','UPDATE')::int || ':' ||
            has_column_privilege('aegismaint_auth_runtime','employee_sessions','revoked_at','UPDATE')::int")
-  if [[ "$session_grants" != '0:0:0:1:0:1' ]]; then
+  if [[ "$session_grants" != '0:0:0:0:0:0' ]]; then
     echo "FAIL: F-03 session update grants in $database: $session_grants" >&2
     exit 1
   fi
@@ -83,6 +83,28 @@ for database in "$DB" "$DB_SECOND"; do
     SELECT has_column_privilege('aegismaint_auth_runtime','employee_sessions','csrf_hash','UPDATE')::int")
   if [[ "$csrf_grant" != '0' ]]; then
     echo "FAIL: runtime can update CSRF credential hash in $database" >&2
+    exit 1
+  fi
+  # F-03 raw-proof boundary: stored hashes cannot be read by the ordinary runtime.
+  proof_grants=$(psql -X -At -d "$database" -c "
+    SELECT has_column_privilege('aegismaint_auth_runtime','employee_sessions','token_hash','SELECT')::int || ':' ||
+           has_column_privilege('aegismaint_auth_runtime','employee_sessions','csrf_hash','SELECT')::int || ':' ||
+           has_function_privilege('aegismaint_auth_runtime','public.fn_verify_employee_session(text,text,integer)','EXECUTE')::int || ':' ||
+           has_function_privilege('aegismaint_auth_runtime','public.fn_revoke_employee_session(text)','EXECUTE')::int")
+  if [[ "$proof_grants" != '0:0:1:1' ]]; then
+    echo "FAIL: F-03 raw proof privileges in $database: $proof_grants" >&2
+    exit 1
+  fi
+  proof_denial=$(psql -X -v ON_ERROR_STOP=1 -q -d "$database" -c "
+    BEGIN;
+    SET LOCAL ROLE aegismaint_auth_runtime;
+    SELECT token_hash FROM public.employee_sessions LIMIT 1;
+    ROLLBACK;" 2>&1) && {
+    echo "FAIL: runtime can read stored session hashes in $database" >&2
+    exit 1
+  }
+  if [[ "$proof_denial" != *'permission denied'* ]]; then
+    echo "FAIL: unexpected stored-hash access test error in $database: $proof_denial" >&2
     exit 1
   fi
   rotation_grant=$(psql -X -At -d "$database" -c "

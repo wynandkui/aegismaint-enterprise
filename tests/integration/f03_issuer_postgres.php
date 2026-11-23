@@ -71,17 +71,17 @@ try {
         throw new LogicException('Issuer did not persist hashed secrets and account epoch');
     }
     // F-03 rotation proof: exercise an actual row under the restricted runtime role.
-    $replacementToken = hash('sha256', 'f03-new-synthetic-token');
-    $replacementCsrf = hash('sha256', 'f03-new-synthetic-csrf');
-    $oldTokenHash = hash('sha256', $tokens['token']);
-    $oldCsrfHash = hash('sha256', $tokens['csrf']);
+    $replacementToken = str_repeat('c', 64);
+    $replacementCsrf = str_repeat('d', 64);
+    $oldTokenHash = $tokens['token'];
+    $oldCsrfHash = $tokens['csrf'];
     $rotate = $db->prepare(
         'SELECT public.fn_rotate_employee_session(:old_token, :old_csrf, :new_token, :new_csrf, 900)'
     );
     $db->exec('SET LOCAL ROLE aegismaint_auth_runtime');
     $rotate->execute([
         'old_token' => $oldTokenHash,
-        'old_csrf' => hash('sha256', 'wrong-csrf'),
+        'old_csrf' => str_repeat('e', 64),
         'new_token' => $replacementToken,
         'new_csrf' => $replacementCsrf,
     ]);
@@ -100,8 +100,8 @@ try {
     $rotate->execute([
         'old_token' => $oldTokenHash,
         'old_csrf' => $oldCsrfHash,
-        'new_token' => hash('sha256', 'f03-replay-token'),
-        'new_csrf' => hash('sha256', 'f03-replay-csrf'),
+        'new_token' => str_repeat('a', 64),
+        'new_csrf' => str_repeat('b', 64),
     ]);
     if (!in_array($rotate->fetchColumn(), [false, 'f', '0', 0], true)) {
         throw new LogicException('Replayed old credentials rotated session');
@@ -114,8 +114,8 @@ try {
     $rotated = $checkRotation->fetch(PDO::FETCH_ASSOC);
     if (
         !is_array($rotated)
-        || !hash_equals($rotated['token_hash'], $replacementToken)
-        || !hash_equals($rotated['csrf_hash'], $replacementCsrf)
+        || !hash_equals($rotated['token_hash'], hash('sha256', $replacementToken))
+        || !hash_equals($rotated['csrf_hash'], hash('sha256', $replacementCsrf))
     ) {
         throw new LogicException('Rotation did not persist replacement credential hashes');
     }
