@@ -86,6 +86,20 @@ try {
 }
 echo "PASS: VS-02 controller 403/422/500 classification and sanitized exception logging (3)\n";
 
+// Verify valid identifiers are parsed exactly, without database or workflow I/O.
+$parseIdentifier = (new ReflectionClass(WorkOrderController::class))->getMethod('positiveIdentifier');
+foreach ([1, 2, 37, PHP_INT_MAX] as $value) {
+    if ($parseIdentifier->invoke(null, $value, 'test') !== $value
+        || $parseIdentifier->invoke(null, (string) $value, 'test') !== $value
+    ) {
+        throw new RuntimeException('Valid identifier changed during parsing');
+    }
+}
+if ($parseIdentifier->invoke(null, (string) PHP_INT_MAX, 'test') !== PHP_INT_MAX) {
+    throw new RuntimeException('Maximum valid identifier rejected');
+}
+echo "PASS: positive integer and canonical decimal-string identifiers preserve exact values\n";
+
 // Strict work-order identifier regression: only positive, in-range integers or
 // canonical decimal integer strings are accepted. No unsafe casts are allowed.
 $overflow = (string) ((int) 0 - 1);
