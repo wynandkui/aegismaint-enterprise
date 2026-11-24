@@ -1,0 +1,42 @@
+name: Oracle staging readiness (no deployment)
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: 'Reviewed commit SHA to consider for future staging deployment'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Validate release SHA input
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        shell: bash
+        run: |
+          [[ "$RELEASE_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || { echo 'Full 40-character commit SHA required'; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_sha }}
+          persist-credentials: false
+      - name: Verify selected revision
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: test "$(git rev-parse HEAD)" = "${RELEASE_SHA,,}"
+        shell: bash
+      - name: PHP syntax
+        run: find public src tests -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Database naming convention
+        run: python3 tools/check_db_naming.py
+      - name: JavaScript syntax
+        run: node --check public/app.js
+      - name: Docker Compose syntax (no containers launched)
+        env:
+          DB_PASSWORD: synthetic_readiness_only
+        run: docker compose config --quiet
+      - name: Report
+        run: echo 'Readiness checks passed. No VPS was accessed and no deployment occurred.'
