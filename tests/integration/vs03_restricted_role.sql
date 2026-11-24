@@ -17,7 +17,7 @@ GRANT CONNECT ON DATABASE aegismaint_vs01_test TO vs03_runtime;
 GRANT USAGE ON SCHEMA public TO vs03_runtime;
 GRANT SELECT ON employee_accounts, employee_tenant_memberships, employee_property_assignments,
  properties, assets, work_requests, work_orders, work_order_assignments TO vs03_runtime;
-GRANT SELECT,UPDATE(last_seen_at) ON employee_sessions TO vs03_runtime;
+GRANT EXECUTE ON FUNCTION public.fn_verify_employee_session(text,text,integer) TO vs03_runtime;
 GRANT INSERT ON work_requests,work_orders,work_order_assignments TO vs03_runtime;
 GRANT UPDATE(work_order_id) ON work_requests TO vs03_runtime;
 GRANT UPDATE(status) ON work_orders TO vs03_runtime;

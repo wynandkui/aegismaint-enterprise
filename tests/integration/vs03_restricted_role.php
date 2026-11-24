@@ -34,6 +34,9 @@ function denied(callable $callback, string $name): void
     throw new RuntimeException('Unexpected permission granted: ' . $name);
 }
 denied(fn () => $db->query('SELECT secret FROM audit_signing_keys'), 'signing-key SELECT');
+denied(fn () => $db->query('SELECT token_hash FROM employee_sessions'), 'session token hash SELECT');
+denied(fn () => $db->query('SELECT csrf_hash FROM employee_sessions'), 'session CSRF hash SELECT');
+denied(fn () => $db->exec('UPDATE employee_sessions SET last_seen_at=clock_timestamp()'), 'direct session timestamp UPDATE');
 denied(fn () => $db->exec("UPDATE audit_events SET actor_ref='forged'"), 'audit-event modification');
 denied(fn () => $db->exec("DELETE FROM work_order_status_history"), 'history deletion');
 denied(fn () => $db->exec('CREATE TABLE vs03_escalation_test(id int)'), 'schema CREATE');
