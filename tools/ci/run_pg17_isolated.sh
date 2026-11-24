@@ -17,4 +17,8 @@ trap cleanup EXIT
 "$bin/pg_ctl" -D "$base/data" -l "$base/server.log" -o '-h 127.0.0.1 -p 55439 -k /tmp -c fsync=off -c max_connections=35' -w start >/dev/null
 export PATH="$bin:$PATH" PGHOST=127.0.0.1 PGPORT=55439 PGUSER=postgres PGPASSWORD=''
 "$bin/pg_isready" -q
-bash tests/integration/run_full_migrations.sh
+case "${1:-full}" in
+  full) bash tests/integration/run_full_migrations.sh ;;
+  vs01) bash tests/integration/run_vs01.sh ;;
+  *) echo 'Unknown PostgreSQL acceptance suite' >&2; exit 2 ;;
+esac
