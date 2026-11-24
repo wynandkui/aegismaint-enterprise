@@ -1,6 +1,17 @@
 \set ON_ERROR_STOP on
 -- Disposable integration database only. Never deploy as a production grant migration.
-CREATE ROLE vs03_runtime LOGIN PASSWORD 'vs03_synthetic_ci_only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+DO $role$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'vs03_runtime') THEN
+    CREATE ROLE vs03_runtime LOGIN PASSWORD 'vs03_synthetic_ci_only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+  ELSIF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'vs03_runtime'
+      AND (NOT rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)
+  ) THEN
+    RAISE EXCEPTION 'Unsafe pre-existing vs03_runtime role attributes' USING ERRCODE = '42501';
+  END IF;
+END
+$role$;
 REVOKE ALL ON DATABASE aegismaint_vs01_test FROM PUBLIC;
 GRANT CONNECT ON DATABASE aegismaint_vs01_test TO vs03_runtime;
 GRANT USAGE ON SCHEMA public TO vs03_runtime;

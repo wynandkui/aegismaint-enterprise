@@ -25,12 +25,23 @@ jobs:
           php tests/integration/gate_a11_approval_service_client_php.php
           php tests/integration/gate_a11_forensic_approval_writer_php.php
           php tests/integration/gate_a11_forensic_claimer_php.php
+          php tests/integration/f03_trusted_issuer_client.php
+          php tests/integration/f03_trusted_session_issuer.php
       - name: Enforce database naming convention
         run: python3 tools/check_db_naming.py
       - name: Validate Docker Compose
         env:
           DB_PASSWORD: ci_synthetic_password_only
         run: docker compose config --quiet
+      - name: Validate isolated F-03 issuer Compose overlay
+        env:
+          ISSUER_PG_DSN: pgsql:host=issuer-postgres;dbname=aegismaint_synthetic
+          ISSUER_PG_USER: synthetic_issuer
+          ISSUER_PG_PASSWORD: ci_synthetic_only
+          ISSUER_TLS_DIR: /tmp/f03-synthetic-tls
+        run: |
+          docker compose -f issuer/compose.isolated.yml config --quiet
+          docker compose -f issuer/compose.isolated.yml config --format json | python3 -c 'import json,sys; d=json.load(sys.stdin); s=d["services"]; assert set(s["issuer-php"]["networks"])=={"issuer-internal","issuer-db"}; assert set(s["issuer-tls"]["networks"])=={"issuer-internal"}; assert not s["issuer-php"].get("ports"); assert d["networks"]["issuer-internal"]["internal"] and d["networks"]["issuer-db"]["internal"]; print("PASS: issuer TLS and PHP-FPM network isolation")'
       - name: Validate Apache config in image
         run: |
           docker build -f docker/apache/Dockerfile -t aegismaint-apache:test .
@@ -96,8 +107,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: PostgreSQL client
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-      - name: Apply all 0001-0024 migrations in isolated PostgreSQL 17
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql
+      - name: Apply all 0001-0027 migrations in isolated PostgreSQL 17
         run: bash tests/integration/run_full_migrations.sh
+
+  f03-mtls-transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nginx and TLS test tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nginx openssl curl
+      - name: Test actual nginx mTLS certificate enforcement
+        run: bash tests/integration/f03_mtls_transport.sh
 
   gui01-full-https-postgresql17:
     runs-on: ubuntu-latest
