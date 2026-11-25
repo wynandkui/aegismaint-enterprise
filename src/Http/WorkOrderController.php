@@ -161,7 +161,8 @@ final class WorkOrderController
         }
 
         $maximum = (string) PHP_INT_MAX;
-        if (strlen($value) > strlen($maximum)
+        if (
+            strlen($value) > strlen($maximum)
             || (strlen($value) === strlen($maximum) && strcmp($value, $maximum) > 0)
         ) {
             throw new InvalidWorkOrderDataException('Invalid ' . $field . ' identifier');
