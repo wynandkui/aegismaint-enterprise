@@ -123,8 +123,10 @@ final class InventoryTransactionRepository
 
     private function requirePositiveQuantity(string $quantity): void
     {
-        if (!preg_match('/^(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,3})?$/D', $quantity)
-            || (float) $quantity <= 0) {
+        if (
+            !preg_match('/^(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,3})?$/D', $quantity)
+            || (float) $quantity <= 0
+        ) {
             throw new RuntimeException('Quantity must be positive with at most three decimal places');
         }
     }

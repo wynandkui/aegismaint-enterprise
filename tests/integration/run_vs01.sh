@@ -16,9 +16,8 @@ cleanup() {
 }
 trap cleanup EXIT
 createdb "$DB"
-# VS-01 depends on foundation migrations 0001-0016, not independent
-# finance migrations 0017-0020 (which currently have separate migration debt).
-for migration in database/migrations/00{01..16}_*.sql database/migrations/0021_work_request_lifecycle.sql database/migrations/0022_work_order_transition_role_matrix.sql database/migrations/0023_work_request_immutability.sql database/migrations/0024_work_order_transition_source.sql; do
+# Use the complete numbered schema, including the F-03 raw-proof boundary.
+for migration in database/migrations/[0-9][0-9][0-9][0-9]_*.sql; do
   python3 tools/apply_test_migration.py "$DB" "$migration" >/dev/null
 done
 export VS01_DSN="pgsql:host=$PGHOST;port=$PGPORT;dbname=$DB"
