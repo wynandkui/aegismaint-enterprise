@@ -114,7 +114,7 @@ GRANT CONNECT ON DATABASE aegis_gui01_synthetic TO gui01_auth,gui01_workflow;
 GRANT USAGE ON SCHEMA public TO gui01_workflow;
 GRANT SELECT ON employee_accounts,employee_tenant_memberships,employee_property_assignments,
  properties,assets,work_requests,work_orders,work_order_assignments TO gui01_workflow;
-GRANT SELECT,UPDATE(last_seen_at) ON employee_sessions TO gui01_workflow;
+GRANT EXECUTE ON FUNCTION public.fn_verify_employee_session(text,text,integer) TO gui01_workflow;
 GRANT INSERT ON work_requests,work_orders,work_order_assignments TO gui01_workflow;
 GRANT UPDATE(work_order_id) ON work_requests TO gui01_workflow;
 GRANT UPDATE(status) ON work_orders TO gui01_workflow;
@@ -124,6 +124,7 @@ GRANT EXECUTE ON FUNCTION fn_vs01_transition_allowed(text,text) TO gui01_workflo
 '''
         sql(grants,env)
         assert sql("SELECT rolsuper::text FROM pg_roles WHERE rolname='gui01_workflow';",env).strip() in ('f','false')
+        assert sql("SELECT has_table_privilege('gui01_workflow','public.employee_sessions','SELECT')::text || ':' || has_column_privilege('gui01_workflow','public.employee_sessions','last_seen_at','UPDATE')::text || ':' || has_function_privilege('gui01_workflow','public.fn_verify_employee_session(text,text,integer)','EXECUTE')::text;",env).strip() == 'false:false:true'
         print('PASS: isolated manager/technician/other fixtures and distinct non-superuser auth/workflow logins',flush=True)
         # The page exercises real browser fetches, secure cookies and the actual PHP router.
         script = r'''<!doctype html><meta charset="utf-8"><title>GUI01 real browser acceptance</title><pre id="result">RUNNING</pre><script>
@@ -151,7 +152,14 @@ GRANT EXECUTE ON FUNCTION fn_vs01_transition_allowed(text,text) TO gui01_workflo
      if(name==='expected_status')control.dispatchEvent(new Event('change'));
    }
    form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-   await wait(()=>doc.getElementById('workflow-status').textContent.startsWith('Operation accepted'),'GUI '+formId);
+   await wait(()=>{
+     const state=doc.getElementById('workflow-status').textContent;
+     if (/^Operation rejected or unavailable/.test(state)) {
+       throw Error('GUI '+formId+' rejected: '+(state.match(/HTTP [0-9]{3}/)?.[0] || 'unknown status'));
+     }
+     if (state.startsWith('Operation result could not be verified')) throw Error('GUI '+formId+' result unverified');
+     return state.startsWith('Operation accepted');
+   },'GUI '+formId);
    return doc.getElementById('workflow-status').textContent;
  };
  const guiRequest=await guiSubmit('request-form',{asset_id:1,title:'Real GUI form request'});
