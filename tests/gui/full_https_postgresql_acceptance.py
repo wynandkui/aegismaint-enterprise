@@ -81,9 +81,10 @@ def main(tmp):
     try:
         print('GUI-01: building isolated Apache/PHP/PostgreSQL stack',flush=True)
         run(compose+['up','-d','--build'],env=env,timeout=220)
-        for migration in sorted((ROOT/'database/migrations').glob('[0-9][0-9][0-9][0-9]_*.sql')):
+        migrations = sorted((ROOT/'database/migrations').glob('[0-9][0-9][0-9][0-9]_*.sql'))
+        for migration in migrations:
             sql(migration.read_text(),env)
-        print('PASS: 24 PostgreSQL migrations applied to isolated database',flush=True)
+        print(f'PASS: {len(migrations)} PostgreSQL migrations applied to isolated database',flush=True)
         fixture = '''BEGIN;
 SET session_replication_role='replica';
 INSERT INTO tenants(code,name) VALUES ('GUI01-A','Synthetic A'),('GUI01-B','Synthetic B');
@@ -193,6 +194,8 @@ GRANT EXECUTE ON FUNCTION fn_vs01_transition_allowed(text,text) TO gui01_workflo
         original = (ROOT/'public/app.html').read_text()
         (public_copy/'gui01-browser.html').write_text(original.replace('</body>',
             '<pre id=\"result\">RUNNING</pre><script>window.addEventListener(\"load\",()=>{' + js + '});</script></body>'))
+        (public_copy/'gui01-browser.html').chmod(0o644)
+        public_copy.chmod(0o755)
         chrome_home=t/'home'; nss=chrome_home/'.pki/nssdb'; nss.mkdir(parents=True)
         run(['certutil','-N','-d','sql:'+str(nss),'--empty-password'])
         run(['certutil','-A','-d','sql:'+str(nss),'-n','GUI01 disposable localhost CA','-t','C,,','-i',str(cert)])
