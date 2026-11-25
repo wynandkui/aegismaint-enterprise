@@ -1,4 +1,6 @@
 name: Foundation checks
+permissions:
+  contents: read
 on:
   push:
   pull_request:
@@ -25,79 +27,75 @@ jobs:
           php tests/integration/gate_a11_approval_service_client_php.php
           php tests/integration/gate_a11_forensic_approval_writer_php.php
           php tests/integration/gate_a11_forensic_claimer_php.php
+          php tests/integration/f03_trusted_issuer_client.php
+          php tests/integration/f03_trusted_session_issuer.php
+      - name: DB-01D preventive-maintenance recurrence tests
+        run: php tests/integration/db01d_pm_schedule.php
       - name: Enforce database naming convention
         run: python3 tools/check_db_naming.py
       - name: Validate Docker Compose
         env:
           DB_PASSWORD: ci_synthetic_password_only
         run: docker compose config --quiet
+      - name: Validate isolated F-03 issuer Compose overlay
+        env:
+          ISSUER_PG_DSN: pgsql:host=issuer-postgres;dbname=aegismaint_synthetic
+          ISSUER_PG_USER: synthetic_issuer
+          ISSUER_PG_PASSWORD: ci_synthetic_only
+          ISSUER_TLS_DIR: /tmp/f03-synthetic-tls
+        run: |
+          docker compose -f issuer/compose.isolated.yml config --quiet
+          docker compose -f issuer/compose.isolated.yml config --format json | python3 -c 'import json,sys; d=json.load(sys.stdin); s=d["services"]; assert set(s["issuer-php"]["networks"])=={"issuer-internal","issuer-db"}; assert set(s["issuer-tls"]["networks"])=={"issuer-internal"}; assert not s["issuer-php"].get("ports"); assert d["networks"]["issuer-internal"]["internal"] and d["networks"]["issuer-db"]["internal"]; print("PASS: issuer TLS and PHP-FPM network isolation")'
       - name: Validate Apache config in image
         run: |
           docker build -f docker/apache/Dockerfile -t aegismaint-apache:test .
           docker run --rm aegismaint-apache:test httpd -t
 
   vs01-postgresql17:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci_vs01_synthetic_only
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      PGHOST: 127.0.0.1
-      PGPORT: '5432'
-      PGUSER: postgres
-      PGPASSWORD: ci_vs01_synthetic_only
+    runs-on: [self-hosted, linux, x64, aegis-local-isolated]
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
-          extensions: pdo_pgsql, pgsql, pcntl
-      - name: PostgreSQL client
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-      - name: VS-01 consolidated integration and lint
-        run: bash tests/integration/run_vs01.sh
-      - name: GUI-01 real HTTPS Chrome safe-default browser smoke
-        run: python3 tests/gui/https_browser_smoke.py
+          persist-credentials: false
+      - name: VS-01 consolidated integration and lint (private PostgreSQL 17)
+        run: bash tools/ci/run_pg17_isolated.sh vs01
       - name: VS-02 UI contract and controller security tests
         run: |
           node --check public/app.js
           node tests/integration/vs02_ui_contract.mjs
           php tests/integration/vs02_ui_security.php
+      - name: GUI-01 real HTTPS Chrome safe-default browser smoke
+        run: python3 tests/gui/https_browser_smoke.py
 
   full-migration-chain-postgresql17:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ci_full_chain_synthetic_only
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      PGHOST: 127.0.0.1
-      PGPORT: '5432'
-      PGUSER: postgres
-      PGPASSWORD: ci_full_chain_synthetic_only
+    runs-on: [self-hosted, linux, x64, aegis-local-isolated]
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: PostgreSQL client
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-      - name: Apply all 0001-0024 migrations in isolated PostgreSQL 17
-        run: bash tests/integration/run_full_migrations.sh
+        with:
+          persist-credentials: false
+      - name: Apply all numbered migrations in private PostgreSQL 17
+        run: bash tools/ci/run_pg17_isolated.sh full
+
+  f03-mtls-transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install nginx for transport acceptance
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nginx
+      - name: Verify mTLS dependencies
+        run: |
+          command -v nginx
+          command -v openssl
+          command -v curl
+          nginx -v
+          test "$(id -u)" -ne 0
+      - name: Test actual nginx mTLS certificate enforcement
+        run: bash tests/integration/f03_mtls_transport.sh
 
   gui01-full-https-postgresql17:
     runs-on: ubuntu-latest

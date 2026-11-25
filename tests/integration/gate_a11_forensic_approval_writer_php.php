@@ -44,7 +44,7 @@ try {
         throw $e;
     }
 }
-if (count($db->calls) !== $before + 1 || $db->inTransaction() || count($db->approvals) !== 1) {
+if (count($db->calls) !== $before + 2 || $db->inTransaction() || count($db->approvals) !== 1) {
     throw new RuntimeException('Revoked session reached approval INSERT');
 }
 echo "PASS: revoked session cannot submit approval; transaction rolled back\n";

@@ -18,7 +18,7 @@ final class FinanceMockStatement extends PDOStatement
         if (!$this->db->active) {
             throw new RuntimeException('Session verification outside transaction');
         }
-        if (($params['hash'] ?? '') !== hash('sha256', str_repeat('a', 64))) {
+        if (($params['token'] ?? '') !== str_repeat('a', 64) || (isset($params['csrf']) && $params['csrf'] !== str_repeat('b', 64))) {
             throw new RuntimeException('Wrong token hash');
         }
         return true;

@@ -1,13 +1,19 @@
-name: Local isolated smoke (manual)
+name: Local isolated CI (integration push and manual)
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - integration/db01-local-sync-20261123
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 permissions:
   contents: read
 jobs:
   lightweight-checks:
     if: github.repository == 'wynandkui/aegismaint-enterprise' && github.ref == 'refs/heads/integration/db01-local-sync-20261123'
     runs-on: [self-hosted, linux, x64, aegis-local-isolated]
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,3 +22,30 @@ jobs:
         run: python3 tools/check_db_naming.py
       - name: JavaScript syntax
         run: node --check public/app.js
+      - name: PHP syntax checks
+        run: find public src tests -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l > /tmp/aegis-php-lint.log
+      - name: PHP mock security and financial regressions
+        run: |
+          php tests/integration/financial_authorization_transaction_php.php
+          php tests/integration/financial_database_writer_php.php
+          php tests/integration/gate_a11_approval_service_client_php.php
+          php tests/integration/gate_a11_forensic_approval_writer_php.php
+          php tests/integration/gate_a11_forensic_claimer_php.php
+          php tests/integration/f03_trusted_issuer_client.php
+          php tests/integration/f03_trusted_session_issuer.php
+          php tests/integration/db01d_pm_schedule.php
+          php tests/integration/vs02_ui_security.php
+      - name: VS-02 UI contract
+        run: node tests/integration/vs02_ui_contract.mjs
+
+  local-full-migration-chain-postgresql17:
+    if: github.repository == 'wynandkui/aegismaint-enterprise' && github.ref == 'refs/heads/integration/db01-local-sync-20261123' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, linux, x64, aegis-local-isolated]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PostgreSQL 17 full migration and security acceptance (private runner cluster)
+        shell: bash
+        run: bash tools/ci/run_pg17_isolated.sh

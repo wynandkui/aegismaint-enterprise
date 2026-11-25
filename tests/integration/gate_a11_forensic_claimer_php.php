@@ -40,7 +40,7 @@ try {
         throw $e;
     }
 }
-if (count($db->calls) !== $before + 1) {
+if (count($db->calls) !== $before + 2) {
     throw new RuntimeException('Revoked session reached claim SQL');
 }
 echo "PASS: revoked session denied before claim SQL\n";

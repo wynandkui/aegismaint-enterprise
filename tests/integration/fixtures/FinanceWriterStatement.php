@@ -30,7 +30,7 @@ final class FinanceWriterStatement extends PDOStatement
     }
     public function fetch(int $mode = PDO::FETCH_DEFAULT, int $cursorOrientation = PDO::FETCH_ORI_NEXT, int $cursorOffset = 0): mixed
     {
-        if (str_contains($this->sql, 'UPDATE employee_sessions')) {
+        if (str_contains($this->sql, 'public.fn_verify_employee_session')) {
             return $this->db->revoked ? false : ['employee_id' => 2,'csrf_hash' => hash('sha256', str_repeat('b', 64))];
         }
         return false;
