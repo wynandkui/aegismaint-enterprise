@@ -21,3 +21,11 @@
 ## Operational progress checkpoint — 2026-11-22
 
 Phases 1–2 have implementation and isolated integration evidence but architecture signoff is still outstanding. The Phase 3/4 asset→request→work order→assignment→lifecycle vertical slice has PostgreSQL 17 synthetic acceptance, not a completed hospitality pilot. GUI static workspace and forms exist; real HTTPS cross-role browser testing is the next integration milestone. Phases 5–13 are not accepted. A11/finance discretionary development remains frozen under SCOPE-001. See `docs/architecture/SERVER_FILE_MAPPING_AND_GUI_TEST_PLAN.md` and `docs/audits/FINDINGS_REGISTER.md`.
+
+## Competitive feature-parity tracking — 2026-11-23
+
+The [openMAINT feature-parity checklist](benchmarks/OPENMAINT_FEATURE_PARITY_CHECKLIST.md) tracks 16 benchmark domains and four hospitality differentiators. It is a planning aid, not a production readiness or openMAINT equivalence claim. PostgreSQL 17, audit, RBAC and existing security gates retain priority.
+
+## AUTH-MFA-01 — approved hybrid authentication policy (2026-11-23)
+
+[Hybrid WebAuthn/passkey + TOTP architecture](security/AUTH_MFA_HYBRID_ARCHITECTURE.md) and [PostgreSQL 17 draft schema](../database/design/auth_mfa_postgresql17_draft.sql) are design-only backlog artifacts. Passkeys preferred, password+TOTP supported, phishing-resistant MFA for privileged roles. Feature flag OFF. **F-03 session security and issuer-role isolation remain blocking gates; no production migration, runtime grant or release approval is implied.**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AegisMaint\Domain;
 
+require_once __DIR__ . '/InvalidWorkOrderDataException.php';
+
 use AegisMaint\Persistence\WorkOrderRepository;
 use AegisMaint\Security\AuditContextSigner;
 use AegisMaint\Security\EmployeeSessionManager;
@@ -30,6 +32,7 @@ final class WorkOrderWorkflowService
     /** @return int New work request ID. */
     public function request(string $token, string $csrf, int $tenant, int $property, int $asset, string $title, string $requestId): int
     {
+        $this->requirePositiveIdentifiers(['tenant' => $tenant, 'property' => $property, 'asset' => $asset]);
         $title = trim($title);
         if ($title === '' || strlen($title) > 255 || $asset < 1) {
             throw new DomainException('Invalid work request');
@@ -52,6 +55,7 @@ final class WorkOrderWorkflowService
 
     public function create(string $token, string $csrf, int $tenant, int $property, int $request, string $number, string $title, string $requestId): int
     {
+        $this->requirePositiveIdentifiers(['tenant' => $tenant, 'property' => $property, 'request' => $request]);
         if ($request < 1 || !preg_match('/^[A-Za-z0-9-]{3,64}$/D', $number) || trim($title) === '') {
             throw new DomainException('Invalid work order');
         }
@@ -70,9 +74,12 @@ final class WorkOrderWorkflowService
 
     public function assign(string $token, string $csrf, int $tenant, int $property, int $order, int $technician, string $requestId): void
     {
-        if ($technician < 1) {
-            throw new DomainException('Invalid technician');
-        }
+        $this->requirePositiveIdentifiers([
+            'tenant' => $tenant,
+            'property' => $property,
+            'order' => $order,
+            'technician' => $technician,
+        ]);
         $this->execute(
             $token,
             $csrf,
@@ -92,6 +99,7 @@ final class WorkOrderWorkflowService
 
     public function transition(string $token, string $csrf, int $tenant, int $property, int $order, string $expected, string $next, string $requestId): void
     {
+        $this->requirePositiveIdentifiers(['tenant' => $tenant, 'property' => $property, 'order' => $order]);
         $this->execute(
             $token,
             $csrf,
@@ -139,6 +147,16 @@ final class WorkOrderWorkflowService
                 $this->database->rollBack();
             }
             throw $error;
+        }
+    }
+
+    /** @param array<string,int> $identifiers */
+    private function requirePositiveIdentifiers(array $identifiers): void
+    {
+        foreach ($identifiers as $field => $value) {
+            if ($value < 1) {
+                throw new InvalidWorkOrderDataException('Invalid ' . $field . ' identifier');
+            }
         }
     }
 }

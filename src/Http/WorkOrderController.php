@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace AegisMaint\Http;
 
+require_once __DIR__ . '/../Domain/InvalidWorkOrderDataException.php';
+
 use AegisMaint\Domain\WorkOrderWorkflowService;
+use AegisMaint\Domain\InvalidWorkOrderDataException;
+use AegisMaint\Security\InvalidSessionException;
 use DomainException;
 use JsonException;
 use PDOException;
@@ -49,21 +53,20 @@ final class WorkOrderController
             }
             $token = (string) ($cookies['__Host-aegismaint'] ?? '');
             $csrf = (string) ($server['HTTP_X_CSRF_TOKEN'] ?? '');
-            $tenant = filter_var($data['tenant_id'] ?? null, FILTER_VALIDATE_INT);
-            $property = filter_var($data['property_id'] ?? null, FILTER_VALIDATE_INT);
+            $tenant = self::positiveIdentifier($data['tenant_id'] ?? null, 'tenant');
+            $property = self::positiveIdentifier($data['property_id'] ?? null, 'property');
             $requestId = (string) ($server['HTTP_X_REQUEST_ID'] ?? '');
-            if (!$tenant || !$property) {
-                throw new DomainException('Invalid scope');
-            }
             $result = match ($path) {
                 '/api/work-requests' => ['id' => $this->workflow->request(
                     $token,
-                    $csrf, $tenant, $property, (int) ($data['asset_id'] ?? 0),
+                    $csrf, $tenant, $property,
+                    self::positiveIdentifier($data['asset_id'] ?? null, 'asset'),
                     (string) ($data['title'] ?? ''), $requestId
                 )],
                 '/api/work-orders/create' => ['id' => $this->workflow->create(
                     $token,
-                    $csrf, $tenant, $property, (int) ($data['request_id'] ?? 0),
+                    $csrf, $tenant, $property,
+                    self::positiveIdentifier($data['request_id'] ?? null, 'request'),
                     (string) ($data['number'] ?? ''), (string) ($data['title'] ?? ''), $requestId
                 )],
                 '/api/work-orders/assign' => $this->assign($token, $csrf, $tenant, $property, $data, $requestId),
@@ -80,7 +83,7 @@ final class WorkOrderController
             error_log('aegismaint.work_order_controller status=' . $status . ' exception=' . get_class($error));
             http_response_code($status);
             echo json_encode([
-                'error' => $status === 403 ? 'Work order operation denied' : ($status === 409 ? 'Work order conflict' : ($status === 422 ? 'Invalid work order data' : 'Internal server error')),
+                'error' => $status === 403 ? 'Work order operation denied' : ($status === 401 ? 'Unauthorized' : ($status === 409 ? 'Work order conflict' : ($status === 422 ? 'Invalid work order data' : 'Internal server error'))),
             ], JSON_THROW_ON_ERROR);
         }
     }
@@ -88,20 +91,29 @@ final class WorkOrderController
     /** SQLSTATE classification is independent of exception messages and never leaks SQL details. */
     private static function errorStatus(Throwable $error): int
     {
+        if ($error instanceof InvalidWorkOrderDataException) {
+            return 422;
+        }
         if ($error instanceof PDOException) {
             $state = (string) ($error->errorInfo[0] ?? $error->getCode());
             if ($state === '42501') {
                 return 403;
             }
-            if ($state === '23505' || $state === '23503') {
+            if ($state === '23505' || $state === '23503' || $state === '40001' || $state === '40P01') {
                 return 409;
             }
-            if (preg_match('/^22[0-9A-Z]{3}$/D', $state)) {
+            if ($state === '23502' || $state === '23514' || preg_match('/^22[0-9A-Z]{3}$/D', $state)) {
                 return 422;
             }
             return 500;
         }
-        return $error instanceof DomainException || $error instanceof JsonException ? 403 : 500;
+        if ($error instanceof InvalidSessionException) {
+            return 401;
+        }
+        if ($error instanceof JsonException) {
+            return 422;
+        }
+        return $error instanceof DomainException ? 403 : 500;
     }
 
     /** @param array<string,mixed> $data */
@@ -112,8 +124,8 @@ final class WorkOrderController
             $csrf,
             $tenant,
             $property,
-            (int) ($data['work_order_id'] ?? 0),
-            (int) ($data['employee_id'] ?? 0),
+            self::positiveIdentifier($data['work_order_id'] ?? null, 'work order'),
+            self::positiveIdentifier($data['employee_id'] ?? null, 'employee'),
             $requestId
         );
         return ['accepted' => true];
@@ -127,11 +139,34 @@ final class WorkOrderController
             $csrf,
             $tenant,
             $property,
-            (int) ($data['work_order_id'] ?? 0),
+            self::positiveIdentifier($data['work_order_id'] ?? null, 'work order'),
             (string) ($data['expected_status'] ?? ''),
             (string) ($data['next_status'] ?? ''),
             $requestId
         );
         return ['accepted' => true];
+    }
+
+    private static function positiveIdentifier(mixed $value, string $field): int
+    {
+        if (is_int($value)) {
+            if ($value >= 1) {
+                return $value;
+            }
+            throw new InvalidWorkOrderDataException('Invalid ' . $field . ' identifier');
+        }
+
+        if (!is_string($value) || preg_match('/^[1-9][0-9]*$/D', $value) !== 1) {
+            throw new InvalidWorkOrderDataException('Invalid ' . $field . ' identifier');
+        }
+
+        $maximum = (string) PHP_INT_MAX;
+        if (strlen($value) > strlen($maximum)
+            || (strlen($value) === strlen($maximum) && strcmp($value, $maximum) > 0)
+        ) {
+            throw new InvalidWorkOrderDataException('Invalid ' . $field . ' identifier');
+        }
+
+        return (int) $value;
     }
 }

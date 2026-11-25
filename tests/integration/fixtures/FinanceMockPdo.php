@@ -40,7 +40,7 @@ final class FinanceMockPdo extends PDO
     }
     public function prepare(string $query, array $options = []): PDOStatement|false
     {
-        if (!str_contains($query, 'UPDATE employee_sessions')) {
+        if (!str_contains($query, 'public.fn_verify_employee_session')) {
             throw new RuntimeException('Unexpected SQL');
         }
         return new FinanceMockStatement($this);
