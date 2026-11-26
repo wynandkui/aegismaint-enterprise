@@ -52,7 +52,7 @@ jobs:
 
   pi-arm64-postgresql17:
     if: github.repository == 'wynandkui/aegismaint-enterprise' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ci/pi-arm64-acceptance-20261126'
-    runs-on: [self-hosted, aegis-pi-isolated]
+    runs-on: [aegis-pi-isolated]
     timeout-minutes: 12
     permissions:
       contents: read
