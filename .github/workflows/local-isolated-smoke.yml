@@ -49,3 +49,41 @@ jobs:
       - name: PostgreSQL 17 full migration and security acceptance (private runner cluster)
         shell: bash
         run: bash tools/ci/run_pg17_isolated.sh
+
+  pi-arm64-postgresql17:
+    if: github.repository == 'wynandkui/aegismaint-enterprise' && github.ref == 'refs/heads/integration/db01-local-sync-20261123' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    runs-on: [aegis-pi-isolated]
+    concurrency:
+      group: aegis-pi-arm64-integration
+      cancel-in-progress: false
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Validate isolated ARM64 environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(id -un)" = aegis-ci
+          test "$(uname -m)" = aarch64
+          mountpoint -q /opt/aegis-ci/_work
+          test ! -r /srv/remotemount/WD_MyCloud_OMV
+          test ! -r /home/wynand
+          test ! -r /run/docker.sock
+          test "$(systemctl show aegis-pi-runner.service --property MemoryMax --value)" = 2147483648
+          /usr/local/libexec/aegis-ci-preflight
+          echo 'PASS: ARM64, 2 GiB cgroup, local workspace and NAS isolation'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Naming and syntax gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_db_naming.py
+          node --check public/app.js
+          php -l tests/integration/financial_authorization_transaction_php.php
+      - name: PHP financial mock regression
+        run: php tests/integration/financial_authorization_transaction_php.php
+      - name: Isolated PostgreSQL 17 migration and integrity acceptance
+        run: bash tools/ci/run_pg17_pi.sh
