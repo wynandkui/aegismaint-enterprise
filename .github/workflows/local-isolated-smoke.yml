@@ -51,8 +51,11 @@ jobs:
         run: bash tools/ci/run_pg17_isolated.sh
 
   pi-arm64-postgresql17:
-    if: github.repository == 'wynandkui/aegismaint-enterprise' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/ci/pi-arm64-acceptance-20261126'
+    if: github.repository == 'wynandkui/aegismaint-enterprise' && github.ref == 'refs/heads/integration/db01-local-sync-20261123' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     runs-on: [aegis-pi-isolated]
+    concurrency:
+      group: aegis-pi-arm64-integration
+      cancel-in-progress: false
     timeout-minutes: 12
     permissions:
       contents: read
