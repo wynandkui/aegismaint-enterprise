@@ -67,8 +67,8 @@ jobs:
           test ! -r /srv/remotemount/WD_MyCloud_OMV
           test ! -r /home/wynand
           test ! -r /run/docker.sock
-          cg=$(cut -d: -f3 /proc/self/cgroup)
-          test "$(cat "/sys/fs/cgroup${cg}/memory.max")" = 2147483648
+          test "$(systemctl show aegis-pi-runner.service --property MemoryMax --value)" = 2147483648
+          /usr/local/libexec/aegis-ci-preflight
           echo 'PASS: ARM64, 2 GiB cgroup, local workspace and NAS isolation'
       - uses: actions/checkout@v4
         with:
